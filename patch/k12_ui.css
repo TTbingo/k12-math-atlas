@@ -361,6 +361,79 @@
 .k12-back:hover { border-color: var(--k12-accent); }
 .k12-back:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
 
+/* ---------- 公式与术语速查：顶栏入口 + 抽屉内容 ---------- */
+.k12-nav .k12-nav-qr {
+  appearance: none; border: 1px solid var(--k12-teal); cursor: pointer;
+  flex: 0 0 auto; white-space: nowrap;
+  padding: 6px 10px; border-radius: 8px; margin-left: 2px;
+  background: var(--k12-card); color: var(--k12-teal);
+  font-family: var(--k12-font); font-size: 12.5px; font-weight: 700;
+}
+.k12-nav .k12-nav-qr:hover { background: var(--k12-teal-weak); }
+.k12-nav .k12-nav-qr:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
+.qr-search {
+  width: 100%; box-sizing: border-box; margin-bottom: 10px;
+  padding: 9px 12px; min-height: 40px;
+  border: 1px solid var(--k12-line); border-radius: 10px;
+  background: var(--k12-card); color: var(--k12-ink);
+  font-family: var(--k12-font); font-size: 14px;
+}
+.qr-search:focus { outline: 2px solid var(--k12-accent); outline-offset: 1px; }
+.qr-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+.qr-tab {
+  appearance: none; cursor: pointer; flex: 1;
+  padding: 8px 6px; min-height: 40px; border-radius: 9px;
+  border: 1px solid var(--k12-line); background: var(--k12-card); color: var(--k12-sub);
+  font-family: var(--k12-font); font-size: 12.5px; font-weight: 700;
+}
+.qr-tab.is-on { background: var(--k12-accent); border-color: var(--k12-accent); color: #fff; }
+.qr-tab:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
+.qr-hint { font-size: 11.5px; line-height: 1.5; color: var(--k12-mut); margin: 0 0 10px; }
+.qr-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;
+  padding: 9px 11px; min-height: 44px; margin-bottom: 6px; text-align: left;
+  border: 1px solid var(--k12-line); border-radius: 10px; background: var(--k12-card);
+  color: var(--k12-ink); cursor: pointer; font-family: var(--k12-font);
+}
+.qr-row:hover { border-color: var(--k12-teal); background: var(--k12-teal-weak); }
+.qr-row:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
+.qr-row-w { font-size: 14px; font-weight: 700; flex: 0 0 auto; }
+.qr-row-en { font-size: 11px; color: var(--k12-mut); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-row-n { margin-left: auto; font-size: 11px; color: var(--k12-teal); flex: 0 0 auto; }
+.qr-row-f { font-size: 12.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-row-f .math-inl { font-family: Georgia, "Times New Roman", serif; }
+.qr-row-c { font-size: 11px; color: var(--k12-mut); flex: 0 0 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-back {
+  appearance: none; border: 0; cursor: pointer; margin: 0 0 10px; padding: 5px 0;
+  background: transparent; color: var(--k12-teal); font-family: var(--k12-font);
+  font-size: 12.5px; font-weight: 700;
+}
+.qr-back:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
+.qr-meta { font-size: 12px; color: var(--k12-sub); margin: 0 0 6px; line-height: 1.55; }
+.qr-meta b { color: var(--k12-ink); font-weight: 700; }
+.qr-formula {
+  margin: 0 0 10px; padding: 14px 12px; border-radius: 10px;
+  background: var(--k12-soft); color: var(--k12-ink);
+  font-family: Georgia, "Times New Roman", serif; font-size: 16px;
+  line-height: 1.7; overflow-x: auto;
+}
+.qr-box {
+  background: var(--k12-card); border: 1px solid var(--k12-line); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.6;
+  color: var(--k12-sub);
+}
+.qr-box strong { display: block; font-size: 11px; color: var(--k12-teal); margin-bottom: 3px; }
+.qr-art {
+  display: block; width: 100%; box-sizing: border-box; text-align: left; cursor: pointer;
+  padding: 9px 11px; margin-bottom: 7px; border: 1px solid var(--k12-line); border-radius: 10px;
+  background: var(--k12-card); color: var(--k12-ink); font-family: var(--k12-font);
+}
+.qr-art:hover { border-color: var(--k12-accent); }
+.qr-art:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
+.qr-art-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--k12-accent-weak); color: var(--k12-accent); margin-right: 6px; }
+.qr-art strong { font-size: 13px; }
+.qr-art small { display: block; font-size: 11px; color: var(--k12-mut); line-height: 1.5; margin-top: 3px; }
+
 @media print {
   .k12-nav, .k12-cross-sec, .k12-peak, .k12-ext,
   .k12-drawer, .k12-mask, .k12-back { display: none !important; }

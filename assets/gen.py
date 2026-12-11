@@ -112,11 +112,18 @@ HERO_SVG = """
 
   __STAGES__
 
-  <path d="M206 356 C 228 356, 226 266, 248 266" stroke="#C2410C" stroke-width="2.2" marker-end="url(#ar)"/>
+  <!-- 桥不是单线：三股交织 + 一条小学直连高中的长弧，让「连成一张网」落在图形上 -->
+  <g fill="none">
+    <path d="M206 350 C 230 344, 224 278, 248 262" stroke="#0F766E" stroke-width="1.2" opacity=".45"/>
+    <path d="M206 356 C 228 356, 226 266, 248 266" stroke="#C2410C" stroke-width="1.9" marker-end="url(#ar)"/>
+    <path d="M206 362 C 226 364, 230 274, 248 272" stroke="#C2410C" stroke-width="1.2" opacity=".38"/>
+    <path d="M444 258 C 466 252, 462 188, 486 170" stroke="#0F766E" stroke-width="1.2" opacity=".45"/>
+    <path d="M444 264 C 466 264, 464 174, 486 174" stroke="#C2410C" stroke-width="1.9" marker-end="url(#ar)"/>
+    <path d="M444 270 C 464 272, 468 182, 486 180" stroke="#C2410C" stroke-width="1.2" opacity=".38"/>
+    <path d="M206 392 C 300 448, 396 342, 486 236" stroke="#0F766E" stroke-width="1.35" opacity=".34"/>
+  </g>
   <rect x="196" y="286" width="48" height="23" rx="11.5" fill="#FDF0E8"/>
   <text x="220" y="302" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">83 桥</text>
-
-  <path d="M444 264 C 466 264, 464 174, 486 174" stroke="#C2410C" stroke-width="2.2" marker-end="url(#ar)"/>
   <rect x="434" y="194" width="48" height="23" rx="11.5" fill="#FDF0E8"/>
   <text x="458" y="210" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">93 桥</text>
 
@@ -202,11 +209,11 @@ def matrix_rows():
                 cells.append('<td><svg width="62" height="36"><circle cx="31" cy="18" r="3.2" '
                              'fill="none" stroke="#E7E2D9" stroke-width="1.6"/></svg></td>')
             else:
-                r = 5.2 + (v ** 0.72) * 1.6
+                # 单层实心圆：小屏缩略时双层圆会糊成一团，单层靠直径与透明度表达数量
+                r = 4.8 + (v ** 0.62) * 1.2
                 cells.append(
-                    '<td><svg width="62" height="36"><circle cx="31" cy="18" r="%.1f" fill="%s" '
-                    'opacity=".15"/><circle cx="31" cy="18" r="%.1f" fill="%s"/></svg></td>'
-                    % (r + 4.8, COL_COLOR[i], r * 0.64, COL_COLOR[i]))
+                    '<td><svg width="62" height="36"><circle cx="31" cy="18" r="%.1f" '
+                    'fill="%s" opacity=".76"/></svg></td>' % (r, COL_COLOR[i]))
         out.append('<tr><td class="axis">%s</td>%s<td class="tot">%d</td></tr>'
                    % (name, "".join(cells), tot))
     return "".join(out)
@@ -224,17 +231,24 @@ ST_BODY = """
       <div class="num">94<i>篇</i></div>
       <div class="meta">L1–L2 · 30 套教具 · 687 道例题</div></div>
     <div class="arrowwrap">
-      <svg width="132" height="26"><defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5"
+      <svg width="132" height="46" viewBox="0 0 132 46"><defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5"
         markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C2410C"/>
-        </marker></defs><path d="M4 13 H126" stroke="#C2410C" stroke-width="2" marker-end="url(#a2)"/></svg>
+        </marker></defs>
+        <path d="M4 23 C 42 3, 80 43, 126 23" stroke="#0F766E" stroke-width="1.2" opacity=".45" fill="none"/>
+        <path d="M4 23 H126" stroke="#C2410C" stroke-width="1.9" marker-end="url(#a2)"/>
+        <path d="M4 23 C 42 43, 80 3, 126 23" stroke="#C2410C" stroke-width="1.2" opacity=".38" fill="none"/>
+        <circle cx="65" cy="23" r="2.6" fill="#C2410C" opacity=".5"/></svg>
       <div class="lbl">83 条桥</div>
     </div>
     <div class="stage s2"><div class="nm">初中</div>
       <div class="num">83<i>篇</i></div>
       <div class="meta">L3–L4 · 30 套实验台 · 262 道例题</div></div>
     <div class="arrowwrap">
-      <svg width="132" height="26"><path d="M4 13 H126" stroke="#C2410C" stroke-width="2"
-        marker-end="url(#a2)"/></svg>
+      <svg width="132" height="46" viewBox="0 0 132 46">
+        <path d="M4 23 C 42 43, 80 3, 126 23" stroke="#0F766E" stroke-width="1.2" opacity=".45" fill="none"/>
+        <path d="M4 23 H126" stroke="#C2410C" stroke-width="1.9" marker-end="url(#a2)"/>
+        <path d="M4 23 C 42 3, 80 43, 126 23" stroke="#C2410C" stroke-width="1.2" opacity=".38" fill="none"/>
+        <circle cx="65" cy="23" r="2.6" fill="#C2410C" opacity=".5"/></svg>
       <div class="lbl">93 条桥</div>
     </div>
     <div class="stage s3"><div class="nm">高中</div>
@@ -262,6 +276,68 @@ ST_BODY = """
 </div>
 """ % ("".join('<th>%s<em>%s</em></th>' % (c, s) for c, s in zip(COLS, COL_SUB)),
        matrix_rows())
+
+
+# -------------------------------------------- 2b. structure 手机简化版
+ST_M_CSS = """
+.pad{padding:36px 40px 28px}
+h2{font-size:28px;font-weight:800;letter-spacing:-.5px}
+h2 span{color:#C2410C}
+.sub{font-size:13.5px;color:#8A8178;margin-top:7px;line-height:1.6}
+.stages{display:flex;gap:10px;margin:22px 0 12px}
+.sd{flex:1;background:#fff;border:1px solid #E7E2D9;border-radius:12px;padding:12px 14px}
+.sd .nm{font-size:12px;font-weight:700}
+.sd .nn{font-size:26px;font-weight:800;line-height:1.2}
+.sd .nn i{font-size:12px;font-style:normal;font-weight:400;color:#8A8178}
+.s1 .nm{color:#0F766E}.s2 .nm{color:#C2410C}.s3 .nm{color:#1C1917}
+.bridges{display:inline-block;font-size:12px;font-weight:700;color:#C2410C;background:#FDF0E8;
+  border-radius:999px;padding:5px 12px}
+.rows{margin-top:18px;background:#fff;border:1px solid #E7E2D9;border-radius:14px;padding:14px 16px}
+.rh{font-size:12.5px;font-weight:700;color:#57534E;margin-bottom:8px}
+.row{display:grid;grid-template-columns:104px 30px 1fr;align-items:center;gap:8px;padding:5px 0;
+  border-top:1px solid #F2EEE6}
+.rname{font-size:12px;font-weight:600;white-space:nowrap}
+.rtot{font-size:13px;font-weight:800;color:#C2410C;text-align:right}
+.heat{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cell{height:13px;border-radius:3px;background:#F2EEE6}
+.cell.empty{background:transparent;border:1px solid #E7E2D9}
+.note{font-size:11px;color:#B5AEA5;margin-top:10px}
+"""
+
+
+def mobile_rows():
+    out = []
+    for name, vals, tot in AXES:
+        cells = []
+        for v, color in zip(vals, COL_COLOR):
+            if v == 0:
+                cells.append('<div class="cell empty"></div>')
+            else:
+                op = 0.2 + min(v, 27) / 27 * 0.7
+                cells.append('<div class="cell" style="background:%s;opacity:%.2f"></div>'
+                             % (color, op))
+        out.append('<div class="row"><div class="rname">%s</div><div class="rtot">%d</div>'
+                   '<div class="heat">%s</div></div>' % (name, tot, "".join(cells)))
+    return "".join(out)
+
+
+ST_M_BODY = """
+<div class="pad">
+  <h2>一张图看懂<span>它长什么样</span></h2>
+  <p class="sub">手机上只看主干：三学段篇目 + 桥 + 7 条主线在 6 级坐标上的分布。</p>
+  <div class="stages">
+    <div class="sd s1"><div class="nm">小学</div><div class="nn">94<i> 篇</i></div></div>
+    <div class="sd s2"><div class="nm">初中</div><div class="nn">83<i> 篇</i></div></div>
+    <div class="sd s3"><div class="nm">高中</div><div class="nn">38<i> 章</i></div></div>
+  </div>
+  <div class="bridges">83 条桥 · 93 条桥 · 10 条长桥 · 全站 186 条</div>
+  <div class="rows">
+    <div class="rh">主线 / 合计 / L1–L6 分布（色块越实，篇目越多）</div>
+    %s
+    <div class="note">完整 7×6 圆点矩阵见桌面版结构图。L1–L2 小学 · L3–L4 初中 · L5–L6 高中</div>
+  </div>
+</div>
+""" % mobile_rows()
 
 
 # ----------------------------------------------------- 3. capabilities
@@ -320,8 +396,8 @@ CAPS = [
      "小学 30 套教具、初中 30 套、高中 30 套，全是可拖可点的原生图形互动，不用插件、不联网。",
      "正方体展开图能切换不同展开方式、高亮相对面；函数参数能拖着看曲线变。", "30 + 30 + 30"),
     ("公式与术语速查", ICON_SIGMA, "i3",
-     "高中附录 391 行公式，全站 149 个术语、1267 处正文挂载，看到就标注，不必回头翻课本。",
-     "看到「判别式」点一下，定义与出处同时出现。", "391 + 149"),
+     "顶栏「∑ 速查」独立抽屉：391 行公式按条件检索、149 条术语连到 186 篇知识点，释义取作者手写核心本质。",
+     "点「判别式」看英文名、首次定义章节与 17 篇关联；正文一个字不动。", "391 + 149"),
 ]
 
 
@@ -370,7 +446,7 @@ CELLS = [
     ("186", "条", "跨学段桥", "83 / 93 / 10，全部双向可达", ""),
     ("90", "套", "互动实验台", "小学 · 初中 · 高中各 30 套", "t"),
     ("690", "张", "配图", "114 / 84 / 492，全内嵌", ""),
-    ("149", "个", "术语", "1267 处正文挂载", "t"),
+    ("149", "条", "术语速查", "1055 关联 / 186 篇", "t"),
     ("391", "行", "公式速查", "1017 个行内表达式", "a"),
     ("4", "个", "权威资源入口", "智慧教育 / 可汗 / GeoGebra / Math is Fun", ""),
 ]
@@ -391,7 +467,8 @@ NUM_BODY = """
 
 PAGES = [
     ("hero", 1600, 600, HERO_CSS, HERO_BODY),
-    ("structure", 1600, 830, ST_CSS, ST_BODY),
+    ("structure", 1600, 850, ST_CSS, ST_BODY),
+    ("structure-mobile", 720, 540, ST_M_CSS, ST_M_BODY),
     ("capabilities", 1600, 790, CAP_CSS, CAP_BODY),
     ("numbers", 1600, 520, NUM_CSS, NUM_BODY),
 ]

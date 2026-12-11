@@ -17,6 +17,7 @@ __STYLE__
     <span>数学图谱<small>12 年总览</small></span>
   </div>
   <div class="top-actions">
+    <button class="ghost qr-entry" id="qr-btn" type="button" aria-haspopup="dialog" title="公式与术语速查">∑ 公式与术语</button>
     <button class="ghost" id="prog-export-btn" type="button" title="导出掌握进度 JSON">备份进度</button>
     <button class="ghost" id="prog-import-btn" type="button" title="导入掌握进度 JSON">恢复进度</button>
     <input type="file" id="prog-import-input" accept="application/json,.json" hidden>
@@ -120,7 +121,7 @@ __STYLE__
 
 <div class="k12-mask" id="dr-mask"></div>
 <aside class="k12-drawer" id="dr-panel" role="dialog" aria-modal="true" aria-label="知识点快照">
-  <div class="k12-dr-head"><strong>知识点快照</strong>
+  <div class="k12-dr-head"><strong id="dr-title">知识点快照</strong>
     <button class="k12-dr-x" id="dr-close" type="button" aria-label="关闭">×</button>
   </div>
   <div class="k12-dr-body" id="dr-body"></div>

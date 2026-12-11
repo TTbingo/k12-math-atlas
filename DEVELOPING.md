@@ -26,21 +26,23 @@ build/
   extract.py        从成品包抽取纯数据 → build/data/*.json（含骨架校验）
   strip_v4.py       把成品包还原成纯净基线：剥掉自带融合层，保留知识内容
   gen_terms.py      一次性：从三站正文抽术语表 → terms.json
+  gen_quickref.py   一次性：从高中附录 A/B 抽公式与术语 → quickref.json（换基线后重跑）
   build.py          唯一构建入口
   preview_gen.py    组件实测页（三档宽度 + 明暗，非交付物）
   data/
     k12.json           {levels, threads, items, bridges} 单一真相源
     corpus.json        检索语料（215 条，分块 ≤800 字）
     senior_aux.json    高中导读/附录 12 条（中枢速查用）
-    terms.json         术语补丁 197 篇 / 1267 挂载
+    terms.json         术语补丁 149 词 / 1055 条有效关联（197 篇含 11 条导读附录悬空）
+    quickref.json      速查抽屉数据：391 行公式 + 149 条术语（gen_quickref.py 生成）
     mif.json           Math is Fun 逐篇链接（小学 68 / 初中 77）
     resources.json     资源附录 4 张卡
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
-  index.html       中枢（386.1 KB）
-  primary.html     小学站（2694.4 KB）
-  junior.html      初中站（2263.1 KB）
-  senior.html      高中站（3394.4 KB）
+  index.html       中枢（531.9 KB）
+  primary.html     小学站（2834.6 KB）
+  junior.html      初中站（2403.3 KB）
+  senior.html      高中站（3534.6 KB）
   showcase.html    项目展示页（手写，不走构建）
 ```
 
@@ -50,12 +52,15 @@ dist/
 
 ```bash
 python build/build.py            # 全量：三站 + 中枢，并跑校验
-python build/build.py --check    # 只校验现有产物，不写文件
+python build/build.py --check    # 只校验现有产物，不写文件（含文案对账）
 python build/build.py --only p   # 只重建某一站（p / j / s，调试用）
+python build/check_copy.py       # 只跑对外文案数字对账（见下）
 
 # 成品包更新后（换新版数据）：
 K12_PKG=成品包目录 python build/extract.py     # 重抽数据
 python build/strip_v4.py                        # 重生成纯净基线
+python build/gen_terms.py                       # 重抽术语补丁
+python build/gen_quickref.py                    # 重抽速查数据（149 词 / 391 行）
 ```
 
 任一校验失败立即中止，不产出半成品。
@@ -68,6 +73,7 @@ python build/strip_v4.py                        # 重生成纯净基线
 - 数据自检：items 215 条、corpus 215 条、每条桥的两端都存在于 items
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README 与 `assets/gen.py` 的 23 项对外数字逐一回 `build/data` / `src` 真相源核对；配图分项和=690；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -86,7 +92,7 @@ git add -A && git commit -m "发布" && git push -f origin gh-pages
 
 `.nojekyll` 必须带。Pages 构建约 25 秒，验证用 `curl -o /dev/null -w "%{http_code} %{size_download}"`，体积应与本地 `dist/` 完全一致。
 
-README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2x）。
+README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2x）。共 5 张：`hero` / `structure` / `structure-mobile`（手机简化版，README 折叠块引用）/ `capabilities` / `numbers`。
 
 ## 对宿主站的改动（2 处注入点，业务逻辑零改动）
 
@@ -144,16 +150,16 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 跨学段桥 | **186** | 小学→初中 83 / 初中→高中 93 / 小学→高中 10 |
 | 互动实验台 | **90** | 小学 30（站内称「教具」）/ 初中 30 / 高中 30，各站 `LAB_META` 或 `SENIOR_LABS` 逐条计数 |
 | 分级例题 | **1575** | 小学 687 / 初中 262 / 高中 626 |
-| 原创配图 | **690** | 小学 114 / 初中 84 / 高中 492 |
+| 内嵌配图 | **690** | 小学 114 / 初中 84（本站自绘）+ 高中 492（原作者素材）；勿称「原创 690」 |
 | 外部图解与测验 | **145** | Math is Fun，小学 68 / 初中 77（高中无挂载） |
-| 术语 | **149** 词 | 197 篇命中、1267 条挂载 |
+| 术语速查 | **149** 条 | 1055 条有效关联覆盖 186 篇，38 条附英文名与首次定义章节 |
 | 公式速查 | **391** 行 / 1017 表达式 | 高中附录 A，38 章表体行；行内 `math-inl` 共 1017 个 |
 | 权威资源入口 | **4** | 智慧教育平台 / 可汗 / GeoGebra / Math is Fun |
 
 口径说明：
 
 - **例题**：小初取 `POINTS[].ex` 数组条数；高中取正文 `<strong>例 N</strong>` 标记数（仅 38 章正文，导读与附录不计）。
-- **配图**：小初取 `POINTS[].md` 槽位数（即每篇实际渲染出的图）；高中取正文 `<figure>` 数，与 `META.chapters[].svgs` 合计一致（492）。
+- **配图**：小初取 `POINTS[].md` 槽位数（即每篇实际渲染出的图，本站自绘）；高中取正文 `<figure>` 数，与 `META.chapters[].svgs` 合计一致（492），属「踏雪寻牛 · 多练网」原作者素材。690 是**内嵌配图**总数，不是原创总数——版权声明见 README 末节。
 - **初中 84 而非站内标题的 87**：`MEDIA_SVGS` 共有 87 张，其中 `map-algebra` / `map-geometry` / `map-statistics` 三张是知识地图，未挂到任何篇目，故实际挂载 84 张。
 - **高中 38 章而非站内标题的 50 篇**：高中站含 38 章正文 + 7 篇导读 + 3 篇附录 + 2 篇说明，共 50 个页面；中枢与展示页统一用「38 章」表示核心知识点。
 - **跨学段覆盖**：向下溯源 78 篇（初中 40 / 高中 38）、向上延伸 169 篇（小学 87 / 初中 82）、本轴最高落点 181/215 篇。任何「每篇都有」的表述都不成立，写文案前先跑一遍统计。
@@ -162,14 +168,14 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2488.0 KB | 2694.4 KB | +206.4 KB |
-| junior.html | 2054.8 KB | 2263.1 KB | +208.3 KB |
-| senior.html | 3199.6 KB | 3394.4 KB | +194.8 KB |
-| index.html | 340.0 KB | 386.1 KB | +46.1 KB |
+| primary.html | 2488.0 KB | 2834.6 KB | +346.6 KB |
+| junior.html | 2054.8 KB | 2403.3 KB | +348.5 KB |
+| senior.html | 3199.6 KB | 3534.6 KB | +335.0 KB |
+| index.html | 340.0 KB | 531.9 KB | +191.9 KB |
 
-单站增量约占 6%–10%，全部是内嵌数据（215 篇快照 + 186 桥 + 7 轴 + 本学段外部图解）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。
+增量全部是内嵌数据（215 篇快照 + 186 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 391 行公式 / 149 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 约 128 KB，四份产物各带一份，代价是每站 +140 KB 左右。
 
-中枢多出的 46.1 KB 换来：关键词覆盖从 37.6% 补到 100%、高中导读/附录 12 条可搜（标「速查」）、片段不再切在词中间、资源附录区块。
+中枢多出的 191.9 KB 换来：关键词覆盖从 37.6% 补到 100%、高中导读/附录 12 条可搜（标「速查」）、片段不再切在词中间、资源附录区块、同款速查抽屉。
 
 ## 其他实现约定
 

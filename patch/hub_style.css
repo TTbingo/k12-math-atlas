@@ -304,6 +304,68 @@ button { font-family: var(--font); }
 .k12-dr-note { margin: 0; font-size: 11px; color: var(--mut); text-align: center; line-height: 1.5; }
 @media (max-width: 520px) { .k12-drawer { width: 100%; border-left: 0; } }
 
+/* ---- 公式与术语速查：入口 + 抽屉内容 ---- */
+.qr-entry { color: var(--teal); border-color: var(--teal); }
+.qr-entry:hover { background: var(--teal-soft); }
+.qr-search {
+  width: 100%; box-sizing: border-box; margin-bottom: 10px;
+  padding: 9px 12px; min-height: 40px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--ink); font-family: var(--font); font-size: 14px;
+}
+.qr-search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.qr-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+.qr-tab {
+  appearance: none; cursor: pointer; flex: 1;
+  padding: 8px 6px; min-height: 40px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--card); color: var(--sub);
+  font-family: var(--font); font-size: 12.5px; font-weight: 700;
+}
+.qr-tab.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qr-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qr-hint { font-size: 11.5px; line-height: 1.5; color: var(--mut); margin: 0 0 10px; }
+.qr-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;
+  padding: 9px 11px; min-height: 44px; margin-bottom: 6px; text-align: left;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+  color: var(--ink); cursor: pointer; font-family: var(--font);
+}
+.qr-row:hover { border-color: var(--teal); background: var(--teal-soft); }
+.qr-row:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.qr-row-w { font-size: 14px; font-weight: 700; flex: 0 0 auto; }
+.qr-row-en { font-size: 11px; color: var(--mut); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-row-n { margin-left: auto; font-size: 11px; color: var(--teal); flex: 0 0 auto; }
+.qr-row-f { font-size: 12.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-row-f .math-inl { font-family: Georgia, "Times New Roman", serif; }
+.qr-row-c { font-size: 11px; color: var(--mut); flex: 0 0 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qr-back {
+  appearance: none; border: 0; cursor: pointer; margin: 0 0 10px; padding: 5px 0;
+  background: transparent; color: var(--teal); font-family: var(--font); font-size: 12.5px; font-weight: 700;
+}
+.qr-back:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.qr-meta { font-size: 12px; color: var(--sub); margin: 0 0 6px; line-height: 1.55; }
+.qr-meta b { color: var(--ink); font-weight: 700; }
+.qr-formula {
+  margin: 0 0 10px; padding: 14px 12px; border-radius: 10px;
+  background: var(--soft); color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.7; overflow-x: auto;
+}
+.qr-box {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.6; color: var(--sub);
+}
+.qr-box strong { display: block; font-size: 11px; color: var(--teal); margin-bottom: 3px; }
+.qr-art {
+  display: block; width: 100%; box-sizing: border-box; text-align: left; cursor: pointer;
+  padding: 9px 11px; margin-bottom: 7px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--ink); font-family: var(--font);
+}
+.qr-art:hover { border-color: var(--accent); }
+.qr-art:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qr-art-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+.qr-art strong { font-size: 13px; }
+.qr-art small { display: block; font-size: 11px; color: var(--mut); line-height: 1.5; margin-top: 3px; }
+
 /* ---- 精选免费学习资源附录 ---- */
 .res-grid {
   display: grid; gap: 10px;

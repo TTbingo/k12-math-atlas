@@ -167,7 +167,7 @@ def inject_site(html, stage, payload_js, css, js, has_hub):
     return html
 
 
-def build_site(stage, k12, css, js, has_hub, mif, res):
+def build_site(stage, k12, css, js, has_hub, mif, res, quickref):
     payload = dict(k12)
     payload['links'] = {s: OUT_FILE[s] for s in STAGES if s != stage} if has_hub else {}
     payload['stage'] = stage
@@ -176,6 +176,8 @@ def build_site(stage, k12, css, js, has_hub, mif, res):
     # 资源附录只给小初（高中没有分年级外部题库）；高中站不打包这部分
     if stage != 's':
         payload['res'] = res
+    # 公式与术语速查：149 词 + 391 行，独立抽屉共用，不进正文 DOM
+    payload['qr'] = quickref
     src = read(SRC, SRC_FILE[stage])
     out = inject_site(src, stage, dump(payload), css, js, has_hub)
     return src, out
@@ -183,7 +185,7 @@ def build_site(stage, k12, css, js, has_hub, mif, res):
 
 # ---------------------------------------------------------------- 中枢
 
-def build_hub(k12, corpus, aux, res):
+def build_hub(k12, corpus, aux, res, quickref):
     shell = read(PATCH, 'hub_shell.html')
     app = read(PATCH, 'hub_app.js')
     style = read(PATCH, 'hub_style.css')
@@ -194,7 +196,8 @@ def build_hub(k12, corpus, aux, res):
     app = app.replace('__CORPUS__', dump(corpus))
     app = app.replace('__AUX__', dump(aux))
     app = app.replace('__RES__', dump(res))
-    for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__'):
+    app = app.replace('__QR__', dump(quickref))
+    for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__'):
         if token in app:
             raise SystemExit('hub 占位符未替换干净：%s' % token)
     return shell.replace('__STYLE__', style).replace('__APP__', app)
@@ -221,6 +224,8 @@ def check_outputs(k12, corpus):
             ('外部图解挂载', '"mif":{' in html),
             ('宿主数据结构完整', html.count('const POINTS =') + html.count('const META =') >= 1),
             ('桥数据完整', '"bridges":[' in html),
+            ('速查数据注入', '"qr":{"terms":' in html),
+            ('速查入口存在', 'id="k12-qr-btn"' in html),
         ]
         bad = [n for n, ok in checks if not ok]
         for n, ok in checks:
@@ -233,13 +238,17 @@ def check_outputs(k12, corpus):
         fails.append('缺产物 index.html')
     else:
         h = io.open(hub, encoding='utf-8').read()
-        for token in ('__STYLE__', '__APP__', '__K12__', '__CORPUS__', '__AUX__', '__RES__'):
+        for token in ('__STYLE__', '__APP__', '__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__'):
             if token in h:
                 fails.append('index.html 残留占位符 %s' % token)
         if h.count('<html') != 1:
             fails.append('index.html 结构异常')
         if 'id="res-grid"' not in h:
             fails.append('index.html 缺资源附录容器')
+        if 'id="qr-btn"' not in h:
+            fails.append('index.html 缺速查抽屉入口')
+        if 'var QR =' not in h:
+            fails.append('index.html 缺速查数据')
         notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
 
     # 数据自检：每篇的关键词必须能在这篇的语料里找到（覆盖率 ≥ 98%）
@@ -249,6 +258,12 @@ def check_outputs(k12, corpus):
         fails.append('知识点应为 215 条，实际 %d' % len(k12['items']))
 
     return fails, notes
+
+
+def check_copy():
+    """对外文案数字对账（build/check_copy.py），返回失败数；细节由该模块打印。"""
+    import check_copy as cc
+    return cc.check()
 
 
 def check_kw_coverage(k12, corpus):
@@ -293,10 +308,12 @@ def main(argv):
         fails, notes = check_outputs(k12, corpus)
         for n in notes:
             print('  ' + n)
-        if fails:
-            print('!! 校验失败：')
-            for f in fails:
-                print('   -', f)
+        copy_fails = check_copy()
+        if fails or copy_fails:
+            if fails:
+                print('!! 校验失败：')
+                for f in fails:
+                    print('   -', f)
             return 1
         print('校验通过')
         return 0
@@ -304,6 +321,9 @@ def main(argv):
     k12 = load_k12()
     corpus, added = build_corpus(k12)
     aux = json.loads(read(DATA, 'senior_aux.json'))
+    quickref = json.loads(read(DATA, 'quickref.json'))
+    if len(quickref.get('terms', [])) != 149 or len(quickref.get('formulas', [])) != 391:
+        raise SystemExit('quickref 应为 149 词 / 391 行（先跑 gen_quickref.py）')
     mif, res = load_extras(k12)
     css = read(PATCH, 'k12_ui.css')
     js = read(PATCH, 'k12_runtime.js')
@@ -314,7 +334,7 @@ def main(argv):
     targets = [only] if only else list(STAGES)
     print('构建 K-12 整合包')
     for st in targets:
-        src, out = build_site(st, k12, css, js, has_hub, mif, res)
+        src, out = build_site(st, k12, css, js, has_hub, mif, res, quickref)
         p = write(OUT_FILE[st], out)
         print('  %-14s %6.1f → %6.1f KB  (+%.1f KB)'
               % (OUT_FILE[st],
@@ -323,7 +343,7 @@ def main(argv):
                  (len(out.encode('utf-8')) - len(src.encode('utf-8'))) / 1024))
 
     if not only:
-        hub = build_hub(k12, corpus, aux, res)
+        hub = build_hub(k12, corpus, aux, res, quickref)
         p = write('index.html', hub)
         print('  %-14s %6.1f KB' % ('index.html', len(hub.encode('utf-8')) / 1024))
 
@@ -343,7 +363,8 @@ def main(argv):
                 print('     漏：', m)
         if hit < total * 0.98:
             fails.append('关键词覆盖率低于 98%')
-        if fails:
+        copy_fails = check_copy()
+        if fails or copy_fails:
             print('!! 构建校验失败：')
             for f in fails:
                 print('   -', f)
