@@ -72,11 +72,20 @@ def facts():
     f['b_pj'], f['b_js'], f['b_ps'] = bp['pj'], bp['js'], bp['ps']
 
     qr = load('quickref.json')
-    f['term'] = len(qr['terms'])                          # 149
-    f['formula'] = len(qr['formulas'])                    # 391
-    f['term_link'] = sum(len(t.get('a', [])) for t in qr['terms'])   # 1055
+    f['term'] = len(qr['terms'])                          # 205
+    f['formula'] = len(qr['formulas'])                    # 435
+    f['term_link'] = sum(len(t.get('a', [])) for t in qr['terms'])   # 1130
     f['term_en'] = sum(1 for t in qr['terms'] if t.get('en'))        # 38
-    f['term_cover'] = len({a for t in qr['terms'] for a in t.get('a', [])})  # 186
+    f['term_cover'] = len({a for t in qr['terms'] for a in t.get('a', [])})  # 194
+    # 每站默认可见数（st 数组含该学段），供文案核对；高中=149/391
+    for st in 'pjs':
+        f['term_' + st] = sum(1 for t in qr['terms'] if st in t.get('st', []))
+        f['formula_' + st] = sum(1 for x in qr['formulas'] if st in x.get('st', []))
+    # 硬约束：JSON 文案值不得含 LaTeX 反斜杠（扫值不扫 JSON 转义串）
+    for rec in qr['terms'] + qr['formulas']:
+        for v in rec.values():
+            if isinstance(v, str) and '\\' in v:
+                raise SystemExit('!! quickref 文案含 LaTeX 反斜杠：%s' % str(rec)[:80])
 
     mif = load('mif.json')
     f['mif_p'], f['mif_j'] = len(mif.get('p', {})), len(mif.get('j', {}))  # 68 / 77

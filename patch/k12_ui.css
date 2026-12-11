@@ -156,6 +156,16 @@
   .k12-band-cell span { font-size: 11px; }
 }
 
+/* 侧栏局部知识图谱的分工标注（只列站内相邻，跨学段看顶部坐标） */
+.k12-local-scope {
+  margin: 0 0 10px; padding: 7px 9px;
+  font-size: 11.5px; line-height: 1.5; color: var(--k12-sub);
+  background: var(--k12-teal-weak); border-left: 3px solid var(--k12-teal);
+  border-radius: 0 6px 6px 0;
+}
+.k12-local-scope b { color: var(--k12-teal); font-weight: 800; }
+.chain-chip[title] { text-decoration: underline dotted var(--k12-mut); text-underline-offset: 3px; }
+
 /* ---------- 跨学段溯源 / 向上延伸 ---------- */
 .k12-cross { margin-top: 16px; }
 .k12-cross-sec { margin-bottom: 12px; }
@@ -191,7 +201,10 @@
   overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
   -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
-.k12-chip-go { flex: 0 0 auto; align-self: center; color: var(--k12-mut); font-size: 13px; }
+.k12-chip-go {
+  flex: 0 0 auto; align-self: center; color: var(--k12-accent);
+  font-size: 20px; font-weight: 700; line-height: 1; margin-left: 2px;
+}
 
 /* 本轴最高落点：给只有一跳的小学/初中页一个直跳高层的入口 */
 .k12-peak {
@@ -388,6 +401,15 @@
 }
 .qr-tab.is-on { background: var(--k12-accent); border-color: var(--k12-accent); color: #fff; }
 .qr-tab:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
+.qr-scope { display: flex; gap: 5px; margin: 0 0 10px; padding-top: 2px; }
+.qr-scope-b {
+  appearance: none; cursor: pointer; flex: 1; min-height: 34px;
+  padding: 5px 4px; border-radius: 8px;
+  border: 1px solid var(--k12-line); background: transparent; color: var(--k12-mut);
+  font-family: var(--k12-font); font-size: 11.5px; font-weight: 600;
+}
+.qr-scope-b.is-on { background: var(--k12-accent-weak); border-color: var(--k12-accent); color: var(--k12-accent); }
+.qr-scope-b:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
 .qr-hint { font-size: 11.5px; line-height: 1.5; color: var(--k12-mut); margin: 0 0 10px; }
 .qr-row {
   display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;

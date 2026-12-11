@@ -9,12 +9,16 @@
   - 术语「释义」不另存：关联篇目的作者手写本质在 window.K12.items 里已有，
     抽屉打开时现场查 it.s/it.e，零重复存储、零误标
 
+  - 小学/初中 103 条：build/data/glossary_pj.json（外部整理，已逐条核对 nodes 全在 k12 内）
+    公式 44 条 / 术语 59 条；只取 plain 纯文本（expr 的 LaTeX 一律不进产物），
+    nodes 作跳转篇目，st 标学段；与高中词表重名的 3 条做字段合并。
+
 产物 build/data/quickref.json 由 build.py 注入到三站 payload 与中枢。
 一次性脚本：产物入库，构建不依赖解压正文。
 
 用法：python build/gen_quickref.py
 """
-import io, os, re, json, base64, zlib
+import io, os, re, json, base64, zlib, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -97,16 +101,86 @@ def terms(bodies):
     return out
 
 
+def glossary_pj():
+    """小学/初中 103 条：返回 (术语列表, 公式列表)，字段对齐现有 QR 结构。
+
+    只用 plain（已脱 LaTeX 的纯文本）并做 HTML 转义，expr 一个字符都不取；
+    st 标学段供抽屉过滤，src='pj' 供详情走 nodes 跳转而非高中章节 h。
+    """
+    raw = json.load(io.open(os.path.join(DATA, 'glossary_pj.json'), encoding='utf-8'))
+    k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
+    valid = {it['k']: it['st'] for it in k12['items']}
+    esc = lambda s: html.escape(s, quote=False)
+
+    ts, fs = [], []
+    for x in raw['items']:
+        for n in x['nodes']:
+            if n not in valid:
+                raise SystemExit('glossary %s 挂了不存在的篇目 %s' % (x['id'], n))
+            if valid[n] != x['stage']:
+                raise SystemExit('glossary %s 学段错配 %s' % (x['id'], n))
+        if '\\' in x['plain'] or '$' in x['plain']:
+            raise SystemExit('glossary %s 的 plain 仍含 LaTeX' % x['id'])
+        base = {'st': [x['stage']], 'src': 'pj', 'd': x['domain'], 'id': x['id']}
+        if x['type'] == 'term':
+            # defn/use 是纯文本，留原文，渲染层统一 esc()
+            ts.append(dict(base, w=x['name'], a=sorted(set(x['nodes'])),
+                           defn=x['plain'], use=x['usage']))
+        else:
+            # f 直接进 innerHTML，先转义；c 是纯文本留原文由渲染 esc()
+            fs.append(dict(base, f=esc(x['plain']), c=x['usage'],
+                           name=x['name'], nodes=sorted(set(x['nodes']))))
+    return ts, fs
+
+
+def merge(terms_hs, forms_hs, terms_pj, forms_pj):
+    """合并：高中条目标 st=['s']；小初重名术语并入现有词（保留 en/h/p，补 defn/use）。"""
+    for t in terms_hs:
+        t['st'] = ['s']
+    for f in forms_hs:
+        f['st'] = ['s']
+    by_w = {t['w']: t for t in terms_hs}
+    merged = 0
+    for t in terms_pj:
+        old = by_w.get(t['w'])
+        if not old:
+            terms_hs.append(t)
+            by_w[t['w']] = t
+            continue
+        # 重名：保留高中的 en/h/p + 小初的定义/用途，篇目取并集，学段标记为多段
+        old['defn'] = t['defn']
+        old['use'] = t['use']
+        old['d'] = t['d']
+        old['a'] = sorted(set(old['a']) | set(t['a']))
+        old['st'] = sorted(set(old['st']) | set(t['st']))
+        merged += 1
+    return {'terms': terms_hs, 'formulas': forms_hs + forms_pj}, merged
+
+
 def main():
     bodies = senior_bodies()
-    data = {'terms': terms(bodies), 'formulas': formulas(bodies)}
+    t_pj, f_pj = glossary_pj()
+    data, merged = merge(terms(bodies), formulas(bodies), t_pj, f_pj)
     path = os.path.join(DATA, 'quickref.json')
     io.open(path, 'w', encoding='utf-8').write(
         json.dumps(data, ensure_ascii=False, separators=(',', ':')))
+    # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）
+    def bad(s):
+        return isinstance(s, str) and '\\' in s
+    for t in data['terms']:
+        for v in t.values():
+            if bad(v):
+                raise SystemExit('!! 术语 %s 含 LaTeX 反斜杠' % t.get('w'))
+    for f in data['formulas']:
+        for v in f.values():
+            if bad(v):
+                raise SystemExit('!! 公式 %s 含 LaTeX 反斜杠' % f.get('c'))
     print('速查数据：术语 %d 词 / 公式 %d 行 / %.1f KB'
           % (len(data['terms']), len(data['formulas']),
              os.path.getsize(path) / 1024))
-    print('  交集词有英文名：%d' % sum(1 for t in data['terms'] if t.get('en')))
+    print('  小初并入 %d 条，重名合并 %d 条，有英文名 %d 条'
+          % (len(t_pj) + len(f_pj), merged,
+             sum(1 for t in data['terms'] if t.get('en'))))
     return 0
 
 

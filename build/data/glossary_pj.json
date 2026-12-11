@@ -1,0 +1,1594 @@
+{
+  "meta": {
+    "title": "中国大陆小学与初中数学核心公式与专业术语汇总",
+    "standard": "义务教育数学课程标准（2022年版）及人教版/北师大版/苏教版通用表述",
+    "total": 103,
+    "primary": 48,
+    "junior": 55,
+    "formulas": 44,
+    "terms": 59
+  },
+  "items": [
+    {
+      "id": "pj-001",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "自然数",
+      "expr": "用来表示物体个数的 $0, 1, 2, 3, \\dots$",
+      "plain": "用来表示物体个数的 0, 1, 2, 3, ...",
+      "usage": "最小自然数是 0，没有最大自然数；用于计数与排序",
+      "nodes": [
+        "p:m1-01-01-number-classify",
+        "p:m1-01-02-num-1-to-20"
+      ]
+    },
+    {
+      "id": "pj-002",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "数位与计数单位",
+      "expr": "个、十、百、千、万……是计数单位；它们所占的位置叫数位",
+      "plain": "个、十、百、千、万……是计数单位；它们所占的位置叫数位",
+      "usage": "读写多位数、理解“满十进一”的十进制计数法",
+      "nodes": [
+        "p:m1-01-03-num-composition-100",
+        "p:m1-01-05-decimal-position"
+      ]
+    },
+    {
+      "id": "pj-003",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "近似数与四舍五入",
+      "expr": "看保留数位的下一位，小于 $5$ 舍去，大于或等于 $5$ 向前进 $1$",
+      "plain": "看保留数位的下一位，小于 5 舍去，大于或等于 5 向前进 1",
+      "usage": "大数改写、估算与保留指定小数位数",
+      "nodes": [
+        "p:m1-03-02-rounding-and-rewrite"
+      ]
+    },
+    {
+      "id": "pj-004",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "因数与倍数",
+      "expr": "若整数 $a \\div b = c$（$b \\neq 0$，商为整数且无余数），则 $b, c$ 是 $a$ 的因数，$a$ 是 $b, c$ 的倍数",
+      "plain": "若整数 a ÷ b = c（b ≠ 0，无余数），则 b, c 是 a 的因数，a 是 b, c 的倍数",
+      "usage": "仅在非零自然数范围内讨论；用于约分、通分与整除判断",
+      "nodes": [
+        "p:m1-05-01-factors-multiples-and-gcd-lcm"
+      ]
+    },
+    {
+      "id": "pj-005",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "质数与合数",
+      "expr": "只有 $1$ 和它本身两个因数的数叫质数（素数）；除 $1$ 和本身外还有其他因数的叫合数",
+      "plain": "只有 1 和它本身两个因数的数叫质数（素数）；还有其他因数的叫合数",
+      "usage": "1 既不是质数也不是合数；2 是唯一的偶质数",
+      "nodes": [
+        "p:m1-05-02-divisibility-and-prime"
+      ]
+    },
+    {
+      "id": "pj-006",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "最大公因数与最小公倍数",
+      "expr": "几个数公有因数中最大的叫最大公因数；公有倍数中最小的非零数叫最小公倍数",
+      "plain": "几个数公有因数中最大的叫最大公因数；公有倍数中最小的非零数叫最小公倍数",
+      "usage": "约分时找最大公因数，通分和周期相遇问题找最小公倍数",
+      "nodes": [
+        "p:m1-05-01-factors-multiples-and-gcd-lcm"
+      ]
+    },
+    {
+      "id": "pj-007",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "分数（真分数、假分数、带分数）",
+      "expr": "把单位“1”平均分成若干份，表示其中一份或几份的数 $\\frac{a}{b}$（$b \\neq 0$）",
+      "plain": "把单位“1”平均分成若干份，表示其中一份或几份的数 a/b（b ≠ 0）",
+      "usage": "分子小于分母为真分数，大于等于分母为假分数；带分数是整数加真分数",
+      "nodes": [
+        "p:m1-01-06-fraction-intro-and-division",
+        "p:m1-01-09-fraction-meaning-and-property"
+      ]
+    },
+    {
+      "id": "pj-008",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "分数的基本性质",
+      "expr": "$\\frac{a}{b} = \\frac{a \\times c}{b \\times c} = \\frac{a \\div c}{b \\div c}$（$b \\neq 0, c \\neq 0$）",
+      "plain": "a/b = (a×c)/(b×c) = (a÷c)/(b÷c)（b ≠ 0, c ≠ 0）",
+      "usage": "约分（化成最简分数）与通分（化为同分母）的理论依据",
+      "nodes": [
+        "p:m1-01-09-fraction-meaning-and-property"
+      ]
+    },
+    {
+      "id": "pj-009",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "倒数",
+      "expr": "乘积是 $1$ 的两个数互为倒数（$a$ 的倒数为 $\\frac{1}{a}$，$a \\neq 0$）",
+      "plain": "乘积是 1 的两个数互为倒数（a 的倒数为 1/a，a ≠ 0）",
+      "usage": "1 的倒数是 1，0 没有倒数；用于“除以一个数等于乘它的倒数”",
+      "nodes": [
+        "p:m1-06-19-fraction-mult-and-div"
+      ]
+    },
+    {
+      "id": "pj-010",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "小数与循环小数",
+      "expr": "由整数部分、小数点和小数部分组成；小数部分某几位不断重复出现的叫循环小数",
+      "plain": "由整数部分、小数点和小数部分组成；小数部分某几位不断重复出现的叫循环小数",
+      "usage": "精确表示非整数的量；小数末尾添 0 或去 0 大小不变",
+      "nodes": [
+        "p:m1-01-07-decimal-intro-and-meaning"
+      ]
+    },
+    {
+      "id": "pj-011",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "百分数",
+      "expr": "表示一个数是另一个数的百分之几的数，写作 $\\%$（也叫百分率或百分比）",
+      "plain": "表示一个数是另一个数的百分之几的数，写作 %（也叫百分率或百分比）",
+      "usage": "2022 新课标已将百分数由“数与代数”调整至“统计与概率”，强调其统计表达意义",
+      "nodes": [
+        "p:m1-01-10-percentage-meaning",
+        "p:m1-03-03-fraction-decimal-percent-convert"
+      ]
+    },
+    {
+      "id": "pj-012",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "比与比例",
+      "expr": "两数相除叫两个数的比 $a:b$（$b \\neq 0$）；表示两个比相等的式子叫比例 $a:b=c:d$",
+      "plain": "两数相除叫比 a:b（b ≠ 0）；两个比相等叫比例 a:b = c:d（ad = bc）",
+      "usage": "比例基本性质：两内项积等于两外项积，用于解比例与按比分配",
+      "nodes": [
+        "p:m1-09-01-ratio-and-proportion"
+      ]
+    },
+    {
+      "id": "pj-013",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "正比例与反比例",
+      "expr": "两种相关联的量，比值一定（$\\frac{y}{x}=k$）成正比例；乘积一定（$xy=k$）成反比例",
+      "plain": "比值一定（y/x = k）成正比例；乘积一定（xy = k）成反比例",
+      "usage": "判断实际问题中的数量变化规律，衔接初中一次函数与反比例函数",
+      "nodes": [
+        "p:m1-09-01-ratio-and-proportion"
+      ]
+    },
+    {
+      "id": "pj-014",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "term",
+      "typeName": "术语",
+      "name": "方程与等式",
+      "expr": "含有未知数的等式叫方程；等式两边同时加减或乘除同一个不为 $0$ 的数，等式仍成立",
+      "plain": "含有未知数的等式叫方程；等式两边同加减或同乘除非零数，等式仍成立",
+      "usage": "2022 新课标将简易方程整体移至初中，但部分旧版教材及拓展练习仍保留",
+      "nodes": [
+        "p:m1-08-01-letters-and-equation"
+      ]
+    },
+    {
+      "id": "pj-015",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "加法交换律与结合律",
+      "expr": "$a + b = b + a$；$(a + b) + c = a + (b + c)$",
+      "plain": "a + b = b + a；(a + b) + c = a + (b + c)",
+      "usage": "凑整简算，同样适用于小数与分数加法",
+      "nodes": [
+        "p:m1-06-14-operation-laws"
+      ]
+    },
+    {
+      "id": "pj-016",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "乘法交换律与结合律",
+      "expr": "$a \\times b = b \\times a$；$(a \\times b) \\times c = a \\times (b \\times c)$",
+      "plain": "a × b = b × a；(a × b) × c = a × (b × c)",
+      "usage": "搭配 25×4=100、125×8=1000 快速简算",
+      "nodes": [
+        "p:m1-06-14-operation-laws"
+      ]
+    },
+    {
+      "id": "pj-017",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "乘法分配律",
+      "expr": "$(a + b) \\times c = a \\times c + b \\times c$",
+      "plain": "(a + b) × c = a × c + b × c",
+      "usage": "小学简算最核心公式，逆用即初中提取公因式",
+      "nodes": [
+        "p:m1-06-14-operation-laws"
+      ]
+    },
+    {
+      "id": "pj-018",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "减法与除法的运算性质",
+      "expr": "$a - b - c = a - (b + c)$；$a \\div b \\div c = a \\div (b \\times c)$（$b, c \\neq 0$）",
+      "plain": "a - b - c = a - (b + c)；a ÷ b ÷ c = a ÷ (b × c)（b, c ≠ 0）",
+      "usage": "连续减或连续除时的简便运算",
+      "nodes": [
+        "p:m1-06-14-operation-laws"
+      ]
+    },
+    {
+      "id": "pj-019",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "有余数除法关系式",
+      "expr": "$\\text{被除数} = \\text{商} \\times \\text{除数} + \\text{余数}$（$0 < \\text{余数} < \\text{除数}$）",
+      "plain": "被除数 = 商 × 除数 + 余数（0 < 余数 < 除数）",
+      "usage": "验算除法、解决周期排列与分组问题",
+      "nodes": [
+        "p:m1-06-09-division-with-remainder"
+      ]
+    },
+    {
+      "id": "pj-020",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "常见数量关系（总价、路程、工程）",
+      "expr": "$\\text{总价} = \\text{单价} \\times \\text{数量}$；$\\text{路程} = \\text{速度} \\times \\text{时间}$；$\\text{工作总量} = \\text{工效} \\times \\text{时间}$",
+      "plain": "总价 = 单价 × 数量；路程 = 速度 × 时间；工作总量 = 工效 × 时间",
+      "usage": "解决购物、行程（相遇/追及）与工程类应用题",
+      "nodes": [
+        "p:m1-07-02-quantity-relations",
+        "p:m1-07-10-meeting-and-chasing",
+        "p:m1-07-11-engineering"
+      ]
+    },
+    {
+      "id": "pj-021",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "比例尺公式",
+      "expr": "$\\text{比例尺} = \\frac{\\text{图上距离}}{\\text{实际距离}}$",
+      "plain": "比例尺 = 图上距离 / 实际距离",
+      "usage": "地图与平面图换算，计算前需统一长度单位",
+      "nodes": [
+        "p:m1-09-02-scale-allocation-lever"
+      ]
+    },
+    {
+      "id": "pj-022",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "利息与折扣公式",
+      "expr": "$\\text{利息} = \\text{本金} \\times \\text{利率} \\times \\text{存期}$；$\\text{现价} = \\text{原价} \\times \\text{折扣}$",
+      "plain": "利息 = 本金 × 利率 × 存期；现价 = 原价 × 折扣",
+      "usage": "储蓄、打折、成数与税率等生活百分数问题",
+      "nodes": [
+        "p:m1-07-12-profit-interest"
+      ]
+    },
+    {
+      "id": "pj-023",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "数与运算",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "浓度公式",
+      "expr": "$\\text{浓度} = \\frac{\\text{溶质质量}}{\\text{溶液质量}} \\times 100\\%$（$\\text{溶液} = \\text{溶质} + \\text{溶剂}$）",
+      "plain": "浓度 = 溶质质量 / 溶液质量 × 100%（溶液 = 溶质 + 溶剂）",
+      "usage": "常见于小学高年级百分数拓展与溶液配比问题",
+      "nodes": [
+        "p:m1-07-13-concentration"
+      ]
+    },
+    {
+      "id": "pj-024",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "线段、射线与直线",
+      "expr": "线段有 $2$ 个端点可度量；射线有 $1$ 个端点向一端无限延伸；直线无端点向两端无限延伸",
+      "plain": "线段有 2 个端点可度量；射线有 1 个端点无限延伸；直线无端点两端无限延伸",
+      "usage": "认识平面几何基本元素；两点之间线段最短",
+      "nodes": [
+        "p:m2-01-03-lines-and-angles"
+      ]
+    },
+    {
+      "id": "pj-025",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "角的分类",
+      "expr": "锐角（$< 90^\\circ$）、直角（$= 90^\\circ$）、钝角（$90^\\circ$ 到 $180^\\circ$）、平角（$= 180^\\circ$）、周角（$= 360^\\circ$）",
+      "plain": "锐角(<90°)、直角(=90°)、钝角(90°~180°)、平角(=180°)、周角(=360°)",
+      "usage": "用量角器度量与画角，判断图形角度特征",
+      "nodes": [
+        "p:m2-01-03-lines-and-angles"
+      ]
+    },
+    {
+      "id": "pj-026",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "平行与垂直",
+      "expr": "同一平面内不相交的两条直线互相平行；相交成直角则互相垂直",
+      "plain": "同一平面内不相交的两条直线互相平行；相交成直角则互相垂直",
+      "usage": "画垂线、作高、认识平行四边形与梯形",
+      "nodes": [
+        "p:m2-01-06-parallel-perpendicular-quadrilateral"
+      ]
+    },
+    {
+      "id": "pj-027",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "三角形三边关系与内角和",
+      "expr": "任意两边之和大于第三边；三角形内角和为 $180^\\circ$",
+      "plain": "任意两边之和大于第三边；三角形内角和为 180°",
+      "usage": "判断三条线段能否围成三角形、求未知内角",
+      "nodes": [
+        "p:m2-01-07-triangle"
+      ]
+    },
+    {
+      "id": "pj-028",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "轴对称、平移与旋转",
+      "expr": "沿对称轴对折重合为轴对称；沿直线移动为平移；绕定点转动为旋转",
+      "plain": "沿对称轴对折重合为轴对称；沿直线移动为平移；绕定点转动为旋转",
+      "usage": "三者均不改变图形形状和大小，仅改变位置",
+      "nodes": [
+        "p:m2-03-01-axis-symmetry-translation-rotation"
+      ]
+    },
+    {
+      "id": "pj-029",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "圆周率（π）",
+      "expr": "圆的周长与直径的比值，是一个无限不循环小数，$\\pi \\approx 3.14$",
+      "plain": "圆的周长与直径的比值，无限不循环小数，π ≈ 3.14",
+      "usage": "计算圆与圆柱、圆锥相关周长、面积和体积的基础常数",
+      "nodes": [
+        "p:m2-01-11-circle-circumference-and-area"
+      ]
+    },
+    {
+      "id": "pj-030",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "数对",
+      "expr": "用有序数对 $(列, 行)$ 表示平面上某一点的位置",
+      "plain": "用有序数对 (列, 行) 表示平面上某一点的位置",
+      "usage": "确定座位或网格位置，是初中平面直角坐标系的雏形",
+      "nodes": [
+        "p:m2-04-01-position-and-route"
+      ]
+    },
+    {
+      "id": "pj-031",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "长方形周长与面积",
+      "expr": "$C = 2(a + b)$；$S = ab$",
+      "plain": "C = 2(a + b)；S = ab",
+      "usage": "平面图形面积推导的起点公式",
+      "nodes": [
+        "p:m2-01-04-perimeter",
+        "p:m2-01-05-area-and-rect-area"
+      ]
+    },
+    {
+      "id": "pj-032",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "正方形周长与面积",
+      "expr": "$C = 4a$；$S = a^2$",
+      "plain": "C = 4a；S = a²",
+      "usage": "特殊长方形的周长与面积计算",
+      "nodes": [
+        "p:m2-01-04-perimeter",
+        "p:m2-01-05-area-and-rect-area"
+      ]
+    },
+    {
+      "id": "pj-033",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "平行四边形面积",
+      "expr": "$S = ah$（$a$ 为底，$h$ 为对应高）",
+      "plain": "S = ah（a 为底，h 为对应高）",
+      "usage": "通过割补转化为长方形推导，底和高必须互相垂直对应",
+      "nodes": [
+        "p:m2-01-08-polygon-area"
+      ]
+    },
+    {
+      "id": "pj-034",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "三角形面积",
+      "expr": "$S = \\frac{1}{2}ah$",
+      "plain": "S = ah / 2",
+      "usage": "两个完全相同的三角形可拼成一个平行四边形",
+      "nodes": [
+        "p:m2-01-08-polygon-area"
+      ]
+    },
+    {
+      "id": "pj-035",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "梯形面积",
+      "expr": "$S = \\frac{1}{2}(a + b)h$（$a, b$ 为上、下底，$h$ 为高）",
+      "plain": "S = (a + b)h / 2（a, b 为上、下底，h 为高）",
+      "usage": "求梯形及组合图形面积",
+      "nodes": [
+        "p:m2-01-08-polygon-area"
+      ]
+    },
+    {
+      "id": "pj-036",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "圆的周长与面积",
+      "expr": "$C = \\pi d = 2\\pi r$；$S = \\pi r^2$",
+      "plain": "C = πd = 2πr；S = πr²",
+      "usage": "求圆形、半圆（周长需加直径）及操场跑道等问题",
+      "nodes": [
+        "p:m2-01-11-circle-circumference-and-area"
+      ]
+    },
+    {
+      "id": "pj-037",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "圆环面积",
+      "expr": "$S = \\pi(R^2 - r^2)$（$R$ 为外圆半径，$r$ 为内圆半径）",
+      "plain": "S = π(R² - r²)（R 为外圆半径，r 为内圆半径）",
+      "usage": "求环形小路、光盘等内外圆夹层面积",
+      "nodes": [
+        "p:m2-01-11-circle-circumference-and-area"
+      ]
+    },
+    {
+      "id": "pj-038",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "长方体表面积与体积",
+      "expr": "$S = 2(ab + ah + bh)$；$V = abh = Sh$",
+      "plain": "S = 2(ab + ah + bh)；V = abh = Sh",
+      "usage": "计算包装盒用料与长方体容器容积（S 为底面积）",
+      "nodes": [
+        "p:m2-02-03-cuboid"
+      ]
+    },
+    {
+      "id": "pj-039",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "正方体棱长和、表面积与体积",
+      "expr": "$L = 12a$；$S = 6a^2$；$V = a^3$",
+      "plain": "L = 12a；S = 6a²；V = a³",
+      "usage": "特殊长方体的框架、表面积与体积计算",
+      "nodes": [
+        "p:m2-02-03-cuboid"
+      ]
+    },
+    {
+      "id": "pj-040",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "圆柱侧面积、表面积与体积",
+      "expr": "$S_{\\text{侧}} = Ch = 2\\pi rh$；$S_{\\text{表}} = S_{\\text{侧}} + 2\\pi r^2$；$V = \\pi r^2 h = Sh$",
+      "plain": "S侧 = 2πrh；S表 = 2πrh + 2πr²；V = πr²h = Sh",
+      "usage": "侧面展开为长方形；无盖水桶或通风管需按实际面数计算",
+      "nodes": [
+        "p:m2-02-05-cylinder-cone-and-surface",
+        "p:m2-02-06-cylinder-and-cone-volume"
+      ]
+    },
+    {
+      "id": "pj-041",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "圆锥体积",
+      "expr": "$V = \\frac{1}{3}\\pi r^2 h = \\frac{1}{3}Sh$",
+      "plain": "V = (1/3)πr²h = (1/3)Sh",
+      "usage": "等底等高的圆锥体积是圆柱体积的 1/3",
+      "nodes": [
+        "p:m2-02-06-cylinder-and-cone-volume"
+      ]
+    },
+    {
+      "id": "pj-042",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "常用计量单位进率",
+      "expr": "$1\\text{ km}=1000\\text{ m}$；$1\\text{ m}^2=100\\text{ dm}^2$；$1\\text{ 公顷}=10000\\text{ m}^2$；$1\\text{ m}^3=1000\\text{ dm}^3$；$1\\text{ L}=1\\text{ dm}^3$",
+      "plain": "1 km = 1000 m；1 m² = 100 dm²；1 公顷 = 10000 m²；1 m³ = 1000 dm³；1 L = 1 dm³",
+      "usage": "长度、面积、体积与容积单位换算（大化小乘进率，小化大除进率）",
+      "nodes": [
+        "p:m1-10-01-measure-units-and-denominate",
+        "p:m2-01-02-length-units",
+        "p:m2-02-04-volume-and-irregular-volume"
+      ]
+    },
+    {
+      "id": "pj-043",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "term",
+      "typeName": "术语",
+      "name": "24 时计时法",
+      "expr": "一天从 $0$ 时到 $24$ 时，下午时间加 $12$ 小时即转为 24 时计时法",
+      "plain": "一天从 0 时到 24 时，下午时间加 12 小时即转为 24 时计时法",
+      "usage": "统一表示时刻、计算经过时间",
+      "nodes": [
+        "p:m1-10-02-time-units-and-24h"
+      ]
+    },
+    {
+      "id": "pj-044",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "平均数",
+      "expr": "$\\bar{x} = \\frac{\\text{总数量}}{\\text{总份数}}$",
+      "plain": "平均数 = 总数量 / 总份数",
+      "usage": "反映一组数据的整体平均水平，易受极端值影响",
+      "nodes": [
+        "p:m3-03-01-average-meaning"
+      ]
+    },
+    {
+      "id": "pj-045",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "term",
+      "typeName": "术语",
+      "name": "三种统计图",
+      "expr": "条形图看数量多少；折线图看增减变化趋势；扇形图看部分占总体的百分比",
+      "plain": "条形图看数量多少；折线图看增减变化趋势；扇形图看部分占总体的百分比",
+      "usage": "根据分析目的选择合适统计图",
+      "nodes": [
+        "p:m3-02-01-bar-and-line-chart",
+        "p:m3-02-02-pie-chart-and-choice"
+      ]
+    },
+    {
+      "id": "pj-046",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "term",
+      "typeName": "术语",
+      "name": "确定事件与随机事件",
+      "expr": "一定会发生或不可能发生的叫确定事件；可能发生也可能不发生的叫随机事件",
+      "plain": "一定会发生或不可能发生的叫确定事件；可能发生也可能不发生的叫随机事件",
+      "usage": "初步感受可能性大小，为初中概率计算铺垫",
+      "nodes": [
+        "p:m3-04-02-certainty-and-possibility"
+      ]
+    },
+    {
+      "id": "pj-047",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "植树问题模型",
+      "expr": "两端都栽：$\\text{棵数}=\\text{间隔数}+1$；只栽一端/封闭：$\\text{棵数}=\\text{间隔数}$；两端不栽：$\\text{棵数}=\\text{间隔数}-1$",
+      "plain": "两端都栽：棵数 = 间隔数 + 1；只栽一端/封闭：棵数 = 间隔数；两端不栽：棵数 = 间隔数 - 1",
+      "usage": "锯木头、爬楼梯、敲钟等间隔类问题通用模型",
+      "nodes": [
+        "p:m1-07-09-tree-planting"
+      ]
+    },
+    {
+      "id": "pj-048",
+      "stage": "p",
+      "stageName": "小学",
+      "domain": "量与计量与统计",
+      "type": "term",
+      "typeName": "术语",
+      "name": "抽屉原理（鸽巢原理）",
+      "expr": "把多于 $kn$ 个物体放进 $n$ 个抽屉，至少有一个抽屉不少于 $k+1$ 个物体",
+      "plain": "把多于 kn 个物体放进 n 个抽屉，至少有一个抽屉不少于 k+1 个物体",
+      "usage": "人教版六下“数学广角”，用于最不利原则与存在性推理",
+      "nodes": [
+        "p:m4-04-01-pigeonhole-and-worst-case"
+      ]
+    },
+    {
+      "id": "pj-049",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "有理数与无理数",
+      "expr": "能写成 $\\frac{p}{q}$（$p, q$ 为整数，$q \\neq 0$）的数叫有理数；无限不循环小数叫无理数（如 $\\sqrt{2}, \\pi$）",
+      "plain": "能写成 p/q（p, q 为整数，q ≠ 0）的数叫有理数；无限不循环小数叫无理数",
+      "usage": "有理数与无理数统称实数，与数轴上的点一一对应",
+      "nodes": [
+        "j:m1-00-02-rational-numbers-concept",
+        "j:m1-01-01-real-numbers"
+      ]
+    },
+    {
+      "id": "pj-050",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "数轴、相反数与绝对值",
+      "expr": "数轴具备原点、正方向、单位长度；和为 $0$ 的两数互为相反数；数轴上表示 $a$ 的点到原点的距离叫绝对值 $|a|$",
+      "plain": "数轴三要素：原点、正方向、单位长度；|a| ≥ 0 表示数轴上点到原点的距离",
+      "usage": "|a| = a（a ≥ 0）或 -a（a < 0）；具备非负性 |a| ≥ 0",
+      "nodes": [
+        "j:m1-00-03-number-line-opposite-absolute"
+      ]
+    },
+    {
+      "id": "pj-051",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "科学记数法",
+      "expr": "把一个数写成 $a \\times 10^n$ 的形式，其中 $1 \\le |a| < 10$，$n$ 为整数",
+      "plain": "把一个数写成 a × 10ⁿ（1 ≤ |a| < 10，n 为整数）",
+      "usage": "表示极大或极小数（如天文距离、微米长度）",
+      "nodes": [
+        "j:m1-00-07-rational-power-scientific"
+      ]
+    },
+    {
+      "id": "pj-052",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "平方根、算术平方根与立方根",
+      "expr": "若 $x^2 = a$（$a \\ge 0$），$x = \\pm\\sqrt{a}$ 为平方根，$\\sqrt{a}$ 为算术平方根；若 $x^3 = a$，$x = \\sqrt[3]{a}$ 为立方根",
+      "plain": "若 x² = a（a ≥ 0），±√a 为平方根，√a 为算术平方根；若 x³ = a，∛a 为立方根",
+      "usage": "负数没有实数平方根，但任意实数都有唯一立方根",
+      "nodes": [
+        "j:m1-01-01-real-numbers"
+      ]
+    },
+    {
+      "id": "pj-053",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "整式（单项式、多项式与同类项）",
+      "expr": "数与字母的积叫单项式；几个单项式的和叫多项式；所含字母相同且相同字母指数也相同的项叫同类项",
+      "plain": "数与字母的积叫单项式；几个单项式的和叫多项式；字母及对应指数全同为同类项",
+      "usage": "合并同类项（系数相加、字母与指数不变）是整式加减核心",
+      "nodes": [
+        "j:m1-05-01-monomial",
+        "j:m1-05-02-polynomial-integral",
+        "j:m1-05-03-like-terms"
+      ]
+    },
+    {
+      "id": "pj-054",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "幂的运算性质",
+      "expr": "$a^m \\cdot a^n = a^{m+n}$；$a^m \\div a^n = a^{m-n}$；$(a^m)^n = a^{mn}$；$(ab)^n = a^n b^n$；$a^0 = 1$；$a^{-p} = \\frac{1}{a^p}$（$a \\neq 0$）",
+      "plain": "aᵐ·aⁿ = aᵐ⁺ⁿ；aᵐ÷aⁿ = aᵐ⁻ⁿ；(aᵐ)ⁿ = aᵐⁿ；(ab)ⁿ = aⁿbⁿ；a⁰ = 1；a⁻ᵖ = 1/aᵖ (a≠0)",
+      "usage": "整式乘除与指数化简的基础法则",
+      "nodes": [
+        "j:m1-01-02-integral-expressions"
+      ]
+    },
+    {
+      "id": "pj-055",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "平方差公式",
+      "expr": "$(a + b)(a - b) = a^2 - b^2$",
+      "plain": "(a + b)(a - b) = a² - b²",
+      "usage": "整式乘法速算与因式分解高频公式",
+      "nodes": [
+        "j:m1-01-02-integral-expressions",
+        "j:m1-01-03-factorization"
+      ]
+    },
+    {
+      "id": "pj-056",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "完全平方公式",
+      "expr": "$(a \\pm b)^2 = a^2 \\pm 2ab + b^2$",
+      "plain": "(a ± b)² = a² ± 2ab + b²",
+      "usage": "展开计算、配方法解方程及求最值的核心工具",
+      "nodes": [
+        "j:m1-01-02-integral-expressions",
+        "j:m1-01-03-factorization"
+      ]
+    },
+    {
+      "id": "pj-057",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "因式分解",
+      "expr": "把一个多项式化成几个整式的积的形式（常用提公因式法、公式法、十字相乘法）",
+      "plain": "把一个多项式化成几个整式的积的形式（提公因式法、公式法、十字相乘法）",
+      "usage": "解一元二次方程、分式约分与代数式求值；注：十字相乘法在人教版为阅读/拓展内容，中考普遍常用",
+      "nodes": [
+        "j:m1-01-03-factorization"
+      ]
+    },
+    {
+      "id": "pj-058",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "分式与最简分式",
+      "expr": "形如 $\\frac{A}{B}$（$A, B$ 为整式，$B$ 中含字母且 $B \\neq 0$）；分子分母无公因式的分式叫最简分式",
+      "plain": "形如 A/B（A, B 为整式，B 含字母且 B ≠ 0）；无公因式为最简分式",
+      "usage": "分式有意义条件是分母不为 0；分式值为 0 需分子为 0 且分母不为 0",
+      "nodes": [
+        "j:m1-01-04-algebraic-fractions"
+      ]
+    },
+    {
+      "id": "pj-059",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "数与式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "二次根式性质与运算法则",
+      "expr": "$(\\sqrt{a})^2 = a$（$a \\ge 0$）；$\\sqrt{a^2} = |a|$；$\\sqrt{a}\\cdot\\sqrt{b}=\\sqrt{ab}$；$\\frac{\\sqrt{a}}{\\sqrt{b}}=\\sqrt{\\frac{a}{b}}$（$a \\ge 0, b > 0$）",
+      "plain": "(√a)² = a (a ≥ 0)；√(a²) = |a|；√a·√b = √(ab)；√a/√b = √(a/b) (a ≥ 0, b > 0)",
+      "usage": "化简最简二次根式与分母有理化，切忌漏掉 √(a²) = |a| 的绝对值",
+      "nodes": [
+        "j:m1-01-05-quadratic-radicals"
+      ]
+    },
+    {
+      "id": "pj-060",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "一元一次方程",
+      "expr": "只含一个未知数且未知数最高次数为 $1$ 的整式方程 $ax + b = 0$（$a \\neq 0$）",
+      "plain": "只含一个未知数且最高次数为 1 的整式方程 ax + b = 0（a ≠ 0）",
+      "usage": "基本解法：去分母、去括号、移项、合并同类项、系数化为 1",
+      "nodes": [
+        "j:m1-02-01-linear-equation"
+      ]
+    },
+    {
+      "id": "pj-061",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "二元一次方程组",
+      "expr": "含有两个未知数且含未知数的项次数都为 $1$ 的两个方程联立",
+      "plain": "含两个未知数且含未知数的项次数均为 1 的方程联立",
+      "usage": "常用代入消元法与加减消元法转化为一元一次方程求解",
+      "nodes": [
+        "j:m1-02-02-linear-system"
+      ]
+    },
+    {
+      "id": "pj-062",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "分式方程与增根",
+      "expr": "分母中含有未知数的方程；去分母后求得但使最简公分母为 $0$ 的根叫增根",
+      "plain": "分母中含未知数的方程；使最简公分母为 0 的假根叫增根",
+      "usage": "解分式方程必须验根，增根需舍去",
+      "nodes": [
+        "j:m1-02-05-fractional-equation"
+      ]
+    },
+    {
+      "id": "pj-063",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "一元二次方程求根公式",
+      "expr": "对 $ax^2 + bx + c = 0$（$a \\neq 0$），当 $\\Delta \\ge 0$ 时，$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$",
+      "plain": "对 ax² + bx + c = 0（a ≠ 0, Δ ≥ 0），x = (-b ± √(b² - 4ac)) / (2a)",
+      "usage": "解一般一元二次方程的通用公式，由配方法推导而来",
+      "nodes": [
+        "j:m1-02-03-quadratic-equation"
+      ]
+    },
+    {
+      "id": "pj-064",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "根的判别式（Δ）",
+      "expr": "$\\Delta = b^2 - 4ac$",
+      "plain": "Δ = b² - 4ac",
+      "usage": "Δ > 0 两不等实根；Δ = 0 两相等实根；Δ < 0 无实根",
+      "nodes": [
+        "j:m1-02-04-discriminant-vieta"
+      ]
+    },
+    {
+      "id": "pj-065",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "韦达定理（根与系数关系）",
+      "expr": "若 $x_1, x_2$ 为 $ax^2 + bx + c = 0$（$a \\neq 0, \\Delta \\ge 0$）的两根，则 $x_1 + x_2 = -\\frac{b}{a}$，$x_1 x_2 = \\frac{c}{a}$",
+      "plain": "x₁ + x₂ = -b/a，x₁·x₂ = c/a（a ≠ 0, Δ ≥ 0）",
+      "usage": "不解方程求两根对称式的值、判断根的正负或求参数范围",
+      "nodes": [
+        "j:m1-02-04-discriminant-vieta"
+      ]
+    },
+    {
+      "id": "pj-066",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "方程与不等式",
+      "type": "term",
+      "typeName": "术语",
+      "name": "不等式的基本性质",
+      "expr": "两边加减同数不等号不变；乘除正数不等号不变；乘除负数不等号必须改变方向",
+      "plain": "两边加减同数或乘除正数方向不变；乘除负数不等号方向必须改变",
+      "usage": "解一元一次不等式（组）与方案决策题",
+      "nodes": [
+        "j:m1-02-06-inequality",
+        "j:m1-02-08-inequality-applications"
+      ]
+    },
+    {
+      "id": "pj-067",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "term",
+      "typeName": "术语",
+      "name": "平面直角坐标系与象限",
+      "expr": "两条互相垂直且原点重合的数轴构成坐标系，将平面分为第一至第四象限",
+      "plain": "两条互相垂直且原点重合的数轴构成坐标系，分为第一至第四象限",
+      "usage": "坐标轴上的点不属于任何象限；实现“数形结合”的基础",
+      "nodes": [
+        "j:m1-03-01-coordinates-and-function"
+      ]
+    },
+    {
+      "id": "pj-068",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "两点间距离与中点坐标公式",
+      "expr": "$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$；中点 $M\\left(\\frac{x_1+x_2}{2}, \\frac{y_1+y_2}{2}\\right)$",
+      "plain": "d = √((x₂-x₁)² + (y₂-y₁)²)；中点 M((x₁+x₂)/2, (y₁+y₂)/2)",
+      "usage": "坐标几何求线段长、判三角形形状与对称点（由勾股定理推导，中考高频工具）",
+      "nodes": [
+        "j:m1-03-01-coordinates-and-function",
+        "j:m2-02-05-pythagoras"
+      ]
+    },
+    {
+      "id": "pj-069",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "term",
+      "typeName": "术语",
+      "name": "函数",
+      "expr": "在某变化过程中，对自变量 $x$ 的每一个确定值，因变量 $y$ 都有唯一确定的值与之对应",
+      "plain": "对自变量 x 的每一个确定值，因变量 y 都有唯一确定的值与之对应",
+      "usage": "常用解析式法、列表法、图象法三种方式表示",
+      "nodes": [
+        "j:m1-03-08-function-concept",
+        "j:m1-03-09-function-representation"
+      ]
+    },
+    {
+      "id": "pj-070",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "一次函数与正比例函数",
+      "expr": "$y = kx + b$（$k \\neq 0$）；当 $b = 0$ 时为正比例函数 $y = kx$",
+      "plain": "y = kx + b（k ≠ 0）；b = 0 时为正比例函数 y = kx",
+      "usage": "图象为直线；k > 0 递增，k < 0 递减；两直线平行当且仅当 k₁ = k₂ 且 b₁ ≠ b₂",
+      "nodes": [
+        "j:m1-03-02-linear-function",
+        "j:m1-03-03-linear-function-applications"
+      ]
+    },
+    {
+      "id": "pj-071",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "反比例函数",
+      "expr": "$y = \\frac{k}{x}$（$k \\neq 0$），等价于 $xy = k$",
+      "plain": "y = k/x（k ≠ 0），等价于 xy = k",
+      "usage": "图象为双曲线；过图象上任意一点向两坐标轴作垂线，围成矩形面积恒为 |k|",
+      "nodes": [
+        "j:m1-03-04-inverse-proportion"
+      ]
+    },
+    {
+      "id": "pj-072",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "二次函数三种解析式",
+      "expr": "一般式 $y = ax^2 + bx + c$；顶点式 $y = a(x - h)^2 + k$；交点式 $y = a(x - x_1)(x - x_2)$（$a \\neq 0$）",
+      "plain": "一般式 y = ax²+bx+c；顶点式 y = a(x-h)²+k；交点式 y = a(x-x₁)(x-x₂)（a ≠ 0）",
+      "usage": "根据已知条件（三点、顶点或与 x 轴交点）灵活选用待定系数法",
+      "nodes": [
+        "j:m1-03-05-quadratic-function",
+        "j:m1-03-06-quadratic-function-equation"
+      ]
+    },
+    {
+      "id": "pj-073",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "二次函数对称轴与顶点坐标",
+      "expr": "对称轴 $x = -\\frac{b}{2a}$；顶点 $\\left(-\\frac{b}{2a}, \\frac{4ac - b^2}{4a}\\right)$",
+      "plain": "对称轴 x = -b/(2a)；顶点 (-b/(2a), (4ac - b²)/(4a))",
+      "usage": "判断开口方向（a > 0 向上）、增减区间与求二次函数最大/最小值",
+      "nodes": [
+        "j:m1-03-05-quadratic-function",
+        "j:m1-03-07-quadratic-function-applications"
+      ]
+    },
+    {
+      "id": "pj-074",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "函数与坐标系",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "函数图象平移规律",
+      "expr": "上加下减（加减常数项），左加右减（对自变量 $x$ 替换 $x \\pm m$）",
+      "plain": "上加下减（加减常数项），左加右减（对 x 替换为 x ± m）",
+      "usage": "适用于一次函数与二次函数（尤其顶点式）的图象变换",
+      "nodes": [
+        "j:m1-03-02-linear-function",
+        "j:m1-03-05-quadratic-function"
+      ]
+    },
+    {
+      "id": "pj-075",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "命题、定理与反证法",
+      "expr": "判断一件事的语句叫命题；经证明为真的命题叫定理；先假设结论不成立推出矛盾从而证真叫反证法",
+      "plain": "判断语句叫命题；证明为真叫定理；假设结论不成立推矛盾叫反证法",
+      "usage": "建立初中演绎推理规范（2022 课标强调推理严谨表达）",
+      "nodes": [
+        "j:m2-01-04-propositions-proof"
+      ]
+    },
+    {
+      "id": "pj-076",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "余角、补角与对顶角",
+      "expr": "和为 $90^\\circ$ 互余；和为 $180^\\circ$ 互补；两边互为反向延长线的两角为对顶角",
+      "plain": "和为 90° 互余；和为 180° 互补；两边互为反向延长线为对顶角",
+      "usage": "同角（等角）的余角/补角相等；对顶角相等",
+      "nodes": [
+        "j:m2-01-02-angles",
+        "j:m2-01-03-parallel-lines"
+      ]
+    },
+    {
+      "id": "pj-077",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "平行线的判定与性质",
+      "expr": "同位角相等、内错角相等、同旁内角互补 $\\Leftrightarrow$ 两直线平行",
+      "plain": "同位角相等 / 内错角相等 / 同旁内角互补 ⇔ 两直线平行",
+      "usage": "角度推导与几何证明的基础桥梁",
+      "nodes": [
+        "j:m2-01-03-parallel-lines"
+      ]
+    },
+    {
+      "id": "pj-078",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "三角形外角定理与中位线定理",
+      "expr": "三角形外角等于与它不相邻两内角之和；连接两边中点的线段平行于第三边且等于第三边的一半",
+      "plain": "三角形外角等于不相邻两内角之和；中位线平行于第三边且等于其一半",
+      "usage": "角度转化、证明线段平行及 2 倍关系",
+      "nodes": [
+        "j:m2-02-01-triangle-basics",
+        "j:m2-02-06-triangle-midline"
+      ]
+    },
+    {
+      "id": "pj-079",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "全等三角形判定定理",
+      "expr": "一般三角形：`SSS`、`SAS`、`ASA`、`AAS`；直角三角形额外可用 `HL`（斜边、直角边）",
+      "plain": "一般三角形：SSS、SAS、ASA、AAS；直角三角形可用 HL",
+      "usage": "证明线段相等、角相等的核心工具；注意 SSA 与 AAA 不能判定全等",
+      "nodes": [
+        "j:m2-02-02-congruent-triangles",
+        "j:m2-02-03-congruent-models"
+      ]
+    },
+    {
+      "id": "pj-080",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "等腰三角形“三线合一”",
+      "expr": "等腰三角形顶角平分线、底边上的中线、底边上的高互相重合",
+      "plain": "等腰三角形顶角平分线、底边中线、底边上的高互相重合",
+      "usage": "构造垂直或中点，简化等腰/等边三角形证明",
+      "nodes": [
+        "j:m2-02-04-isosceles-triangle"
+      ]
+    },
+    {
+      "id": "pj-081",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "垂直平分线与角平分线性质",
+      "expr": "垂直平分线上的点到线段两端距离相等；角平分线上的点到角两边距离相等",
+      "plain": "垂直平分线上的点到两端距离相等；角平分线上的点到角两边距离相等",
+      "usage": "尺规作图找等距点、确定三角形外心与内心",
+      "nodes": [
+        "j:m2-02-07-angle-bisector",
+        "j:m2-01-05-constructions"
+      ]
+    },
+    {
+      "id": "pj-082",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "勾股定理及逆定理",
+      "expr": "直角三角形两直角边 $a, b$ 与斜边 $c$ 满足 $a^2 + b^2 = c^2$；反之亦然",
+      "plain": "a² + b² = c²（a, b 为直角边，c 为斜边）；反之亦然",
+      "usage": "已知两边求第三边、判定直角三角形、连接几何与代数计算",
+      "nodes": [
+        "j:m2-02-05-pythagoras"
+      ]
+    },
+    {
+      "id": "pj-083",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "多边形内角和与外角和",
+      "expr": "$n$ 边形内角和为 $(n - 2) \\times 180^\\circ$；任意多边形外角和恒为 $360^\\circ$（$n \\ge 3$）",
+      "plain": "n 边形内角和 = (n - 2) × 180°；外角和恒为 360°（n ≥ 3）",
+      "usage": "求正多边形单角大小或由内角和反求边数",
+      "nodes": [
+        "j:m2-03-01-polygon"
+      ]
+    },
+    {
+      "id": "pj-084",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "特殊平行四边形关系",
+      "expr": "平行四边形 + 一角为直角 $\\to$ 矩形；+ 邻边相等 $\\to$ 菱形；兼具两者 $\\to$ 正方形",
+      "plain": "平行四边形+直角→矩形；+邻边相等→菱形；兼具→正方形；菱形面积 = d₁d₂/2",
+      "usage": "矩形对角线相等；菱形对角线互相垂直平分",
+      "nodes": [
+        "j:m2-03-02-parallelogram",
+        "j:m2-03-03-special-parallelogram"
+      ]
+    },
+    {
+      "id": "pj-085",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "相似三角形判定与性质",
+      "expr": "判定：`AA`、`SAS`、`SSS`；相似比为 $k$ 时，对应边/高/中线/周长比为 $k$，面积比为 $k^2$",
+      "plain": "判定：AA、SAS、SSS；相似比 k，周长比 k，面积比 k²",
+      "usage": "求线段比例、证明乘积等式与几何综合压轴题",
+      "nodes": [
+        "j:m2-05-02-similar-triangles",
+        "j:m2-05-03-similar-models"
+      ]
+    },
+    {
+      "id": "pj-086",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "黄金分割",
+      "expr": "点 $C$ 把线段 $AB$ 分成两段，若 $\\frac{AC}{AB} = \\frac{BC}{AC}$，则比值为 $\\frac{\\sqrt{5} - 1}{2} \\approx 0.618$",
+      "plain": "AC/AB = BC/AC = (√5 - 1)/2 ≈ 0.618",
+      "usage": "比例线段拓展与几何美学问题（北师大版为正式小节，人教版为阅读材料）",
+      "nodes": [
+        "j:m2-05-01-proportional-segments"
+      ]
+    },
+    {
+      "id": "pj-087",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "位似图形",
+      "expr": "既是相似图形，且对应点连线交于同一点（位似中心）",
+      "plain": "既是相似图形，且对应点连线交于同一点（位似中心）",
+      "usage": "按比例放大或缩小图形；原点为位似中心时坐标直接同乘 ±k",
+      "nodes": [
+        "j:m2-05-04-homothety"
+      ]
+    },
+    {
+      "id": "pj-088",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "垂径定理",
+      "expr": "垂直于弦的直径平分这条弦，并且平分弦所对的两条弧",
+      "plain": "垂直于弦的直径平分这条弦，且平分弦所对的两条弧",
+      "usage": "圆中求弦长、半径、弦心距（常配勾股定理构成“垂径直角三角形”）",
+      "nodes": [
+        "j:m2-04-01-circle-properties"
+      ]
+    },
+    {
+      "id": "pj-089",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "圆周角定理",
+      "expr": "一条弧所对的圆周角等于它所对圆心角的一半；半圆（直径）所对圆周角是 $90^\\circ$",
+      "plain": "同弧所对圆周角等于圆心角的一半；直径所对圆周角为 90°",
+      "usage": "圆内角度转化、构造直角三角形与证明四点共圆",
+      "nodes": [
+        "j:m2-04-02-central-inscribed-angles"
+      ]
+    },
+    {
+      "id": "pj-090",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "切线判定与切线长定理",
+      "expr": "过半径外端且垂直于半径的直线是切线；从圆外一点引两条切线，切线长相等",
+      "plain": "过半径外端且垂直于半径为切线；圆外一点引两切线长相等",
+      "usage": "证切线常“连半径证垂直”或“作垂直证等于半径”；用于求内切圆半径",
+      "nodes": [
+        "j:m2-04-03-circle-position",
+        "j:m2-04-04-tangent-lines"
+      ]
+    },
+    {
+      "id": "pj-091",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "外心与内心",
+      "expr": "外心是三边垂直平分线交点（外接圆圆心）；内心是三条角平分线交点（内切圆圆心）",
+      "plain": "外心 = 垂直平分线交点（外接圆心）；内心 = 角平分线交点（内切圆心）",
+      "usage": "直角三角形外心在斜边中点，内切圆半径 r = (a + b - c)/2",
+      "nodes": [
+        "j:m2-04-03-circle-position",
+        "j:m2-04-04-tangent-lines"
+      ]
+    },
+    {
+      "id": "pj-092",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "弧长与扇形面积公式",
+      "expr": "$l = \\frac{n\\pi r}{180}$；$S_{\\text{扇}} = \\frac{n\\pi r^2}{360} = \\frac{1}{2}lr$（$n^\\circ$ 为圆心角，$r$ 为半径）",
+      "plain": "l = nπr/180；S扇 = nπr²/360 = lr/2",
+      "usage": "计算曲线长度、阴影面积及圆锥侧面展开图",
+      "nodes": [
+        "j:m2-04-05-arc-sector-cone"
+      ]
+    },
+    {
+      "id": "pj-093",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "圆锥侧面积与全面积",
+      "expr": "$S_{\\text{侧}} = \\pi rl$；$S_{\\text{全}} = \\pi rl + \\pi r^2$（$r$ 为底面半径，$l$ 为母线长）",
+      "plain": "S侧 = πrl；S全 = πrl + πr²（r 为底面半径，l 为母线长）",
+      "usage": "展开扇形半径等于母线长 l，弧长等于底面周长 2πr",
+      "nodes": [
+        "j:m2-04-05-arc-sector-cone"
+      ]
+    },
+    {
+      "id": "pj-094",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "锐角三角函数定义与恒等式",
+      "expr": "$\\sin A = \\frac{\\text{对边}}{\\text{斜边}}$，$\\cos A = \\frac{\\text{邻边}}{\\text{斜边}}$，$\\tan A = \\frac{\\text{对边}}{\\text{邻边}}$；$\\sin^2 A + \\cos^2 A = 1$，$\\tan A = \\frac{\\sin A}{\\cos A}$",
+      "plain": "sin A = 对边/斜边，cos A = 邻边/斜边，tan A = 对边/邻边；sin²A + cos²A = 1",
+      "usage": "解直角三角形，常考 30°/45°/60° 特殊角值及仰角、俯角、坡度（i = tan α）测量问题",
+      "nodes": [
+        "j:m2-07-01-trig-ratios",
+        "j:m2-07-02-solving-right-triangle",
+        "j:m2-07-03-trig-applications"
+      ]
+    },
+    {
+      "id": "pj-095",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "图形与几何",
+      "type": "term",
+      "typeName": "术语",
+      "name": "投影与三视图",
+      "expr": "平行投影（太阳光）与中心投影（灯光）；从正面、左面、上面看物体得到主视图、左视图、俯视图",
+      "plain": "平行投影与中心投影；主视图、左视图、俯视图（长对正、高平齐、宽相等）",
+      "usage": "由三视图还原立体图形或计算组合几何体表面积/体积",
+      "nodes": [
+        "j:m2-05-05-projection-views"
+      ]
+    },
+    {
+      "id": "pj-096",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "term",
+      "typeName": "术语",
+      "name": "总体、个体、样本与样本容量",
+      "expr": "考察对象全体叫总体，单个对象叫个体，抽出的部分叫样本，样本中个体数目叫样本容量",
+      "plain": "总体、个体、样本；样本容量是不带单位的纯数字",
+      "usage": "区分普查与抽样调查，理解用样本估计总体",
+      "nodes": [
+        "j:m3-01-01-data-collection",
+        "j:m3-01-05-sample-estimation"
+      ]
+    },
+    {
+      "id": "pj-097",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "term",
+      "typeName": "术语",
+      "name": "频数与频率",
+      "expr": "每组数据出现的次数叫频数；$\\text{频率} = \\frac{\\text{频数}}{\\text{总数}}$",
+      "plain": "每组出现次数叫频数；频率 = 频数 / 总数（各组频率之和为 1）",
+      "usage": "绘制频数分布直方图与分析数据分布",
+      "nodes": [
+        "j:m3-01-02-statistical-charts"
+      ]
+    },
+    {
+      "id": "pj-098",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "加权平均数",
+      "expr": "$\\bar{x} = \\frac{x_1 w_1 + x_2 w_2 + \\dots + x_n w_n}{w_1 + w_2 + \\dots + w_n}$",
+      "plain": "x̄ = (x₁w₁ + x₂w₂ + ... + xₙwₙ) / (w₁ + w₂ + ... + wₙ)",
+      "usage": "不同数据重要程度（权 wᵢ）不同时计算综合平均分",
+      "nodes": [
+        "j:m3-01-03-central-tendency"
+      ]
+    },
+    {
+      "id": "pj-099",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "term",
+      "typeName": "术语",
+      "name": "中位数与众数",
+      "expr": "数据排序后居中的数（偶数个取中间两数平均）叫中位数；出现次数最多的数叫众数",
+      "plain": "排序居中的数叫中位数；出现次数最多的数叫众数",
+      "usage": "中位数抗极端值干扰；众数反映最常见水平",
+      "nodes": [
+        "j:m3-01-03-central-tendency"
+      ]
+    },
+    {
+      "id": "pj-100",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "极差、方差与标准差",
+      "expr": "$\\text{极差} = x_{\\max} - x_{\\min}$；$s^2 = \\frac{1}{n}\\sum_{i=1}^{n}(x_i - \\bar{x})^2$；$s = \\sqrt{s^2}$",
+      "plain": "极差 = max - min；方差 s² = [(x₁-x̄)² + ... + (xₙ-x̄)²]/n；标准差 s = √s²",
+      "usage": "衡量数据波动（离散）程度；方差越小，数据越稳定",
+      "nodes": [
+        "j:m3-01-04-variance"
+      ]
+    },
+    {
+      "id": "pj-101",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "term",
+      "typeName": "术语",
+      "name": "四分位数与箱线图",
+      "expr": "把排序数据四等分的三个分位点（下四分位数 $Q_1$、中位数 $Q_2$、上四分位数 $Q_3$）；用最小值、$Q_1, Q_2, Q_3$、最大值绘成箱线图",
+      "plain": "四分位数 Q₁, Q₂, Q₃ 将排序数据四等分；配合最小/最大值绘成箱线图",
+      "usage": "《义务教育数学课程标准（2022 年版）》新增内容，2024–2026 新教材已纳入，用于直观比较数据分布",
+      "nodes": [
+        "j:m3-01-06-quartiles"
+      ]
+    },
+    {
+      "id": "pj-102",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "formula",
+      "typeName": "公式",
+      "name": "古典概型概率公式",
+      "expr": "$P(A) = \\frac{m}{n}$（$n$ 为等可能结果总数，$m$ 为事件 $A$ 包含的结果数）",
+      "plain": "P(A) = m / n（0 ≤ P(A) ≤ 1）",
+      "usage": "两步或多步试验常用列表法或画树状图法不重不漏计数",
+      "nodes": [
+        "j:m3-02-01-event-probability",
+        "j:m3-02-02-probability-methods"
+      ]
+    },
+    {
+      "id": "pj-103",
+      "stage": "j",
+      "stageName": "初中",
+      "domain": "统计与概率",
+      "type": "term",
+      "typeName": "术语",
+      "name": "用频率估计概率",
+      "expr": "在大量重复试验中，随机事件发生的频率会逐渐稳定在某个常数附近，用该常数估计概率",
+      "plain": "大量重复试验中频率稳定在常数附近，以此估计概率",
+      "usage": "适用于非等可能事件（如掷图钉、种子发芽率、鱼塘估鱼数）",
+      "nodes": [
+        "j:m3-02-03-frequency-estimate"
+      ]
+    }
+  ]
+}

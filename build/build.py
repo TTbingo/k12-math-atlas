@@ -322,8 +322,8 @@ def main(argv):
     corpus, added = build_corpus(k12)
     aux = json.loads(read(DATA, 'senior_aux.json'))
     quickref = json.loads(read(DATA, 'quickref.json'))
-    if len(quickref.get('terms', [])) != 149 or len(quickref.get('formulas', [])) != 391:
-        raise SystemExit('quickref 应为 149 词 / 391 行（先跑 gen_quickref.py）')
+    if len(quickref.get('terms', [])) != 205 or len(quickref.get('formulas', [])) != 435:
+        raise SystemExit('quickref 应为 205 词 / 435 行（先跑 gen_quickref.py）')
     mif, res = load_extras(k12)
     css = read(PATCH, 'k12_ui.css')
     js = read(PATCH, 'k12_runtime.js')

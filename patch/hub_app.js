@@ -211,9 +211,15 @@ function openSnap(key) {
 }
 
 /* ---------- 公式与术语速查（复用上面同一个抽屉，只替换 body/foot） ----------
-   数据 QR 来自 build/data/quickref.json（149 术语 + 391 公式）；
-   术语释义现场查 IM[k].s/e（作者手写本质），不用正则猜正文；正文 DOM 不动。 */
-var qrState = { tab: 't', q: '', view: 'list', detail: '' };
+   数据 QR 来自 build/data/quickref.json（205 术语 + 435 公式，含小初 103 条）；
+   中枢默认看全部，可按 p/j/s 过滤；高中释义查 IM[k].s/e，小初用 defn/use；正文 DOM 不动。 */
+var qrState = { tab: 't', q: '', view: 'list', detail: '', scope: 'all' };
+function qrVisible(x) {
+  return qrState.scope === 'all' || (x.st || ['s']).indexOf(qrState.scope) >= 0;
+}
+function qrScopeCount(list, st) {
+  return list.filter(function (x) { return (x.st || ['s']).indexOf(st) >= 0; }).length;
+}
 function qrChTitle(h) {
   var it = IM['s:' + h];
   return it ? it.t : h;
@@ -227,26 +233,40 @@ function qrTermRow(x) {
 }
 function qrFormRow(x) {
   var f = x.f, c = f.c.length > 32 ? f.c.slice(0, 32) + '…' : f.c;
+  var label = f.name ? esc(f.name) + ' · ' : '';
   return '<button class="qr-row" type="button" data-qr="f" data-i="' + x.i + '">' +
-    '<span class="qr-row-f">' + f.f + '</span>' +
+    '<span class="qr-row-f">' + label + f.f + '</span>' +
     '<span class="qr-row-c">' + esc(c) + '</span></button>';
 }
 function qrList() {
   var q = qrState.q.trim().toLowerCase();
+  var sc = qrState.scope;
+  var nT = sc === 'all' ? QR.terms.length : qrScopeCount(QR.terms, sc);
+  var nF = sc === 'all' ? QR.formulas.length : qrScopeCount(QR.formulas, sc);
+  var opts = [['all', '全部'], ['p', '小学'], ['j', '初中'], ['s', '高中']];
+  var scopeBar = '<div class="qr-scope">' + opts.map(function (o) {
+    return '<button type="button" class="qr-scope-b' + (sc === o[0] ? ' is-on' : '') +
+      '" data-scope="' + o[0] + '">' + o[1] + '</button>';
+  }).join('') + '</div>';
   var tabs = '<div class="qr-tabs">' +
-    '<button type="button" class="qr-tab' + (qrState.tab === 't' ? ' is-on' : '') + '" data-tab="t">术语 ' + QR.terms.length + '</button>' +
-    '<button type="button" class="qr-tab' + (qrState.tab === 'f' ? ' is-on' : '') + '" data-tab="f">公式 ' + QR.formulas.length + '</button></div>';
+    '<button type="button" class="qr-tab' + (qrState.tab === 't' ? ' is-on' : '') + '" data-tab="t">术语 ' + nT + '</button>' +
+    '<button type="button" class="qr-tab' + (qrState.tab === 'f' ? ' is-on' : '') + '" data-tab="f">公式 ' + nF + '</button></div>' +
+    scopeBar;
   if (qrState.tab === 't') {
     var ts = QR.terms.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) {
+      if (!qrVisible(x.t)) return false;
       return !q || x.t.w.toLowerCase().indexOf(q) >= 0 ||
-        (x.t.en || '').toLowerCase().indexOf(q) >= 0;
+        (x.t.en || '').toLowerCase().indexOf(q) >= 0 ||
+        (x.t.defn || '').toLowerCase().indexOf(q) >= 0;
     });
     return tabs + '<div class="qr-hint">' +
       (q ? '命中 ' + ts.length + ' 条术语' : '输入术语或英文名，点一条看释义与关联篇目') + '</div>' +
       (ts.length ? ts.map(qrTermRow).join('') : '<p class="k12-empty">没有匹配的术语</p>');
   }
   var fs = QR.formulas.map(function (f, i) { return { f: f, i: i }; }).filter(function (x) {
+    if (!qrVisible(x.f)) return false;
     return !q || x.f.c.toLowerCase().indexOf(q) >= 0 ||
+      (x.f.name || '').toLowerCase().indexOf(q) >= 0 ||
       x.f.f.replace(/<[^>]+>/g, '').toLowerCase().indexOf(q) >= 0;
   });
   return tabs + '<div class="qr-hint">' +
@@ -261,28 +281,50 @@ function qrArt(k) {
     '<strong>' + esc(it.t) + '</strong>' +
     '<small>' + esc(it.s || it.e || '') + '</small></button>';
 }
+var STN = { p: '小学', j: '初中', s: '高中' };
 function qrTermDetail(t) {
   var meta = '';
+  if (t.src === 'pj') meta += '<div class="qr-meta">学段 <b>' + esc(STN[t.st[0]] || '') +
+    '</b> · ' + esc(t.d || '') + '</div>';
   if (t.en) meta += '<div class="qr-meta">英文名 <b>' + esc(t.en) + '</b></div>';
   if (t.h) meta += '<div class="qr-meta">首次定义 <b>' + esc(qrChTitle(t.h)) +
     (t.p ? ' · ' + esc(t.p) + ' 节' : '') + '</b></div>';
-  var arts = (t.a || []).map(qrArt).join('');
+  var defn = t.defn ? '<div class="qr-box"><strong>是什么</strong>' + esc(t.defn) + '</div>' : '';
+  var use = t.use ? '<div class="qr-box"><strong>怎么用</strong>' + esc(t.use) + '</div>' : '';
+  var note = t.defn
+    ? '<div class="qr-hint">共 ' + (t.a || []).length + ' 篇关联；点一篇直达原文</div>'
+    : '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），共 ' +
+      (t.a || []).length + ' 篇关联；点一篇直达原文</div>';
   return '<button class="qr-back" type="button" data-act="back">← 返回术语列表</button>' +
-    '<h3 class="k12-dr-title">' + esc(t.w) + '</h3>' + meta +
-    '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），共 ' +
-    (t.a || []).length + ' 篇关联；点一篇直达原文</div>' + arts;
+    '<h3 class="k12-dr-title">' + esc(t.w) + '</h3>' + meta + defn + use + note +
+    (t.a || []).map(qrArt).join('');
 }
 function qrFormDetail(f) {
   var from = IM['s:' + f.h];
+  var arts = f.nodes
+    ? '<div class="qr-hint">' + f.nodes.length + ' 篇关联；点一篇直达原文</div>' +
+      f.nodes.map(qrArt).join('')
+    : (from ? qrArt(from.k) : '<p class="k12-empty">出处：' + esc(qrChTitle(f.h)) + '</p>');
+  var head = f.src === 'pj'
+    ? '<h3 class="k12-dr-title">' + esc(f.name || '') + '</h3>' +
+      '<div class="qr-meta">学段 <b>' + esc(STN[f.st[0]] || '') + '</b> · ' + esc(f.d || '') + '</div>'
+    : '';
   return '<button class="qr-back" type="button" data-act="back">← 返回公式列表</button>' +
-    '<div class="qr-formula">' + f.f + '</div>' +
-    '<div class="qr-box"><strong>什么时候用</strong>' + esc(f.c) + '</div>' +
-    (from ? qrArt(from.k) : '<p class="k12-empty">出处：' + esc(qrChTitle(f.h)) + '</p>');
+    head + '<div class="qr-formula">' + f.f + '</div>' +
+    '<div class="qr-box"><strong>什么时候用</strong>' + esc(f.c) + '</div>' + arts;
 }
 el('dr-body').addEventListener('click', function (e) {
   var tab = e.target.closest('.qr-tab');
   if (tab) {
     qrState.tab = tab.getAttribute('data-tab');
+    qrState.q = ''; qrState.view = 'list';
+    el('dr-qsearch').value = '';
+    el('dr-body').querySelector('.qr-content').innerHTML = qrList();
+    return;
+  }
+  var scope = e.target.closest('.qr-scope-b');
+  if (scope) {
+    qrState.scope = scope.getAttribute('data-scope');
     qrState.q = ''; qrState.view = 'list';
     el('dr-qsearch').value = '';
     el('dr-body').querySelector('.qr-content').innerHTML = qrList();
@@ -315,7 +357,7 @@ el('dr-body').addEventListener('click', function (e) {
 });
 function openQuickRef() {
   el('dr-title').textContent = '公式与术语速查';
-  qrState.tab = 't'; qrState.q = ''; qrState.view = 'list';
+  qrState.tab = 't'; qrState.q = ''; qrState.view = 'list'; qrState.scope = 'all';
   el('dr-body').innerHTML = '<input id="dr-qsearch" class="qr-search" type="search" ' +
     'placeholder="搜术语 / 公式 / 条件" autocomplete="off" aria-label="搜索公式与术语">' +
     '<div class="qr-content"></div>';
@@ -325,7 +367,8 @@ function openQuickRef() {
     qrState.view = 'list';
     el('dr-body').querySelector('.qr-content').innerHTML = qrList();
   });
-  el('dr-foot').innerHTML = '<p class="k12-dr-note">149 条术语 · 391 行公式 · 释义与出处均取自站内现成数据</p>';
+  el('dr-foot').innerHTML = '<p class="k12-dr-note">共 ' + QR.terms.length + ' 条术语 · ' +
+    QR.formulas.length + ' 行公式 · 默认全部，可按学段筛选</p>';
   lastFocus = document.activeElement;
   mask.classList.add('is-open');
   dr.classList.add('is-open');
