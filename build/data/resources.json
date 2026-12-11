@@ -1,0 +1,59 @@
+{
+  "title": "精选免费学习资源附录",
+  "sub": "小初拓展 · 不计入 215 篇核心知识点分母 · 全部经人工严筛与可达核验",
+  "note": "本附录为外部免费拓展资源，不计入本图谱核心知识点统计与掌握度分母。",
+  "cards": [
+    {
+      "k": "smart",
+      "icon": "📖",
+      "title": "国家中小学智慧教育平台",
+      "desc": "教育部官方全免费平台，100% 对齐人教版新教材，提供正版电子教材与逐单元同步名师微课。",
+      "links": [
+        { "t": "电子教材库", "u": "https://basic.smartedu.cn/elecEdu" }
+      ]
+    },
+    {
+      "k": "khan",
+      "icon": "🎓",
+      "title": "可汗学院中文版 · 学校数学",
+      "desc": "免费中文阶梯刷题与即时步骤提示（注：视频源托管于 YouTube，国内若视频无法加载可直接做中文练习）。",
+      "linksByStage": {
+        "p": [
+          { "t": "1 年级", "u": "https://zh.khanacademy.org/math/zh-grade-1" },
+          { "t": "2 年级", "u": "https://zh.khanacademy.org/math/zh-grade-2" },
+          { "t": "3 年级", "u": "https://zh.khanacademy.org/math/zh-grade-3" },
+          { "t": "4 年级", "u": "https://zh.khanacademy.org/math/zh-grade-4" },
+          { "t": "5 年级", "u": "https://zh.khanacademy.org/math/zh-grade-5" },
+          { "t": "6 年级", "u": "https://zh.khanacademy.org/math/zh-grade-6" }
+        ],
+        "j": [
+          { "t": "7 年级", "u": "https://zh.khanacademy.org/math/zh-grade-7" },
+          { "t": "8 年级", "u": "https://zh.khanacademy.org/math/zh-grade-8" },
+          { "t": "总入口", "u": "https://zh.khanacademy.org/math" }
+        ],
+        "s": [
+          { "t": "中学数学总入口", "u": "https://zh.khanacademy.org/math" }
+        ]
+      }
+    },
+    {
+      "k": "geogebra",
+      "icon": "📐",
+      "title": "GeoGebra 4–8 年级官方资源",
+      "desc": "官方团队整理的 1,200+ 免费动态几何、代数与函数交互探索页，拖动图形直观看规律。",
+      "links": [
+        { "t": "4–8 年级资源", "u": "https://www.geogebra.org/math" },
+        { "t": "工具主站", "u": "https://www.geogebra.org/" }
+      ]
+    },
+    {
+      "k": "mif",
+      "icon": "🌐",
+      "title": "Math is Fun 英文图解与测验",
+      "desc": "小学 68 篇 + 初中 77 篇（共 145 个节点）在详情页坐标卡内精准 1 对 1 挂载对应英文图解与自测页。",
+      "links": [
+        { "t": "分学段总目录", "u": "https://www.mathsisfun.com/links/index.html" }
+      ]
+    }
+  ]
+}

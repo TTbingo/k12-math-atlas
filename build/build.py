@@ -1,0 +1,356 @@
+# -*- coding: utf-8 -*-
+"""K-12 数学图谱整合 · 唯一构建入口
+
+    python build/build.py            全量构建（三站 + hub）
+    python build/build.py --check    只做数据与产物校验，不写文件
+    python build/build.py --only p   只重建某一站（调试用）
+
+设计原则
+--------
+1. src/ 三份原始 HTML 只读冻结，只在其上追加三处注入点，不改任何业务代码
+2. 数据只有一份真相源（build/data/*.json），三站与 hub 共用
+3. 产物写 dist/，可反复重建；构建失败立即中止，不产出半成品
+"""
+import io, os, re, sys, json
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, 'src')
+PATCH = os.path.join(ROOT, 'patch')
+DATA = os.path.join(HERE, 'data')
+DIST = os.path.join(ROOT, 'dist')
+
+STAGES = ('p', 'j', 's')
+SRC_FILE = {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'}
+OUT_FILE = {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'}
+STAGE_NAME = {'p': '小学', 'j': '初中', 's': '高中'}
+
+
+def read(*parts):
+    return io.open(os.path.join(*parts), encoding='utf-8').read()
+
+
+def write(rel, text):
+    path = os.path.join(DIST, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    io.open(path, 'w', encoding='utf-8', newline='\n').write(text)
+    return path
+
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+
+
+# ---------------------------------------------------------------- 数据层
+
+def load_k12():
+    k12 = json.loads(read(DATA, 'k12.json'))
+    need = {'levels', 'threads', 'items', 'bridges'}
+    if set(k12) != need:
+        raise SystemExit('k12.json 顶层键异常：%s' % sorted(k12))
+    if len(k12['items']) != 215:
+        raise SystemExit('items 应为 215 条，实际 %d' % len(k12['items']))
+    keys = {it['k'] for it in k12['items']}
+    for a, b, _ in k12['bridges']:
+        if a not in keys or b not in keys:
+            raise SystemExit('桥端点不存在：%s → %s' % (a, b))
+    return k12
+
+
+def load_extras(k12):
+    """外部图解链接 + 资源附录：都要落在 215 篇之内，不能指向不存在的篇目"""
+    mif = json.loads(read(DATA, 'mif.json'))
+    res = json.loads(read(DATA, 'resources.json'))
+    for st in ('p', 'j'):
+        own = {it['id'] for it in k12['items'] if it['st'] == st}
+        bad = [x for x in mif.get(st, {}) if x not in own]
+        if bad:
+            raise SystemExit('mif[%s] 有键不在本学段：%s' % (st, bad[:3]))
+    if not res.get('cards'):
+        raise SystemExit('resources.json 没有卡片')
+    for c in res['cards']:
+        links = c.get('links') or []
+        for arr in (c.get('linksByStage') or {}).values():
+            links = links + arr
+        for a in links:
+            if not str(a.get('u', '')).startswith('https://'):
+                raise SystemExit('资源链接不是 https：%s' % a)
+    return mif, res
+
+
+def build_corpus(k12):
+    """把每篇的关键词并入检索语料。
+
+    原始语料对自身关键词的覆盖率只有 37.6%（1535 个 kw 漏 958 个），
+    搜「负数」「数数」「抽屉原理」都查不到。kw 是三站作者手工标注的，
+    直接并入是最省事也最准的补法。
+
+    只保留 k12 items 里存在的 215 个 key：高中 inventory 里的 10 条
+    导读/附录不在知识点集合内，混进来会虚增检索面。
+    """
+    corpus = json.loads(read(DATA, 'corpus.json'))
+    terms = json.loads(read(DATA, 'terms.json'))
+    valid = {it['k'] for it in k12['items']}
+    added = 0
+    for st in STAGES:
+        inv = json.loads(read(DATA, 'inventory_%s.json' % {
+            'p': 'primary', 'j': 'junior', 's': 'senior'}[st]))
+        for p in inv:
+            if p.get('kind') == 'meta':
+                continue
+            key = st + ':' + p['id']
+            if key not in valid:
+                corpus.pop(key, None)
+                continue
+            segs = []
+            for s in (corpus.get(key) or '').split(' · '):
+                s = clean_segment(s.strip())
+                if len(s) >= 2 and s not in segs:
+                    segs.append(s)
+            joined = ' · '.join(segs)
+            for kw in (p.get('kw') or []):
+                kw = (kw or '').strip()
+                if kw and kw not in joined:
+                    segs.append(kw)
+                    joined += ' · ' + kw
+                    added += 1
+            # 正文术语补丁：方法名、定理名、模型名（见 gen_terms.py）
+            for w in terms.get(key, []):
+                if w not in joined:
+                    segs.append(w)
+                    joined += ' · ' + w
+                    added += 1
+            corpus[key] = ' · '.join(segs)
+    # 双保险：任何不在 215 里的 key 一律清掉
+    for key in list(corpus):
+        if key not in valid:
+            corpus.pop(key)
+    return corpus, added
+
+
+_ALIAS = re.compile(r'\[\[[^\]]{1,40}\]\]')
+# 正文里的图槽位 id（circletan / regular-pol / tic-radicals 之类）会混进语料短语
+_IDLIKE = re.compile(r'\s*[A-Za-z][A-Za-z0-9-]{5,}\s*')
+
+
+def clean_segment(s):
+    s = _ALIAS.sub('', s)
+    s = _IDLIKE.sub(' ', s)
+    s = re.sub(r'\s{2,}', ' ', s).strip(' ·，,、;；:：')
+    return s
+
+
+# ---------------------------------------------------------------- 站点注入
+
+def inject_site(html, stage, payload_js, css, js, has_hub):
+    j = js.replace('__STAGE__', stage)
+    if '__STAGE__' in j or not re.search(r"var STAGE = '%s';" % stage, j):
+        raise SystemExit('运行时 __STAGE__ 替换失败')
+
+    # ① 主题预置 + 样式：</head> 之前
+    # 预置脚本必须最先跑，否则暗色用户会先看到一帧白底
+    if html.count('</head>') != 1:
+        raise SystemExit('</head> 不唯一')
+    theme_js = (
+        '<script id="k12-theme">(function(){try{var t=localStorage.getItem("k12_math_theme");'
+        'if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}'
+        'catch(e){}})();</script>\n')
+    html = html.replace(
+        '</head>', theme_js + '<style id="k12-ui">\n' + css + '\n</style>\n</head>', 1)
+
+    # ② 数据 + 运行时：</body> 之前（放在最后，宿主脚本已全部就绪）
+    if html.count('</body>') != 1:
+        raise SystemExit('</body> 不唯一')
+    block = ('<script id="k12-data">window.K12=' + payload_js + ';</script>\n'
+             '<script id="k12-runtime">\n' + j + '\n</script>\n')
+    html = html.replace('</body>', block + '</body>', 1)
+    return html
+
+
+def build_site(stage, k12, css, js, has_hub, mif, res):
+    payload = dict(k12)
+    payload['links'] = {s: OUT_FILE[s] for s in STAGES if s != stage} if has_hub else {}
+    payload['stage'] = stage
+    # 每站只带自己学段的图解链接，体积才有意义（小学 68 / 初中 77）
+    payload['mif'] = {stage: mif.get(stage, {})}
+    # 资源附录只给小初（高中没有分年级外部题库）；高中站不打包这部分
+    if stage != 's':
+        payload['res'] = res
+    src = read(SRC, SRC_FILE[stage])
+    out = inject_site(src, stage, dump(payload), css, js, has_hub)
+    return src, out
+
+
+# ---------------------------------------------------------------- 中枢
+
+def build_hub(k12, corpus, aux, res):
+    shell = read(PATCH, 'hub_shell.html')
+    app = read(PATCH, 'hub_app.js')
+    style = read(PATCH, 'hub_style.css')
+    for token in ('__STYLE__', '__APP__'):
+        if token not in shell:
+            raise SystemExit('hub 模板缺占位符 %s' % token)
+    app = app.replace('__K12__', dump(k12))
+    app = app.replace('__CORPUS__', dump(corpus))
+    app = app.replace('__AUX__', dump(aux))
+    app = app.replace('__RES__', dump(res))
+    for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__'):
+        if token in app:
+            raise SystemExit('hub 占位符未替换干净：%s' % token)
+    return shell.replace('__STYLE__', style).replace('__APP__', app)
+
+
+# ---------------------------------------------------------------- 校验
+
+def check_outputs(k12, corpus):
+    fails, notes = [], []
+
+    for st in STAGES:
+        path = os.path.join(DIST, OUT_FILE[st])
+        if not os.path.exists(path):
+            fails.append('缺产物 %s' % OUT_FILE[st])
+            continue
+        html = io.open(path, encoding='utf-8').read()
+        size = len(html.encode('utf-8')) / 1024
+        checks = [
+            ('样式注入', 'id="k12-ui"' in html),
+            ('数据注入', 'window.K12=' in html),
+            ('运行时注入', 'id="k12-runtime"' in html),
+            ('学段占位已替换', "var STAGE = '%s';" % st in html),
+            ('无占位残留', '__STAGE__' not in html),
+            ('外部图解挂载', '"mif":{' in html),
+            ('宿主数据结构完整', html.count('const POINTS =') + html.count('const META =') >= 1),
+            ('桥数据完整', '"bridges":[' in html),
+        ]
+        bad = [n for n, ok in checks if not ok]
+        for n, ok in checks:
+            if not ok:
+                fails.append('%s ✗ %s' % (OUT_FILE[st], n))
+        notes.append('%s  %6.1f KB  %s' % (OUT_FILE[st], size, '通过' if not bad else '失败'))
+
+    hub = os.path.join(DIST, 'index.html')
+    if not os.path.exists(hub):
+        fails.append('缺产物 index.html')
+    else:
+        h = io.open(hub, encoding='utf-8').read()
+        for token in ('__STYLE__', '__APP__', '__K12__', '__CORPUS__', '__AUX__', '__RES__'):
+            if token in h:
+                fails.append('index.html 残留占位符 %s' % token)
+        if h.count('<html') != 1:
+            fails.append('index.html 结构异常')
+        if 'id="res-grid"' not in h:
+            fails.append('index.html 缺资源附录容器')
+        notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
+
+    # 数据自检：每篇的关键词必须能在这篇的语料里找到（覆盖率 ≥ 98%）
+    if len(corpus) != 215:
+        fails.append('语料条目应为 215，实际 %d' % len(corpus))
+    if len(k12['items']) != 215:
+        fails.append('知识点应为 215 条，实际 %d' % len(k12['items']))
+
+    return fails, notes
+
+
+def check_kw_coverage(k12, corpus):
+    """关键词覆盖率：kw 是作者手工标注的，覆盖不到就等于搜不到"""
+    total = hit = 0
+    miss = []
+    for st in STAGES:
+        inv = json.loads(read(DATA, 'inventory_%s.json' % {
+            'p': 'primary', 'j': 'junior', 's': 'senior'}[st]))
+        for p in inv:
+            if p.get('kind') == 'meta':
+                continue
+            key = st + ':' + p['id']
+            if key not in corpus:
+                continue
+            body = corpus[key]
+            for kw in (p.get('kw') or []):
+                kw = (kw or '').strip()
+                if not kw:
+                    continue
+                total += 1
+                if kw in body:
+                    hit += 1
+                elif len(miss) < 8:
+                    miss.append('%s · %s' % (key, kw))
+    return total, hit, miss
+
+
+# ---------------------------------------------------------------- 入口
+
+def main(argv):
+    only = None
+    if '--only' in argv:
+        only = argv[argv.index('--only') + 1]
+        if only not in STAGES:
+            raise SystemExit('--only 取值 p/j/s')
+    check_only = '--check' in argv
+
+    if check_only:
+        k12 = load_k12()
+        corpus = json.loads(read(DATA, 'corpus.json'))
+        fails, notes = check_outputs(k12, corpus)
+        for n in notes:
+            print('  ' + n)
+        if fails:
+            print('!! 校验失败：')
+            for f in fails:
+                print('   -', f)
+            return 1
+        print('校验通过')
+        return 0
+
+    k12 = load_k12()
+    corpus, added = build_corpus(k12)
+    aux = json.loads(read(DATA, 'senior_aux.json'))
+    mif, res = load_extras(k12)
+    css = read(PATCH, 'k12_ui.css')
+    js = read(PATCH, 'k12_runtime.js')
+
+    os.makedirs(DIST, exist_ok=True)
+    has_hub = True   # 本次构建会同时产出 index.html
+
+    targets = [only] if only else list(STAGES)
+    print('构建 K-12 整合包')
+    for st in targets:
+        src, out = build_site(st, k12, css, js, has_hub, mif, res)
+        p = write(OUT_FILE[st], out)
+        print('  %-14s %6.1f → %6.1f KB  (+%.1f KB)'
+              % (OUT_FILE[st],
+                 len(src.encode('utf-8')) / 1024,
+                 len(out.encode('utf-8')) / 1024,
+                 (len(out.encode('utf-8')) - len(src.encode('utf-8'))) / 1024))
+
+    if not only:
+        hub = build_hub(k12, corpus, aux, res)
+        p = write('index.html', hub)
+        print('  %-14s %6.1f KB' % ('index.html', len(hub.encode('utf-8')) / 1024))
+
+    print('数据：215 篇 / %d 条桥 / 语料 %d 条（本次补入 %d 个关键词）/ 外部图解 %d 条'
+          % (len(k12['bridges']), len(corpus), added,
+             len(mif.get('p', {})) + len(mif.get('j', {}))))
+
+    if not only:
+        fails, notes = check_outputs(k12, corpus)
+        total, hit, miss = check_kw_coverage(k12, corpus)
+        print('校验：')
+        for n in notes:
+            print('  ' + n)
+        print('  关键词覆盖 %d/%d = %.1f%%' % (hit, total, hit / total * 100))
+        if miss:
+            for m in miss:
+                print('     漏：', m)
+        if hit < total * 0.98:
+            fails.append('关键词覆盖率低于 98%')
+        if fails:
+            print('!! 构建校验失败：')
+            for f in fails:
+                print('   -', f)
+            return 1
+    print('完成 →', DIST)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

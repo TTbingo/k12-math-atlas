@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-12 数学图谱 · 小初高 12 年总览</title>
+<meta name="description" content="小学、初中、高中 215 篇数学知识点，按 7 条纵贯主线与 6 级坐标串联，支持全学段关键词检索与掌握度汇总。">
+<style>
+__STYLE__
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">K12</span>
+    <span>数学图谱<small>12 年总览</small></span>
+  </div>
+  <div class="top-actions">
+    <button class="ghost" id="theme-btn" type="button">切换深色</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="hero-tag">人教版新教材对齐 · 纯静态 · 四文件可离线</span>
+    <h1>小初高 12 年，一张图看完</h1>
+    <p>215 篇核心知识点、90 个零依赖交互试验台，全部挂在 7 条纵贯主线的 6 级坐标上。学段各自独立，跨学段靠坐标与快照连起来，不打断任何一站的原有阅读方式。</p>
+    <div class="stats">
+      <span class="stat"><b>215</b> 篇知识点</span>
+      <span class="stat"><b>90</b> 个试验台</span>
+      <span class="stat"><b>186</b> 条跨学段桥</span>
+      <span class="stat" id="total-pill">已掌握 <b>0</b> / 215</span>
+    </div>
+    <div class="search">
+      <span class="search-ico" aria-hidden="true"></span>
+      <input class="search-in" id="global-search" type="search" autocomplete="off"
+             placeholder="搜概念、搜人名、搜方法：函数 / 祖冲之 / 抽屉原理 / 糖水不等式">
+      <div class="sr" id="search-results"></div>
+    </div>
+  </section>
+
+  <div class="sec-h">
+    <h2>三个学段，各自完整</h2>
+    <span>掌握度只统计核心知识点（94 + 83 + 38 = 215），导读与附录不计入分母</span>
+  </div>
+  <section class="stage-grid">
+    <a class="stage-card" href="primary.html" data-stage-link="primary.html">
+      <div class="sc-top">
+        <span class="sc-badge b-p">小学 · 1–6 年级</span>
+        <span class="sc-meta">94 篇 · 30 试验台</span>
+      </div>
+      <h3 class="sc-title">小学数学知识图谱</h3>
+      <p class="sc-desc">具象→表象→抽象四步讲法，配「孩子看 / 家长辅导」双模式，册次对齐人教版新教材。</p>
+      <div class="sc-prog">
+        <div class="sc-prog-row"><span>掌握进度</span><span id="prog-p-txt">0 / 94</span></div>
+        <div class="sc-bar"><i id="prog-p-bar" style="background:var(--p)"></i></div>
+      </div>
+      <div class="sc-btn">进入小学图谱 →</div>
+    </a>
+
+    <a class="stage-card" href="junior.html" data-stage-link="junior.html">
+      <div class="sc-top">
+        <span class="sc-badge b-j">初中 · 7–9 年级</span>
+        <span class="sc-meta">83 篇 · 30 试验台</span>
+      </div>
+      <h3 class="sc-title">初中数学知识图谱</h3>
+      <p class="sc-desc">几何模型、勾股双证、中考压轴思路，配「学生自学 / 教师备课」双模式。</p>
+      <div class="sc-prog">
+        <div class="sc-prog-row"><span>掌握进度</span><span id="prog-j-txt">0 / 83</span></div>
+        <div class="sc-bar"><i id="prog-j-bar" style="background:var(--j)"></i></div>
+      </div>
+      <div class="sc-btn">进入初中图谱 →</div>
+    </a>
+
+    <a class="stage-card" href="senior.html" data-stage-link="senior.html">
+      <div class="sc-top">
+        <span class="sc-badge b-s">高中 · 必修 + 选必</span>
+        <span class="sc-meta">38 章 · 30 试验台</span>
+      </div>
+      <h3 class="sc-title">高中数学知识图谱</h3>
+      <p class="sc-desc">预备知识、函数、向量与解析几何、立体几何、数列导数、概率统计 38 章正文。</p>
+      <div class="sc-prog">
+        <div class="sc-prog-row"><span>掌握进度</span><span id="prog-s-txt">0 / 38</span></div>
+        <div class="sc-bar"><i id="prog-s-bar" style="background:var(--s)"></i></div>
+      </div>
+      <div class="sc-btn">进入高中图谱 →</div>
+    </a>
+  </section>
+
+  <div class="aux" id="aux-strip">
+    <strong>高中速查（不计入 215）：</strong>
+  </div>
+
+  <div class="sec-h">
+    <h2>7 条纵贯主线 · 6 级坐标</h2>
+    <span>小学 1–3 → 小学 4–6 → 初中 7 → 初中 8–9 → 高中必修 → 高中选必</span>
+  </div>
+  <div class="th-tabs" id="thread-tabs"></div>
+  <section class="panel" id="thread-panel"></section>
+
+  <div class="sec-h">
+    <h2 id="res-h">📚 精选免费学习资源附录</h2>
+    <span id="res-sub">小初拓展 · 不计入 215 篇核心知识点分母</span>
+  </div>
+  <section class="res-grid" id="res-grid"></section>
+
+  <footer>
+    <p>小学与初中内容由 TTbingo 整理构建；高中正文与配图素材致谢原作者「踏雪寻牛 · 多练网（iduolian.com）」，仅供个人学习交流，请勿商用。</p>
+    <p>构建：<code>python build/build.py</code> · 源文件只读，产物全部在 dist/</p>
+  </footer>
+</main>
+
+<div class="k12-mask" id="dr-mask"></div>
+<aside class="k12-drawer" id="dr-panel" role="dialog" aria-modal="true" aria-label="知识点快照">
+  <div class="k12-dr-head"><strong>知识点快照</strong>
+    <button class="k12-dr-x" id="dr-close" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="k12-dr-body" id="dr-body"></div>
+  <div class="k12-dr-foot" id="dr-foot"></div>
+</aside>
+
+<script>
+__APP__
+</script>
+</body>
+</html>

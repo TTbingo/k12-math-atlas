@@ -1,0 +1,437 @@
+/* K-12 跨学段运行时（注入到三站，唯一区别是 __STAGE__ 占位符）
+   约束：
+   - 只追加 DOM，不改宿主任何业务逻辑；打开详情走 window.openDetail
+   - 快照数据全部内嵌（window.K12），无网络请求，单文件拷到手机也完整可用
+   - 视觉 token 见 k12_ui.css（暖石赤陶），不继承宿主配色
+*/
+(function () {
+  'use strict';
+
+  var STAGE = '__STAGE__';
+  var SM = {
+    p: { name: '小学', file: 'primary.html' },
+    j: { name: '初中', file: 'junior.html' },
+    s: { name: '高中', file: 'senior.html' }
+  };
+  var D = window.K12 || {};
+  var LEVELS = D.levels || [];
+  var LINKS = D.links || {};
+  var MIF = D.mif || {};        // { p:{id:{u,t}}, j:{...} } 外部图解（Math is Fun）
+  var RES = D.res || null;      // 精选免费学习资源附录（不含核心知识点）
+
+  var IM = Object.create(null), TM = Object.create(null);
+  var UP = Object.create(null), DN = Object.create(null);
+
+  (D.threads || []).forEach(function (t) { TM[t.id] = t; });
+  (D.items || []).forEach(function (it) { IM[it.k] = it; });
+  (D.bridges || []).forEach(function (b) {
+    var a = b[0], c = b[1], r = b[2];
+    (DN[a] = DN[a] || []).push({ k: c, r: r });
+    (UP[c] = UP[c] || []).push({ k: a, r: r });
+  });
+  Object.keys(UP).forEach(function (k) {
+    UP[k].sort(function (x, y) { return (IM[x.k] ? IM[x.k].lv : 9) - (IM[y.k] ? IM[y.k].lv : 9); });
+  });
+  Object.keys(DN).forEach(function (k) {
+    DN[k].sort(function (x, y) { return (IM[y.k] ? IM[y.k].lv : 9) - (IM[x.k] ? IM[x.k].lv : 9); });
+  });
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function stageName(st) { return (SM[st] || {}).name || ''; }
+  function stageFile(st) { return (SM[st] || {}).file || ''; }
+  function lvLabel(n) { return LEVELS[n] || ('第 ' + (n + 1) + ' 级'); }
+
+  /* ================= 0. 主题：与中枢共享一个键，三站切换后互相记得 ================= */
+  try {
+    var saved = localStorage.getItem('k12_math_theme');
+    if ((saved === 'dark' || saved === 'light') &&
+        document.documentElement.getAttribute('data-theme') !== saved) {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+    var themeObs = new MutationObserver(function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      if (cur === 'dark' || cur === 'light') {
+        try { localStorage.setItem('k12_math_theme', cur); } catch (e) {}
+      }
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  } catch (e) {}
+
+  /* ================= 1. 顶部学段导航条 ================= */
+  var nav = document.createElement('nav');
+  nav.className = 'k12-nav';
+  nav.setAttribute('aria-label', 'K-12 学段导航');
+  var navItems = [
+    ['p', '小学 94'], ['j', '初中 83'], ['s', '高中 38']
+  ].map(function (x) {
+    var st = x[0];
+    var cur = st === STAGE;
+    return '<a href="' + stageFile(st) + '"' + (cur ? ' aria-current="page"' : '') + '>' + x[1] + '</a>';
+  }).join('');
+  // 资源附录只挂在小初：高中没有对应的分年级外部题库
+  var resBtn = (STAGE !== 's' && RES)
+    ? '<button class="k12-nav-res" type="button" id="k12-res-btn">📚 资源附录</button>' : '';
+  nav.innerHTML = '<div class="k12-nav-in">' +
+    '<span class="k12-nav-brand">K-12 数学</span>' + navItems + resBtn +
+    '<a class="k12-nav-hub" href="index.html">总览 215</a>' +
+    '</div>';
+  document.body.insertBefore(nav, document.body.firstChild);
+
+  /* ================= 2. 抽屉骨架 ================= */
+  var mask = document.createElement('div');
+  mask.className = 'k12-mask';
+  var drawer = document.createElement('aside');
+  drawer.className = 'k12-drawer';
+  drawer.setAttribute('role', 'dialog');
+  drawer.setAttribute('aria-modal', 'true');
+  drawer.setAttribute('aria-label', '跨学段知识点快照');
+  drawer.innerHTML =
+    '<div class="k12-dr-head"><strong id="k12-dr-title">跨学段快照</strong>' +
+    '<button class="k12-dr-x" type="button" aria-label="关闭">×</button></div>' +
+    '<div class="k12-dr-body"></div>' +
+    '<div class="k12-dr-foot"></div>';
+  document.body.appendChild(mask);
+  document.body.appendChild(drawer);
+
+  var drBody = drawer.querySelector('.k12-dr-body');
+  var drFoot = drawer.querySelector('.k12-dr-foot');
+  var lastFocus = null;
+
+  function openDrawer(key, reason, dirLabel) {
+    var it = IM[key];
+    if (!it) return false;
+    drawer.querySelector('#k12-dr-title').textContent = '跨学段快照';
+    var th = TM[it.th];
+    var stName = stageName(it.st);
+    var tags = '<span class="k12-dr-tag is-stage">' + esc(stName) + ' · ' + esc(it.v) + '</span>' +
+      '<span class="k12-dr-tag">L' + (it.lv + 1) + ' · ' + esc(lvLabel(it.lv)) + '</span>' +
+      (th ? '<span class="k12-dr-tag is-axis">' + esc(th.name) + '</span>' : '') +
+      (it.lab ? '<span class="k12-dr-tag">含试验台</span>' : '');
+
+    var html = '<div class="k12-dr-tags">' + tags + '</div>' +
+      '<h3 class="k12-dr-title">' + esc(it.t) + '</h3>';
+    if (reason) {
+      html += '<div class="k12-dr-box is-rel"><strong>' + esc(dirLabel || '衔接逻辑') + '</strong>' +
+        esc(reason) + '</div>';
+    }
+    html += '<div class="k12-dr-box"><strong>核心本质</strong>' + esc(it.e || it.s) + '</div>';
+    if (th) {
+      html += '<div class="k12-dr-box"><strong>' + esc(th.name) + ' · 第 ' + (it.lv + 1) + ' 级</strong>' +
+        '<span class="k12-dr-step">' + esc(th.steps[it.lv] || '') + '</span></div>';
+    }
+    drBody.innerHTML = html;
+
+    var same = it.st === STAGE;
+    var fileOk = same || !!LINKS[it.st];
+    var goTxt = same ? '在本站打开这篇 →'
+      : (fileOk ? '打开「' + stName + '站」完整精讲 →'
+        : '「' + stName + '站」未包含在本包中');
+    var note = same ? '站内切换，不离开当前文件。'
+      : (fileOk ? '三份文件放在同一目录即可直达；到站后底部会留一个返回按钮。'
+        : '快照内容完整可读；需要正文时请把' + stName + '站文件放进同一目录。');
+
+    drFoot.innerHTML = '<button class="k12-dr-go" type="button"' + (fileOk ? '' : ' disabled') + '>' +
+      goTxt + '</button><p class="k12-dr-note">' + note + '</p>';
+
+    var go = drFoot.querySelector('.k12-dr-go');
+    if (fileOk) {
+      go.addEventListener('click', function () {
+        if (same) { closeDrawer(); openPoint(it.id); return; }
+        location.href = stageFile(it.st) + '#open=' + encodeURIComponent(it.id) +
+          '&from=' + encodeURIComponent(STAGE + ':' + currentId());
+      });
+    }
+
+    lastFocus = document.activeElement;
+    mask.classList.add('is-open');
+    drawer.classList.add('is-open');
+    drawer.querySelector('.k12-dr-x').focus();
+    return true;
+  }
+
+  function closeDrawer() {
+    mask.classList.remove('is-open');
+    drawer.classList.remove('is-open');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+  mask.addEventListener('click', closeDrawer);
+  drawer.querySelector('.k12-dr-x').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+  });
+
+  /* 资源附录：复用同一个抽屉，内容换成外部免费资源清单 */
+  function openAppendix() {
+    if (!RES || !RES.cards) return;
+    drawer.querySelector('#k12-dr-title').textContent = '精选免费学习资源附录';
+    var html = (RES.cards || []).map(function (c) {
+      var links = c.linksByStage ? (c.linksByStage[STAGE] || []) : (c.links || []);
+      if (!links.length) return '';
+      return '<div class="k12-res-card">' +
+        '<h4>' + esc(c.icon || '') + ' ' + esc(c.title) + '</h4>' +
+        '<p>' + esc(c.desc) + '</p>' +
+        '<div class="k12-res-links">' + links.map(function (a) {
+          return '<a class="k12-res-a" href="' + esc(a.u) + '" target="_blank" rel="noopener noreferrer">' +
+            esc(a.t) + ' ↗</a>';
+        }).join('') + '</div></div>';
+    }).join('');
+    drBody.innerHTML = html;
+    drFoot.innerHTML = '<p class="k12-dr-note">' + esc(RES.note || '') + '</p>';
+    lastFocus = document.activeElement;
+    mask.classList.add('is-open');
+    drawer.classList.add('is-open');
+    drawer.querySelector('.k12-dr-x').focus();
+  }
+  var resBtnEl = document.getElementById('k12-res-btn');
+  if (resBtnEl) resBtnEl.addEventListener('click', openAppendix);
+
+  /* ================= 3. 详情页内的坐标卡 ================= */
+  function currentId() {
+    try {
+      if (typeof STATE !== 'undefined' && STATE && (STATE.detailId || STATE.selectedId)) {
+        return STATE.detailId || STATE.selectedId;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function openPoint(id) {
+    if (typeof window.openDetail === 'function') {
+      try { window.openDetail(id); } catch (e) {}
+    }
+  }
+
+  function peakTarget(it, dns) {
+    // 同轴比当前更高、且不在既有桥里的最高落点（通常是高中必修/选必）
+    var best = null;
+    (D.items || []).forEach(function (x) {
+      if (x.th !== it.th || x.lv <= it.lv) return;
+      if (!best || x.lv > best.lv) best = x;
+    });
+    if (!best) return null;
+    for (var i = 0; i < dns.length; i++) if (dns[i].k === best.k) return null;
+    return best;
+  }
+
+  function buildCard(it) {
+    var th = TM[it.th];
+    var ups = UP[it.k] || [];
+    var dns = DN[it.k] || [];
+    var reasonOf = Object.create(null);
+    ups.concat(dns).forEach(function (x) { reasonOf[x.k] = x.r; });
+
+    var cells = LEVELS.map(function (name, i) {
+      var cls = i === it.lv ? ' is-now' : (i < it.lv ? ' is-past' : '');
+      return '<div class="k12-band-cell' + cls + '">' +
+        '<em>' + (i === it.lv ? '当前 · L' + (i + 1) : 'L' + (i + 1)) + '</em>' +
+        '<span>' + esc(name) + '</span></div>';
+    }).join('');
+
+    function chip(x, stName) {
+      var t = IM[x.k];
+      if (!t) return '';
+      var tagCls = t.st === 'j' ? ' t-j' : '';
+      return '<button class="k12-chip" type="button" data-k="' + esc(x.k) + '">' +
+        '<span class="k12-chip-tag' + tagCls + '">' + esc(stName(t.st)) + '</span>' +
+        '<span class="k12-chip-body"><strong>' + esc(t.t) + '</strong>' +
+        '<small>' + esc(t.v) + (x.r ? ' ｜ ' + esc(x.r) : '') + '</small></span>' +
+        '<span class="k12-chip-go" aria-hidden="true">›</span></button>';
+    }
+
+    var body = '';
+    if (ups.length) {
+      body += '<div class="k12-cross-sec"><h4 class="k12-cross-h">向下溯源 · 它从哪里长出来</h4>' +
+        ups.map(function (x) { return chip(x, stageName); }).join('') + '</div>';
+    }
+    if (dns.length) {
+      body += '<div class="k12-cross-sec"><h4 class="k12-cross-h">向上延伸 · 它往哪里去</h4>' +
+        dns.map(function (x) { return chip(x, stageName); }).join('') + '</div>';
+    }
+    if (!ups.length && !dns.length) {
+      body += '<p class="k12-empty">本篇是' + esc(stageName(it.st)) + '阶段「' +
+        esc(th ? th.name : '') + '」第 ' + (it.lv + 1) + ' 级的独立专题，没有直接的跨学段对应章节。</p>';
+    }
+    var peak = peakTarget(it, dns);
+    if (peak) {
+      body += '<button class="k12-peak" type="button" data-k="' + esc(peak.k) + '">' +
+        '<em>本轴最高落点</em><span>' + esc(stageName(peak.st)) + ' · L' + (peak.lv + 1) +
+        ' · ' + esc(peak.t) + '</span><span aria-hidden="true">›</span></button>';
+    }
+    var mif = (MIF[STAGE] || {})[it.id];
+    if (mif) {
+      body += '<div class="k12-ext"><span class="k12-ext-h">🌐 拓展图解与测验</span>' +
+        '<a class="k12-ext-a" href="' + esc(mif.u) + '" target="_blank" rel="noopener noreferrer">' +
+        'Math is Fun · ' + esc(mif.t) + ' ↗</a></div>';
+    }
+
+    var card = document.createElement('section');
+    card.className = 'k12-band';
+    card.id = 'k12-band';
+    card.setAttribute('data-for', it.k);
+    card.innerHTML =
+      '<div class="k12-band-head">' +
+      '<h3 class="k12-band-title">12 年纵贯坐标 · 第 <b>' + (it.lv + 1) + '</b> / 6 级</h3>' +
+      (th ? '<span class="k12-axis"><i></i>' + esc(th.name) + '</span>' : '') +
+      '</div>' +
+      '<div class="k12-band-grid">' + cells + '</div>' +
+      '<div class="k12-cross">' + body + '</div>';
+
+    card.querySelectorAll('[data-k]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-k');
+        var isPeak = b.className.indexOf('k12-peak') >= 0;
+        openDrawer(k, reasonOf[k] || (isPeak ? '沿本轴一路走到最高一级' : ''),
+          isPeak ? '本轴最高落点' : '');
+      });
+    });
+    return card;
+  }
+
+  function targetHost() {
+    if (STAGE === 's') {
+      // 高中详情是 article 结构：返回条 / h1 / badges / lab / #detail-body / #detail-pn
+      // 卡片放到 article 最前，让坐标先于标题出现（与小学初中一致）
+      var art = document.querySelector('#detail-view article');
+      if (art && art.firstElementChild) return { host: art, before: art.firstElementChild };
+      var dv = document.getElementById('detail-view');
+      return dv ? { host: dv, before: dv.firstElementChild } : null;
+    }
+    var dm = document.getElementById('detail-main');
+    if (!dm) return null;
+    // 卡片固定在详情正文最上方：插在容器第一个子节点之前，
+    // 不依赖站内的 .pager 结构（三站并不一致）
+    return { host: dm, before: dm.firstElementChild };
+  }
+
+  var renderTimer = null;
+  function scheduleRender(id) {
+    if (renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(function () { render(id || currentId()); }, 50);
+  }
+
+  function render(id) {
+    if (!id) return;
+    var it = IM[STAGE + ':' + id];
+    var old = document.getElementById('k12-band');
+    if (!it) { if (old) old.remove(); return; }
+    if (old && old.getAttribute('data-for') === it.k) return;
+
+    var loc = targetHost();
+    if (!loc) return;
+    if (old) old.remove();
+    var card = buildCard(it);
+    if (loc.before && loc.before.parentNode === loc.host) {
+      loc.host.insertBefore(card, loc.before);
+    } else {
+      loc.host.appendChild(card);
+    }
+    renderBack();
+  }
+
+  /* ================= 4. 接管 openDetail ================= */
+  (function hookOpen() {
+    if (typeof window.openDetail !== 'function') return;
+    var orig = window.openDetail;
+    window.openDetail = function (id) {
+      var ret = orig.apply(this, arguments);
+      scheduleRender(id);
+      setTimeout(function () { scheduleRender(id); }, 120);
+      return ret;
+    };
+  })();
+
+  /* ================= 5. #open=<id>&from=<stage>:<id> ================= */
+  var back = document.createElement('button');
+  back.className = 'k12-back';
+  back.type = 'button';
+  document.body.appendChild(back);
+
+  var backTarget = null;
+  function renderBack() {
+    if (!backTarget) return;
+    var fi = IM[backTarget];
+    if (!fi) return;
+    back.textContent = '← 返回 ' + stageName(fi.st) + ' · ' + fi.t;
+    back.classList.add('is-on');
+    back.onclick = function () {
+      if (fi.st === STAGE) { openPoint(fi.id); return; }
+      location.href = stageFile(fi.st) + '#open=' + encodeURIComponent(fi.id);
+    };
+  }
+
+  function readHash() {
+    var raw = (location.hash || '').replace(/^#/, '');
+    if (raw.indexOf('open=') < 0) return;
+    var p = new URLSearchParams(raw);
+    var id = p.get('open');
+    var from = p.get('from');
+    if (id && id.indexOf(':') >= 0) id = id.split(':').pop();
+    if (from && IM[from]) backTarget = from;
+    if (id) {
+      // 高中站在 load 早期可能还没建好 CH_BY_ID，单次调用会静默失败；
+      // 这里按 5 个时间点重试，直到 STATE.detailId 真的变成目标篇目
+      var delays = [0, 150, 350, 700, 1200, 2000];
+      ensureOpen(id, 0, delays);
+    }
+    renderBack();
+  }
+
+  function ensureOpen(id, i, delays) {
+    if (openedId() === id) { scheduleRender(id); return; }
+    openPoint(id);
+    if (i + 1 < delays.length) {
+      setTimeout(function () { ensureOpen(id, i + 1, delays); }, delays[i + 1]);
+    }
+  }
+
+  // 高中站的 STATE.selectedId 在列表视图下也会指向第一篇，
+  // 不能拿它判断"详情已打开"，必须看 detail-view 是否激活
+  function openedId() {
+    try {
+      if (typeof STATE === 'undefined' || !STATE) return '';
+      if (STAGE === 's') {
+        var dv = document.getElementById('detail-view');
+        if (!dv || !dv.classList.contains('active')) return '';
+        return STATE.detailId || '';
+      }
+      return STATE.detailId || '';
+    } catch (e) { return ''; }
+  }
+  window.addEventListener('hashchange', readHash);
+
+  /* ================= 6. 首次进入与兜底 ================= */
+  setTimeout(function () { readHash(); }, 80);
+  [300, 900, 2000].forEach(function (ms) {
+    setTimeout(function () {
+      var id = currentId();
+      if (id) scheduleRender(id);
+    }, ms);
+  });
+
+  // 宿主重建详情 DOM 时补回（只在 id 变化或卡片被移除时动作）
+  var mo = new MutationObserver(function () {
+    var id = currentId();
+    if (!id) return;
+    var old = document.getElementById('k12-band');
+    if (!old || old.getAttribute('data-for') !== STAGE + ':' + id) scheduleRender(id);
+  });
+  setTimeout(function () {
+    var host = STAGE === 's' ? document.getElementById('detail-view') : document.getElementById('detail-main');
+    if (host) mo.observe(host, { childList: true, subtree: false });
+  }, 400);
+
+  // 站内导航条的沙箱兜底：blob/data 协议下无法跨文件
+  nav.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var proto = location.protocol;
+      if (proto === 'blob:' || proto === 'data:' || proto === 'about:') {
+        e.preventDefault();
+        alert('当前是单文件预览，没法跳到别的学段文件。\n把 primary / junior / senior 三个 html 和 index.html 放在同一目录再打开，就能互相跳转。');
+      }
+    });
+  });
+})();
