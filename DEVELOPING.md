@@ -40,10 +40,10 @@ build/
     resources.json     资源附录 4 张卡
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
-  index.html       中枢（574.3 KB）
-  primary.html     小学站（2876.0 KB）
-  junior.html      初中站（2444.7 KB）
-  senior.html      高中站（3576.0 KB）
+  index.html       中枢（570.1 KB）
+  primary.html     小学站（2881.3 KB）
+  junior.html      初中站（2450.0 KB）
+  senior.html      高中站（3581.3 KB）
   showcase.html    项目展示页（手写，不走构建）
 ```
 
@@ -169,14 +169,14 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2488.0 KB | 2876.0 KB | +388.0 KB |
-| junior.html | 2054.8 KB | 2444.7 KB | +389.9 KB |
-| senior.html | 3199.6 KB | 3576.0 KB | +376.4 KB |
-| index.html | 340.0 KB | 574.3 KB | +234.3 KB |
+| primary.html | 2488.0 KB | 2881.3 KB | +393.3 KB |
+| junior.html | 2054.8 KB | 2450.0 KB | +395.2 KB |
+| senior.html | 3199.6 KB | 3581.3 KB | +381.7 KB |
+| index.html | 340.0 KB | 570.1 KB | +230.1 KB |
 
 增量全部是内嵌数据（215 篇快照 + 186 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 约 162 KB，四份产物各带一份，代价是每站 +170 KB 左右。
 
-中枢多出的 234.3 KB 换来：关键词覆盖从 37.6% 补到 100%、高中导读/附录 12 条可搜（标「速查」）、片段不再切在词中间、资源附录区块、同款速查抽屉。
+中枢多出的 230.1 KB 换来：关键词覆盖从 37.6% 补到 100%、高中导读/附录 12 条可搜（标「速查」）、片段不再切在词中间、资源附录区块、同款速查抽屉。
 
 ## 其他实现约定
 

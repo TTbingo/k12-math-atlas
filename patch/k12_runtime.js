@@ -196,14 +196,31 @@
      独立的第三个入口，仍复用上面同一个抽屉骨架：只替换 dr-body/dr-foot 内容。
      - 数据 D.qr 来自 build/data/quickref.json（205 术语 + 435 公式，含小初 103 条）
      - 高中术语释义现场查 IM[k].s/e（作者手写本质）；小初条目用数据自带 defn/use
-     - 默认按本学段过滤（st 数组含 STAGE），切「全部」看全量；高中默认仍是 149/391
+     - 默认展示全量手册（205 术语 / 435 公式），与高中「打开就是完整手册」一致；
+       「本学段」是可选筛子，点一下才收窄，不是默认。
      - 正文 DOM 一行不动；跳转沿用 openPoint / 跨文件锚点
   */
   var QR = D.qr || { terms: [], formulas: [] };
-  var qrState = { tab: 't', q: '', view: 'list', detail: '', scope: 'stage' };
+  var qrState = { tab: 't', q: '', view: 'list', detail: '', scope: 'all' };
   function qrVisible(x) {
     return qrState.scope === 'all' || (x.st || ['s']).indexOf(STAGE) >= 0;
   }
+
+  /* 按表内 nodes/a 反查：每篇关联了哪些「用户表」公式/术语（src==='pj'）。
+     只收表内条目——高中术语的 a 里也有 p:/j: 落点，但不属这张表，不挂。 */
+  var REF = Object.create(null);
+  (QR.terms || []).forEach(function (t, i) {
+    if (t.src !== 'pj') return;
+    (t.a || []).forEach(function (k) {
+      (REF[k] || (REF[k] = { terms: [], formulas: [] })).terms.push(i);
+    });
+  });
+  (QR.formulas || []).forEach(function (f, i) {
+    if (f.src !== 'pj') return;
+    (f.nodes || []).forEach(function (k) {
+      (REF[k] || (REF[k] = { terms: [], formulas: [] })).formulas.push(i);
+    });
+  });
   function qrScopeCount(list) {
     return list.filter(function (x) {
       return (x.st || ['s']).indexOf(STAGE) >= 0;
@@ -237,8 +254,8 @@
       '<button type="button" class="qr-tab' + (qrState.tab === 't' ? ' is-on' : '') + '" data-tab="t">术语 ' + nT + '</button>' +
       '<button type="button" class="qr-tab' + (qrState.tab === 'f' ? ' is-on' : '') + '" data-tab="f">公式 ' + nF + '</button></div>' +
       '<div class="qr-scope">' +
-      '<button type="button" class="qr-scope-b' + (qrState.scope === 'stage' ? ' is-on' : '') + '" data-scope="stage">本学段</button>' +
-      '<button type="button" class="qr-scope-b' + (qrState.scope === 'all' ? ' is-on' : '') + '" data-scope="all">全部学段</button>' +
+      '<button type="button" class="qr-scope-b' + (qrState.scope === 'all' ? ' is-on' : '') + '" data-scope="all">全部学段（完整手册）</button>' +
+      '<button type="button" class="qr-scope-b' + (qrState.scope === 'stage' ? ' is-on' : '') + '" data-scope="stage">只看本学段</button>' +
       '</div>';
     if (qrState.tab === 't') {
       var ts = QR.terms.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) {
@@ -300,6 +317,47 @@
       head + '<div class="qr-formula">' + f.f + '</div>' +
       '<div class="qr-box"><strong>什么时候用</strong>' + esc(f.c) + '</div>' + arts;
   }
+  /* 详情页「本篇公式与术语」卡：只列用户表里 nodes/a 指向本篇的条目，
+     和速查抽屉同一套数据、同一套渲染函数。点条目就地展开释义/公式详情。*/
+  function buildRefCards(it) {
+    var r = REF[it.k];
+    if (!r || (!r.terms.length && !r.formulas.length)) return null;
+    var card = document.createElement('section');
+    card.className = 'k12-band k12-refs';
+    card.id = 'k12-refs';
+    card.setAttribute('data-for', it.k);
+    var head = '<div class="k12-band-head"><h3 class="k12-band-title">本篇公式与术语 · 速查手册</h3>' +
+      '<span class="k12-axis">术语 ' + r.terms.length + ' · 公式 ' + r.formulas.length + '</span></div>';
+    var rows = '';
+    r.terms.forEach(function (i) {
+      var t = QR.terms[i];
+      rows += '<div class="k12-ref-item"><button class="k12-ref-h" type="button" data-qr="t" data-i="' + i + '">' +
+        '<span class="k12-ref-tag">术语</span><strong>' + esc(t.w) + '</strong><span class="k12-ref-go">展开 ›</span></button>' +
+        '<div class="k12-ref-body"></div></div>';
+    });
+    r.formulas.forEach(function (i) {
+      var f = QR.formulas[i];
+      rows += '<div class="k12-ref-item"><button class="k12-ref-h" type="button" data-qr="f" data-i="' + i + '">' +
+        '<span class="k12-ref-tag t-f">公式</span><strong>' + esc(f.name || f.f) + '</strong><span class="k12-ref-go">展开 ›</span></button>' +
+        '<div class="k12-ref-body"></div></div>';
+    });
+    card.innerHTML = head + '<div class="k12-ref-list">' + rows + '</div>';
+    card.addEventListener('click', function (e) {
+      var h = e.target.closest('.k12-ref-h');
+      if (!h) return;
+      var body = h.nextElementSibling;
+      var on = body.classList.toggle('is-open');
+      h.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (!on) { body.innerHTML = ''; return; }
+      var isT = h.getAttribute('data-qr') === 't';
+      var x = isT ? QR.terms[+h.getAttribute('data-i')] : QR.formulas[+h.getAttribute('data-i')];
+      // 去掉详情里的返回按钮（就地展开不需要），保留释义/公式与关联篇目跳转
+      body.innerHTML = (isT ? qrTermDetail(x) : qrFormDetail(x))
+        .replace(/<button class="qr-back"[^>]*>[\s\S]*?<\/button>/, '');
+    });
+    return card;
+  }
+
   var qrBound = false;
   function qrShell() {
     drBody.innerHTML = '<input id="qr-search" class="qr-search" type="search" ' +
@@ -363,11 +421,11 @@
   }
   function openQuickRef() {
     drawer.querySelector('#k12-dr-title').textContent = '公式与术语速查';
-    qrState.tab = 't'; qrState.q = ''; qrState.view = 'list'; qrState.scope = 'stage';
+    qrState.tab = 't'; qrState.q = ''; qrState.view = 'list'; qrState.scope = 'all';
     qrShell();
     drBody.querySelector('.qr-content').innerHTML = qrList();
     drFoot.innerHTML = '<p class="k12-dr-note">共 ' + QR.terms.length + ' 条术语 · ' +
-      QR.formulas.length + ' 行公式 · 默认本学段，切「全部学段」看全量</p>';
+      QR.formulas.length + ' 行公式 · 默认完整手册，可切「只看本学段」</p>';
     lastFocus = document.activeElement;
     mask.classList.add('is-open');
     drawer.classList.add('is-open');
@@ -563,14 +621,38 @@
     var loc = targetHost();
     if (!loc) return;
     if (old) old.remove();
+    var oldRefs = document.getElementById('k12-refs');
+    if (oldRefs) oldRefs.remove();
     var card = buildCard(it);
     if (loc.before && loc.before.parentNode === loc.host) {
       loc.host.insertBefore(card, loc.before);
     } else {
       loc.host.appendChild(card);
     }
+    var refCard = buildRefCards(it);
+    if (refCard) {
+      // 紧跟坐标卡之后；refCard 里的关联篇目跳转复用统一处理
+      loc.host.insertBefore(refCard, card.nextSibling);
+    }
     renderBack();
   }
+
+  // 详情卡里「展开后关联篇目」的跳转：与抽屉 [data-go] 共用一套逻辑
+  function refGo(k) {
+    var it = IM[k];
+    if (!it) return;
+    if (it.st === STAGE) { openPoint(it.id); }
+    else if (LINKS[it.st]) {
+      location.href = stageFile(it.st) + '#open=' + encodeURIComponent(it.id) +
+        '&from=' + encodeURIComponent(STAGE + ':qr');
+    } else {
+      location.href = stageFile(it.st) + '#open=' + encodeURIComponent(it.id);
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('#k12-refs [data-go]');
+    if (go) refGo(go.getAttribute('data-go'));
+  });
 
   /* ================= 4. 接管 openDetail ================= */
   (function hookOpen() {
