@@ -10,6 +10,14 @@
 </p>
 
 <p align="center">
+  <b>给谁用：</b>自学学生 · 辅导家长 · 备课教师 —— 不用注册，打开就能查
+</p>
+
+<p align="center">
+  <b>3 秒上手：</b>点「在线打开」 → 搜索框输入一个知识点（如「勾股定理」） → 点命中条目，直接读到原文
+</p>
+
+<p align="center">
   <a href="https://ttbingo.github.io/k12-math-atlas/"><b>▶ 在线打开</b></a>　·　
   <a href="https://ttbingo.github.io/k12-math-atlas/showcase.html">项目展示页</a>　·　
   <a href="https://k12-math-atlas.app.workbuddy.host/?sharecode=K5PTXXUQ3N">备用线路</a>
