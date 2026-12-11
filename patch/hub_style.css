@@ -444,3 +444,43 @@ footer a { color: var(--teal); font-weight: 700; }
   body { background: #fff !important; color: #111 !important; }
   .stage-card, .panel, .lv-col { break-inside: avoid; box-shadow: none !important; }
 }
+
+/* ===== 按课本找（年级 + 册次直达） ===== */
+.gf {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 15px; box-shadow: var(--shadow);
+}
+.gf-grades, .gf-terms { display: flex; flex-wrap: wrap; gap: 6px; }
+.gf-terms { margin-top: 8px; }
+.gf-b {
+  padding: 6px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--sub);
+  font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.5;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.gf-b:hover { border-color: var(--accent); color: var(--ink); }
+.gf-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gf-b.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.gf-b.is-sub { font-size: 12px; font-weight: 600; }
+.gf-b.is-sub.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.gf-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px;
+  padding-top: 12px; border-top: 1px dashed var(--line); }
+.gf-list:empty { display: none; }
+.gf-item {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+  padding: 7px 12px; border-radius: 10px; cursor: pointer; text-decoration: none;
+  border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+  font-size: 13px; font-weight: 600; line-height: 1.45;
+  transition: background .15s, border-color .15s;
+}
+.gf-item:hover { background: var(--accent-soft); border-color: var(--accent); }
+.gf-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gf-item em { font-style: normal; font-size: 10.5px; font-weight: 700;
+  color: var(--mut); white-space: nowrap; }
+.gf-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--mut); }
+.gf-list .gf-hint { flex: 1 1 100%; margin: 0; }
+@media (max-width: 640px) {
+  .gf { padding: 12px; }
+  .gf-b { min-height: 36px; }
+  .gf-item { flex: 1 1 100%; }
+}

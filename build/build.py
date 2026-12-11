@@ -142,7 +142,7 @@ def clean_segment(s):
 
 # ---------------------------------------------------------------- 站点注入
 
-def inject_site(html, stage, payload_js, css, js, has_hub):
+def inject_site(html, stage, payload_js, css, js, shared, has_hub):
     j = js.replace('__STAGE__', stage)
     if '__STAGE__' in j or not re.search(r"var STAGE = '%s';" % stage, j):
         raise SystemExit('运行时 __STAGE__ 替换失败')
@@ -162,12 +162,13 @@ def inject_site(html, stage, payload_js, css, js, has_hub):
     if html.count('</body>') != 1:
         raise SystemExit('</body> 不唯一')
     block = ('<script id="k12-data">window.K12=' + payload_js + ';</script>\n'
+             '<script id="k12-qr-shared">\n' + shared + '\n</script>\n'
              '<script id="k12-runtime">\n' + j + '\n</script>\n')
     html = html.replace('</body>', block + '</body>', 1)
     return html
 
 
-def build_site(stage, k12, css, js, has_hub, mif, res, quickref):
+def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref):
     payload = dict(k12)
     payload['links'] = {s: OUT_FILE[s] for s in STAGES if s != stage} if has_hub else {}
     payload['stage'] = stage
@@ -179,7 +180,7 @@ def build_site(stage, k12, css, js, has_hub, mif, res, quickref):
     # 公式与术语速查：149 词 + 391 行，独立抽屉共用，不进正文 DOM
     payload['qr'] = quickref
     src = read(SRC, SRC_FILE[stage])
-    out = inject_site(src, stage, dump(payload), css, js, has_hub)
+    out = inject_site(src, stage, dump(payload), css, js, shared, has_hub)
     return src, out
 
 
@@ -189,7 +190,7 @@ def build_hub(k12, corpus, aux, res, quickref):
     shell = read(PATCH, 'hub_shell.html')
     app = read(PATCH, 'hub_app.js')
     style = read(PATCH, 'hub_style.css')
-    for token in ('__STYLE__', '__APP__'):
+    for token in ('__STYLE__', '__APP__', '__SHARED__'):
         if token not in shell:
             raise SystemExit('hub 模板缺占位符 %s' % token)
     app = app.replace('__K12__', dump(k12))
@@ -200,10 +201,49 @@ def build_hub(k12, corpus, aux, res, quickref):
     for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__'):
         if token in app:
             raise SystemExit('hub 占位符未替换干净：%s' % token)
-    return shell.replace('__STYLE__', style).replace('__APP__', app)
+    return (shell.replace('__STYLE__', style)
+            .replace('__SHARED__', read(PATCH, 'shared_qr.js'))
+            .replace('__APP__', app))
 
 
 # ---------------------------------------------------------------- 校验
+
+def check_quickref(qr):
+    """速查数据靠结构自洽，不锁死条数。
+
+    原先写死 205/435，往词表里加一条就得改构建脚本，违背单一真相源。
+    这里只校验「不该出现的东西」：空词条、重复、学段非法、
+    以及最要紧的一条——标成纯高中、却一篇高中篇目都没有。
+    """
+    terms, forms = qr.get('terms') or [], qr.get('formulas') or []
+    fails = []
+    if len(terms) < 150 or len(forms) < 300:
+        fails.append('quickref 数量异常：%d 词 / %d 行，疑似只跑了一半'
+                     % (len(terms), len(forms)))
+    seen = set()
+    for t in terms:
+        w = (t.get('w') or '').strip()
+        st = t.get('st') or []
+        nodes = t.get('a') or []
+        if not w:
+            fails.append('术语存在空词条')
+            continue
+        if w in seen:
+            fails.append('术语重复：%s' % w)
+        seen.add(w)
+        if not st or any(x not in ('p', 'j', 's') for x in st):
+            fails.append('术语「%s」学段非法：%s' % (w, st))
+        if not nodes:
+            fails.append('术语「%s」没有关联篇目' % w)
+        elif st == ['s'] and not any(n.startswith('s:') for n in nodes):
+            fails.append('术语「%s」标成高中，却没有任何高中篇目' % w)
+    for i, f in enumerate(forms):
+        if not (f.get('f') or '').strip():
+            fails.append('第 %d 行公式为空' % (i + 1))
+        if not (f.get('st') or []):
+            fails.append('第 %d 行公式缺学段标记' % (i + 1))
+    return fails
+
 
 def check_outputs(k12, corpus):
     fails, notes = [], []
@@ -306,6 +346,7 @@ def main(argv):
         k12 = load_k12()
         corpus = json.loads(read(DATA, 'corpus.json'))
         fails, notes = check_outputs(k12, corpus)
+        fails += check_quickref(json.loads(read(DATA, 'quickref.json')))
         for n in notes:
             print('  ' + n)
         copy_fails = check_copy()
@@ -322,11 +363,15 @@ def main(argv):
     corpus, added = build_corpus(k12)
     aux = json.loads(read(DATA, 'senior_aux.json'))
     quickref = json.loads(read(DATA, 'quickref.json'))
-    if len(quickref.get('terms', [])) != 205 or len(quickref.get('formulas', [])) != 435:
-        raise SystemExit('quickref 应为 205 词 / 435 行（先跑 gen_quickref.py）')
+    qr_fails = check_quickref(quickref)
+    if qr_fails:
+        for x in qr_fails[:12]:
+            print('   -', x)
+        raise SystemExit('quickref 结构校验失败（先跑 gen_quickref.py）')
     mif, res = load_extras(k12)
     css = read(PATCH, 'k12_ui.css')
     js = read(PATCH, 'k12_runtime.js')
+    shared = read(PATCH, 'shared_qr.js')
 
     os.makedirs(DIST, exist_ok=True)
     has_hub = True   # 本次构建会同时产出 index.html
@@ -334,7 +379,7 @@ def main(argv):
     targets = [only] if only else list(STAGES)
     print('构建 K-12 整合包')
     for st in targets:
-        src, out = build_site(st, k12, css, js, has_hub, mif, res, quickref)
+        src, out = build_site(st, k12, css, js, shared, has_hub, mif, res, quickref)
         p = write(OUT_FILE[st], out)
         print('  %-14s %6.1f → %6.1f KB  (+%.1f KB)'
               % (OUT_FILE[st],

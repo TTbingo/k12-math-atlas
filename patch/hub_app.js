@@ -414,15 +414,8 @@ function snippetBySegment(text, q) {
     (hit + 1 < parts.length ? '…' : '');
 }
 
-var SYNONYMS = {
-  '韦达定理': '韦达', '毕达哥拉斯': '勾股', '毕达哥拉斯定理': '勾股',
-  '十字相乘': '因式分解', '十字相乘法': '因式分解', '鸡兔': '鸡兔同笼',
-  '帕斯卡': '杨辉', '帕斯卡三角': '杨辉', '杨辉三角': '杨辉',
-  '割圆术': '祖冲之', '将军饮马': '动点与最值', '隐圆': '动点与最值',
-  '均值不等式': '基本不等式', '绝对值不等式': '不等式', '二项式': '计数原理',
-  '二项式定理': '计数原理', '海伦公式': '解三角形', '极坐标': '圆锥曲线',
-  '箱线图': '四分位数', '盒须图': '四分位数', '斜率': '一次函数'
-};
+// 同义词表来自 patch/shared_qr.js，与三站共用一份，改一处四端生效
+var SYNONYMS = (window.K12QR && window.K12QR.MAP) || {};
 var activeSrIdx = -1;
 
 function setSrOpen(open) {
@@ -639,3 +632,95 @@ document.querySelectorAll('[data-stage-link]').forEach(function (a) {
     }
   });
 });
+
+/* ---------- 按课本找：年级 + 册次直达 ----------
+   册次字段 v 有两种写法：单元册（七上）与双册（二下 / 四上），
+   这里统一解析成 {年级, 上/下}，不改动 k12.json 一个字节。 */
+(function () {
+  var gWrap = el('gf-grades'), tWrap = el('gf-terms'), listEl = el('gf-list');
+  if (!gWrap || !listEl) return;
+  var CN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+  var GLABEL = ['', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '七年级', '八年级', '九年级'];
+
+  function toks(it) {
+    if (!it.v) return [];
+    return String(it.v).split('/').map(function (s) {
+      s = s.trim();
+      var m = /^([一二三四五六七八九])([上下])/.exec(s);
+      return m ? { g: CN[m[1]], t: m[2], label: s } : null;
+    }).filter(Boolean);
+  }
+  var pool = [];
+  K12.items.forEach(function (it) {
+    var ts = toks(it);
+    if (ts.length) pool.push({ it: it, ts: ts });
+  });
+
+  var state = { g: 0, t: '' };
+
+  function renderGrades() {
+    var html = '<button type="button" class="gf-b' + (state.g ? '' : ' is-on') +
+      '" data-g="0">全部年级</button>';
+    for (var g = 1; g <= 9; g++) {
+      html += '<button type="button" class="gf-b' + (state.g === g ? ' is-on' : '') +
+        '" data-g="' + g + '">' + GLABEL[g] + '</button>';
+    }
+    gWrap.innerHTML = html;
+    gWrap.querySelectorAll('.gf-b').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.g = +b.getAttribute('data-g');
+        renderGrades(); renderList();
+      });
+    });
+  }
+
+  function renderTerms() {
+    var opts = [['', '上下册都看'], ['上', '上册'], ['下', '下册']];
+    tWrap.innerHTML = opts.map(function (o) {
+      return '<button type="button" class="gf-b is-sub' + (state.t === o[0] ? ' is-on' : '') +
+        '" data-t="' + o[0] + '">' + o[1] + '</button>';
+    }).join('');
+    tWrap.querySelectorAll('.gf-b').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.t = b.getAttribute('data-t');
+        renderTerms(); renderList();
+      });
+    });
+  }
+
+  function renderList() {
+    if (!state.g) {
+      listEl.innerHTML = '<p class="gf-hint">选一个年级，就能看到这一册里有哪些章节。</p>';
+      return;
+    }
+    var hits = pool.filter(function (x) {
+      return x.ts.some(function (tk) {
+        return tk.g === state.g && (!state.t || tk.t === state.t);
+      });
+    });
+    if (!hits.length) {
+      listEl.innerHTML = '<p class="gf-hint">这个年级' +
+        (state.t ? '的' + (state.t === '上' ? '上册' : '下册') : '') +
+        '没有单列的章节，换个册次看看。</p>';
+      return;
+    }
+    listEl.innerHTML = hits.map(function (x) {
+      var it = x.it;
+      var lab = x.ts.map(function (tk) { return tk.label; }).join('、');
+      var file = SM[it.st] ? SM[it.st].file : 'index.html';
+      return '<a class="gf-item" href="' + file + '#open=' + encodeURIComponent(it.id) +
+        '" data-stage-link="' + file + '">' + esc(it.t) +
+        '<em>' + esc(SM[it.st].name) + ' · ' + esc(lab) + '</em></a>';
+    }).join('');
+    listEl.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (/^(blob:|data:|about:)$/.test(location.protocol)) {
+          e.preventDefault();
+          alert('单文件预览模式：把四个 html 放在同一目录再打开就能互相跳转。');
+        }
+      });
+    });
+  }
+
+  renderGrades(); renderTerms(); renderList();
+})();

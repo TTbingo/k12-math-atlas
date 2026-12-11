@@ -28,9 +28,9 @@ __STYLE__
 <main class="wrap">
 
   <section class="hero">
-    <span class="hero-tag">人教版新教材对齐 · 纯静态 · 四文件可离线</span>
+    <span class="hero-tag">人教版新教材对齐 · 离线可用 · 手机电脑都能看</span>
     <h1>小初高 12 年，一张图看完</h1>
-    <p>215 篇核心知识点、90 套零依赖交互实验台，全部挂在 7 条纵贯主线的 6 级坐标上。学段各自独立，跨学段靠坐标与快照连起来，不打断任何一站的原有阅读方式。</p>
+    <p>孩子卡在哪一章、学校讲到哪一节，都能从这 215 篇里顺着脉络往回找：小学的具象讲法，一路接上初中的模型、高中的推导，中间不跳步。点开一篇就是完整讲法，不用翻教参。</p>
     <div class="stats">
       <span class="stat"><b>215</b> 篇知识点</span>
       <span class="stat"><b>90</b> 套实验台</span>
@@ -44,6 +44,16 @@ __STYLE__
              role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
       <div class="sr" id="search-results" role="listbox" aria-label="全学段检索结果"></div>
     </div>
+  </section>
+
+  <div class="sec-h">
+    <h2>按课本找</h2>
+    <span>选年级和册次，直接列出对应的章节 —— 小学 1–6 年级、初中 7–9 年级</span>
+  </div>
+  <section class="gf" id="grade-finder">
+    <div class="gf-grades" id="gf-grades" role="group" aria-label="选择年级"></div>
+    <div class="gf-terms" id="gf-terms" role="group" aria-label="选择册次"></div>
+    <div class="gf-list" id="gf-list" aria-live="polite"></div>
   </section>
 
   <div class="sec-h">
@@ -113,7 +123,7 @@ __STYLE__
 
   <footer>
     <p>小学与初中内容由 TTbingo 整理构建；高中正文与配图素材致谢原作者「踏雪寻牛 · 多练网（iduolian.com）」，仅供个人学习交流，请勿商用。</p>
-    <p>构建：<code>python build/build.py</code> · 源文件只读，产物全部在 dist/</p>
+    <p>全站离线可用：存到本地也能正常打开；每页顶栏的「∑ 公式与术语」是随身影印。</p>
   </footer>
 </main>
 
@@ -128,6 +138,9 @@ __STYLE__
   <div class="k12-dr-foot" id="dr-foot"></div>
 </aside>
 
+<script>
+__SHARED__
+</script>
 <script>
 __APP__
 </script>

@@ -1,0 +1,26 @@
+name: 构建与数字对账
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 全量构建
+        run: python build/build.py
+      - name: 结构校验 + 文案对账
+        run: python build/build.py --check
+      - name: 产物不得含 LaTeX 反斜杠
+        run: |
+          if grep -c '\\\\frac\|\\\\sqrt\|\\\\times' dist/*.html; then
+            echo "产物里出现 LaTeX 命令，速查/正文应全部是纯文本"; exit 1
+          fi
+          echo "无 LaTeX 残留"

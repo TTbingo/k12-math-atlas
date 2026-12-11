@@ -1,4 +1,4 @@
-MIT License (Applies to Hub, Build/Patch Scripts, and Original Primary/Junior Content)
+MIT License
 
 Copyright (c) 2026 TTbingo
 
@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Third-Party Content Notice:
-The High School Mathematics chapters and original SVG illustrations in
-src/senior.html and dist/senior.html are sourced from and attributed to
-"踏雪寻牛 · 多练网 (https://iduolian.com/hs-math/)".
-Copyright of those materials remains with the original author and is included
-strictly for personal educational and non-commercial study purposes.

@@ -133,6 +133,51 @@ def glossary_pj():
     return ts, fs
 
 
+STAGE_ORDER = ['p', 'j', 's']
+
+
+def refine_stages(terms, items, appb):
+    """术语学段以「证据」为准，不按来源一刀切。
+
+    高中词表（terms.json）是全站检索词表，149 词原本被一律标成 ['s']，
+    导致「公倍数」「鸡兔同笼」这类纯小学词在抽屉里被当成高中词，
+    按小学筛选时反而消失。
+
+    判定规则（只加不减，唯一例外是硬证据）：
+      1. 词在附录 B（作者手写术语表）→ 加 's'
+      2. 词出现在某学段篇目的**标题**里 → 加该学段（标题命中精度高，
+         正文子串命中会带出「复数 → 1~20 的认识」这种噪声，不用）
+      3. 原判纯 ['s']、却一篇文章都不在高中、又不在附录 B → 去掉 's'
+    其余情况一律保留原标记，宁可多标不漏标。
+    """
+    meta = {it['k']: (it['t'], it['st']) for it in items}
+    changed = 0
+    for t in terms:
+        w, a, old = t['w'], t.get('a', []), list(t['st'])
+        has_s = any(k.startswith('s:') for k in a)
+        if not has_s:
+            # 一篇高中篇目都不沾的词不可能是高中词（附录 B 收录了它也不行，
+            # 那只说明它在术语表的「前置概念」位置上出现过）。
+            got = {meta[k][1] for k in a if k in meta and meta[k][1] in ('p', 'j')}
+            new = sorted(got, key=STAGE_ORDER.index) if got else ['p']
+            if new != old:
+                t['st'] = new
+                changed += 1
+            continue
+        got = set(old)
+        if w in appb:
+            got.add('s')
+        for k in a:
+            m = meta.get(k)
+            if m and w in m[0]:
+                got.add(m[1])
+        new = sorted(got, key=STAGE_ORDER.index) if got else ['s']
+        if new != old:
+            t['st'] = new
+            changed += 1
+    return changed
+
+
 def merge(terms_hs, forms_hs, terms_pj, forms_pj):
     """合并：高中条目标 st=['s']；小初重名术语并入现有词（保留 en/h/p，补 defn/use）。"""
     for t in terms_hs:
@@ -161,6 +206,8 @@ def main():
     bodies = senior_bodies()
     t_pj, f_pj = glossary_pj()
     data, merged = merge(terms(bodies), formulas(bodies), t_pj, f_pj)
+    k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
+    fixed = refine_stages(data['terms'], k12['items'], set(appendix_b(bodies)))
     path = os.path.join(DATA, 'quickref.json')
     io.open(path, 'w', encoding='utf-8').write(
         json.dumps(data, ensure_ascii=False, separators=(',', ':')))
@@ -181,6 +228,7 @@ def main():
     print('  小初并入 %d 条，重名合并 %d 条，有英文名 %d 条'
           % (len(t_pj) + len(f_pj), merged,
              sum(1 for t in data['terms'] if t.get('en'))))
+    print('  学段重标 %d 条' % fixed)
     return 0
 
 

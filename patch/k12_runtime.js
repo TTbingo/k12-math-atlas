@@ -248,6 +248,13 @@
   }
   function qrList() {
     var q = qrState.q.trim().toLowerCase();
+    // 同义词（毕达哥拉斯→勾股、韦达定理→韦达）来自 shared_qr.js，与中枢同一份
+    var alt = (window.K12QR ? K12QR.pick(qrState.q) : '').toLowerCase();
+    function hit(s) {
+      s = (s || '').toLowerCase();
+      return !q || s.indexOf(q) >= 0 || (!!alt && s.indexOf(alt) >= 0);
+    }
+    var syn = alt ? '（已按同义词「' + esc(alt) + '」匹配）' : '';
     var nT = qrState.scope === 'all' ? QR.terms.length : qrScopeCount(QR.terms);
     var nF = qrState.scope === 'all' ? QR.formulas.length : qrScopeCount(QR.formulas);
     var tabs = '<div class="qr-tabs">' +
@@ -260,22 +267,18 @@
     if (qrState.tab === 't') {
       var ts = QR.terms.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) {
         if (!qrVisible(x.t)) return false;
-        return !q || x.t.w.toLowerCase().indexOf(q) >= 0 ||
-          (x.t.en || '').toLowerCase().indexOf(q) >= 0 ||
-          (x.t.defn || '').toLowerCase().indexOf(q) >= 0;
+        return hit(x.t.w) || hit(x.t.en) || hit(x.t.defn);
       });
       return tabs + '<div class="qr-hint">' +
-        (q ? '命中 ' + ts.length + ' 条术语' : '输入术语或英文名，点一条看释义与关联篇目') + '</div>' +
+        (q ? '命中 ' + ts.length + ' 条术语' + syn : '输入术语或英文名，点一条看释义与关联篇目') + '</div>' +
         (ts.length ? ts.map(qrTermRow).join('') : '<p class="k12-empty">没有匹配的术语</p>');
     }
     var fs = QR.formulas.map(function (f, i) { return { f: f, i: i }; }).filter(function (x) {
       if (!qrVisible(x.f)) return false;
-      return !q || x.f.c.toLowerCase().indexOf(q) >= 0 ||
-        (x.f.name || '').toLowerCase().indexOf(q) >= 0 ||
-        x.f.f.replace(/<[^>]+>/g, '').toLowerCase().indexOf(q) >= 0;
+      return hit(x.f.c) || hit(x.f.name) || hit(x.f.f.replace(/<[^>]+>/g, ''));
     });
     return tabs + '<div class="qr-hint">' +
-      (q ? '命中 ' + fs.length + ' 行公式' : '输入公式或条件关键词，点一条看完整公式与出处') + '</div>' +
+      (q ? '命中 ' + fs.length + ' 行公式' + syn : '输入公式或条件关键词，点一条看完整公式与出处') + '</div>' +
       (fs.length ? fs.map(qrFormRow).join('') : '<p class="k12-empty">没有匹配的公式</p>');
   }
   function qrArt(k) {
@@ -505,6 +508,67 @@
     return best;
   }
 
+  /* ---------- 教师三件事：全屏演示 / 复制链接 / 打印 ---------- */
+  var toastEl = document.createElement('div');
+  toastEl.className = 'k12-toast';
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  document.body.appendChild(toastEl);
+  var toastTimer = null;
+  function k12Toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2200);
+  }
+  function copyText(s) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(s);
+    }
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea');
+      ta.value = s;
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      ok ? res() : rej(new Error('copy failed'));
+    });
+  }
+  function projOn() { return document.body.classList.contains('k12-proj'); }
+  function toggleProj() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+      return;
+    }
+    document.body.classList.add('k12-proj');
+    var el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () { /* 允许只进投影态不真全屏 */ });
+    }
+    k12Toast('已进入投影模式，按 Esc 退出');
+  }
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement && projOn()) {
+      document.body.classList.remove('k12-proj');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!projOn() && !document.fullscreenElement) return;
+    document.body.classList.remove('k12-proj');
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(function () {});
+    }
+  });
+
+  function shareOf(it) {
+    var base = location.href.split('#')[0];
+    return base + '#open=' + encodeURIComponent(it.id);
+  }
+
   function buildCard(it) {
     var th = TM[it.th];
     var ups = UP[it.k] || [];
@@ -554,7 +618,8 @@
     if (mif) {
       body += '<div class="k12-ext"><span class="k12-ext-h">🌐 拓展图解与测验</span>' +
         '<a class="k12-ext-a" href="' + esc(mif.u) + '" target="_blank" rel="noopener noreferrer">' +
-        'Math is Fun · ' + esc(mif.t) + ' ↗</a></div>';
+        'Math is Fun · ' + esc(mif.t) + ' ↗<span class="k12-ext-tag">英文图解</span></a>' +
+        '<small class="k12-ext-tip">英文站点，可在浏览器里右键「翻译成中文」再看</small></div>';
     }
 
     // 只有存在可点条目时才讲分工，避免空专题页出现"点条目"的空话
@@ -570,6 +635,11 @@
       '<div class="k12-band-head">' +
       '<h3 class="k12-band-title">12 年纵贯坐标 · 第 <b>' + (it.lv + 1) + '</b> / 6 级</h3>' +
       (th ? '<span class="k12-axis"><i></i>' + esc(th.name) + '</span>' : '') +
+      '<div class="k12-tools">' +
+      '<button class="k12-tool" type="button" data-tool="fs" title="全屏演示，按 Esc 退出">⛶ 全屏</button>' +
+      '<button class="k12-tool" type="button" data-tool="link" title="复制这一篇的直达链接">🔗 链接</button>' +
+      '<button class="k12-tool" type="button" data-tool="print" title="打印这一篇当讲义">🖨 打印</button>' +
+      '</div>' +
       '</div>' +
       '<div class="k12-band-grid">' + cells + '</div>' +
       scopeNote +
@@ -581,6 +651,23 @@
         var isPeak = b.className.indexOf('k12-peak') >= 0;
         openDrawer(k, reasonOf[k] || (isPeak ? '沿本轴一路走到最高一级' : ''),
           isPeak ? '本轴最高落点' : '');
+      });
+    });
+    card.querySelectorAll('[data-tool]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var tool = b.getAttribute('data-tool');
+        if (tool === 'fs') {
+          toggleProj();
+        } else if (tool === 'link') {
+          var url = shareOf(it);
+          copyText(url).then(function () {
+            k12Toast('链接已复制，可直接发到班级群');
+          }, function () {
+            k12Toast('复制没成功，请手动复制：' + url);
+          });
+        } else if (tool === 'print') {
+          window.print();
+        }
       });
     });
     return card;

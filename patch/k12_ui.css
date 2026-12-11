@@ -243,6 +243,50 @@
 }
 .k12-ext-a:hover { text-decoration: underline; }
 .k12-ext-a:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; border-radius: 4px; }
+/* 英文外链：先告诉人这是英文的，别点进去才懵 */
+.k12-ext-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 6px;
+  border-radius: 999px; background: var(--k12-soft); color: var(--k12-sub);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+  vertical-align: 1px;
+}
+.k12-ext-tip {
+  flex: 1 1 100%; font-size: 11.5px; color: var(--k12-mut); line-height: 1.5;
+}
+
+/* 教师三件事：全屏演示 / 复制链接 / 打印（挂在坐标卡头部，随卡片生灭） */
+.k12-tools { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.k12-tool {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--k12-line); background: var(--k12-card);
+  color: var(--k12-sub); font-family: inherit; font-size: 11.5px; font-weight: 700;
+  line-height: 1.5; transition: background .15s, color .15s, border-color .15s;
+}
+.k12-tool:hover { background: var(--k12-soft); color: var(--k12-ink); border-color: var(--k12-teal); }
+.k12-tool:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
+.k12-tool:active { transform: translateY(1px); }
+
+/* 投影模式：进全屏时收起导航与页头，正文放大，老师投到希沃/投影仪上看 */
+body.k12-proj .k12-nav,
+body.k12-proj .topbar,
+body.k12-proj .mobile-toc-bar { display: none !important; }
+body.k12-proj .wrap { max-width: none; padding-left: 28px; padding-right: 28px; }
+body.k12-proj .cpa-card p,
+body.k12-proj .cpa-card li { font-size: 1.06em; line-height: 1.85; }
+body.k12-proj .k12-band { position: static; }
+
+/* 轻提示（复制成功之类），三站原来没有 */
+.k12-toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+  z-index: 90; max-width: min(86vw, 460px);
+  padding: 9px 15px; border-radius: 12px;
+  background: var(--k12-ink); color: var(--k12-card);
+  font-family: var(--k12-font); font-size: 12.5px; line-height: 1.5; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+.k12-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 .k12-empty {
   margin: 0; padding: 10px 12px; border-radius: 9px;
   background: var(--k12-soft); color: var(--k12-sub);
@@ -480,9 +524,10 @@
 .k12-ref-body .qr-formula { font-size: 14px; padding: 10px; }
 
 @media print {
-  .k12-nav, .k12-cross-sec, .k12-peak, .k12-ext,
+  .k12-nav, .k12-cross-sec, .k12-peak, .k12-ext, .k12-tools, .k12-toast,
   .k12-drawer, .k12-mask, .k12-back { display: none !important; }
   .k12-band { break-inside: avoid; }
+  .k12-refs { break-inside: avoid; }
 }
 
 /* === Design Review v2 Patch: Tabular Nums, Mobile Fitts Floor & Reduced Motion === */

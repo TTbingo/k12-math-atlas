@@ -139,6 +139,13 @@ def expectations(f):
     E.append(('实验台 小学', f['lab_p'], [(rd, r'小学\s*(\d+)\s*套教具')]))
     E.append(('实验台 初中', f['lab_j'], [(rd, r'初中\s*(\d+)\s*套')]))
     E.append(('实验台 高中', f['lab_s'], [(rd, r'高中\s*(\d+)\s*套')]))
+    # 速查分学段（README「小学 65 术语 / 23 公式，初中 77 / 21，高中 118 / 391」）
+    E.append(('速查 小学术语', f['term_p'], [(rd, r'小学\s*(\d+)\s*术语\s*/')]))
+    E.append(('速查 小学公式', f['formula_p'], [(rd, r'小学\s*\d+\s*术语\s*/\s*(\d+)\s*公式')]))
+    E.append(('速查 初中术语', f['term_j'], [(rd, r'初中\s*(\d+)\s*/\s*\d+，高中')]))
+    E.append(('速查 初中公式', f['formula_j'], [(rd, r'初中\s*\d+\s*/\s*(\d+)，高中')]))
+    E.append(('速查 高中术语', f['term_s'], [(rd, r'高中\s*(\d+)\s*/\s*\d+。')]))
+    E.append(('速查 高中公式', f['formula_s'], [(rd, r'高中\s*\d+\s*/\s*(\d+)。')]))
     return E
 
 
