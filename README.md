@@ -44,8 +44,20 @@ dist/
   primary.html     小学站（2694.4 KB）
   junior.html      初中站（2263.1 KB）
   senior.html      高中站（3394.4 KB）
-  _preview.html    组件实测页（部署时排除）
+  showcase.html    项目展示页（22.7 KB，手写，不走构建）
 ```
+
+`_preview.html` 已改写到 `.tmp/`，不进 `dist/`，不会被发布出去。
+
+## 线上地址
+
+| 平台 | 地址 |
+|---|---|
+| GitHub Pages | https://ttbingo.github.io/k12-math-atlas/ |
+| 展示页 | https://ttbingo.github.io/k12-math-atlas/showcase.html |
+| workbuddy.host | https://k12-math-atlas.app.workbuddy.host/?sharecode=K5PTXXUQ3N |
+
+仓库 `TTbingo/k12-math-atlas`：`main` 存源码与产物，`gh-pages` 只放 `dist/` 五份 html + `.nojekyll`。
 
 ## 构建
 
@@ -58,6 +70,23 @@ python build/build.py --only p   # 只重建某一站（p / j / s，调试用）
 K12_PKG=成品包目录 python build/extract.py     # 重抽数据
 python build/strip_v4.py                        # 重生成纯净基线
 ```
+
+## 发布
+
+`gh-pages` 用独立目录推送，不经 `main` 分支，也不碰工作区：
+
+```bash
+# 1) 源码与产物
+git push origin main
+
+# 2) 静态产物（先 cp 到独立目录再推，确保只含五份 html）
+rm -rf .tmp/pages && mkdir -p .tmp/pages && cd .tmp/pages
+git init -b gh-pages && git remote add origin git@github.com:TTbingo/k12-math-atlas.git
+cp ../../dist/{index,primary,junior,senior,showcase}.html . && : > .nojekyll
+git add -A && git commit -m "发布" && git push -f origin gh-pages
+```
+
+`.nojekyll` 必须带，否则 Pages 的 Jekyll 处理可能吞掉文件。Pages 构建约 25 秒，验证用 `curl -o /dev/null -w "%{http_code} %{size_download}"`，体积应与本地 `dist/` 完全一致。
 
 `build.py` 的校验项：
 
@@ -132,7 +161,7 @@ python build/strip_v4.py                        # 重生成纯净基线
 
 - **小学只有 8 篇有直达高中的桥**，其余 86 篇到初中为止；已用「本轴最高落点」胶囊给 181/215 篇补了直跳本轴最高层（多为 L5/L6）的入口，剩下 34 篇要么本就是各自轴的顶点，要么该落点已在既有桥里、不重复出按钮。
 - **外部图解只覆盖 145 篇**（小学 68 + 初中 77），其余篇目坐标卡里不出现这一行；这是原作者挂载的边界，不做自动补位。
-- **`_preview.html` 不是交付物**，部署 GitHub Pages 时需排除。
+- **`_preview.html` 不是交付物**，已改写到 `.tmp/`；`dist/` 只留五份可发布文件。
 - **高中正文以 gzip/Base64 打包**（`BODIES_GZ_B64`）；抽取脚本用 `zlib.decompress(raw, 16 + zlib.MAX_WBITS)` 解压，只读不改原文。
 - **语料做了清洗**：`[[别名]]` 与图槽位 id（`circletan` 之类英文串）会从检索片段中剔除，避免搜出无意义字符串。
 - **基线来源**：`src/` 由 `strip_v4.py` 从成品包还原，只删「自带融合层」（`k12-fusion-css` / `k12-fusion-js`）与 `MIF_LINKS`，知识内容（含初中新增 12 个实验台、小学人教版册次归并）原样保留。
