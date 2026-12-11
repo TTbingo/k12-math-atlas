@@ -17,6 +17,9 @@ __STYLE__
     <span>数学图谱<small>12 年总览</small></span>
   </div>
   <div class="top-actions">
+    <button class="ghost" id="prog-export-btn" type="button" title="导出掌握进度 JSON">备份进度</button>
+    <button class="ghost" id="prog-import-btn" type="button" title="导入掌握进度 JSON">恢复进度</button>
+    <input type="file" id="prog-import-input" accept="application/json,.json" hidden>
     <button class="ghost" id="theme-btn" type="button">切换深色</button>
   </div>
 </header>
@@ -36,8 +39,9 @@ __STYLE__
     <div class="search">
       <span class="search-ico" aria-hidden="true"></span>
       <input class="search-in" id="global-search" type="search" autocomplete="off"
-             placeholder="搜概念、搜人名、搜方法：函数 / 祖冲之 / 抽屉原理 / 糖水不等式">
-      <div class="sr" id="search-results"></div>
+             placeholder="搜概念、搜人名、搜方法：函数 / 祖冲之 / 抽屉原理 / 韦达定理"
+             role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+      <div class="sr" id="search-results" role="listbox" aria-label="全学段检索结果"></div>
     </div>
   </section>
 
@@ -97,7 +101,7 @@ __STYLE__
     <h2>7 条纵贯主线 · 6 级坐标</h2>
     <span>小学 1–3 → 小学 4–6 → 初中 7 → 初中 8–9 → 高中必修 → 高中选必</span>
   </div>
-  <div class="th-tabs" id="thread-tabs"></div>
+  <div class="th-tabs" id="thread-tabs" role="tablist" aria-label="七条纵贯主线"></div>
   <section class="panel" id="thread-panel"></section>
 
   <div class="sec-h">
@@ -111,6 +115,8 @@ __STYLE__
     <p>构建：<code>python build/build.py</code> · 源文件只读，产物全部在 dist/</p>
   </footer>
 </main>
+
+<div class="k12-toast" id="k12-toast" role="status" aria-live="polite"></div>
 
 <div class="k12-mask" id="dr-mask"></div>
 <aside class="k12-drawer" id="dr-panel" role="dialog" aria-modal="true" aria-label="知识点快照">

@@ -553,7 +553,7 @@ button { font-family: inherit; cursor: pointer; }
   --k12-line: #E7E2D9;
   --k12-ink: #1C1917;
   --k12-sub: #57534E;
-  --k12-mut: #8A8178;
+  --k12-mut: #6B635B;
   --k12-accent: #C2410C;
   --k12-accent-weak: #FDF0E8;
   --k12-teal: #0F766E;
@@ -570,7 +570,7 @@ button { font-family: inherit; cursor: pointer; }
   --k12-line: #37342E;
   --k12-ink: #EDE9E3;
   --k12-sub: #B5AEA5;
-  --k12-mut: #8C857B;
+  --k12-mut: #A39B91;
   --k12-accent: #EA7A4A;
   --k12-accent-weak: #2E211A;
   --k12-teal: #2DD4BF;
@@ -907,6 +907,20 @@ button { font-family: inherit; cursor: pointer; }
   .k12-nav, .k12-cross-sec, .k12-peak, .k12-ext,
   .k12-drawer, .k12-mask, .k12-back { display: none !important; }
   .k12-band { break-inside: avoid; }
+}
+
+/* === Design Review v2 Patch: Tabular Nums, Mobile Fitts Floor & Reduced Motion === */
+.k12-nav a, .k12-step-k, .k12-dr-tag { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .k12-nav a, .k12-nav button, .k12-chip, .k12-peak-btn, .k12-ext a, .k12-dr-x {
+    min-height: 40px;
+  }
+  .k12-step-k, .k12-dr-tag { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k12-drawer, .k12-mask, .k12-chip, .k12-back {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 </style>

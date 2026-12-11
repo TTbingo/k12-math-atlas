@@ -5,7 +5,7 @@
   --soft: #F2EEE6;
   --ink: #1C1917;
   --sub: #57534E;
-  --mut: #8A8178;
+  --mut: #6B635B;
   --line: #E7E2D9;
   --accent: #C2410C;
   --accent-soft: #FDF0E8;
@@ -25,7 +25,7 @@
   --soft: #262420;
   --ink: #EDE9E3;
   --sub: #B5AEA5;
-  --mut: #8C857B;
+  --mut: #A39B91;
   --line: #37342E;
   --accent: #EA7A4A;
   --accent-soft: #2E211A;
@@ -333,3 +333,43 @@ footer {
   font-size: 11.5px; color: var(--mut); line-height: 1.7;
 }
 footer a { color: var(--teal); font-weight: 700; }
+
+/* === Design Review v2 Patch: WCAG AA, Tabular Nums, Line-Clamp, Fitts Mobile, Print & Reduced Motion === */
+.stat b, .sc-prog-row, .lv-count, .sr-head { font-variant-numeric: tabular-nums; }
+.sr-s {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sr-item.is-active {
+  background: var(--soft); outline: 2px solid var(--accent); outline-offset: -2px;
+}
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.k12-toast {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  font-size: 13px; font-weight: 600; z-index: 200;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  box-shadow: var(--shadow);
+}
+.k12-toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 760px) {
+  .ghost, .th-tab, .res-pill, .aux a, .k12-dr-x { min-height: 40px; }
+  .sr-item, .node { min-height: 44px; }
+  .sc-meta, .lv-step, .node-v, .sr-badge { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .topbar, .search, .aux, .res-grid, #res-h, #res-sub,
+  .k12-mask, .k12-drawer, .k12-toast { display: none !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .stage-card, .panel, .lv-col { break-inside: avoid; box-shadow: none !important; }
+}

@@ -48,7 +48,17 @@ function el(id) { return document.getElementById(id); }
   });
 })();
 
-/* ---------- 掌握度（白名单口径 94 + 83 + 38 = 215） ---------- */
+var toastTimer = null;
+function showToast(msg) {
+  var t = el('k12-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('is-on'); }, 2400);
+}
+
+/* ---------- 掌握度（白名单口径 94 + 83 + 38 = 215，支持 JSON 跨端备份/恢复） ---------- */
 (function () {
   var set = { p: new Set(), j: new Set(), s: new Set() };
   K12.items.forEach(function (x) { set[x.st].add(x.id); });
@@ -67,14 +77,63 @@ function el(id) { return document.getElementById(id); }
     } catch (e) {}
     return n;
   }
-  var total = 0;
-  ['p', 'j', 's'].forEach(function (st) {
-    var n = count(st), all = set[st].size;
-    total += n;
-    el('prog-' + st + '-txt').textContent = n + ' / ' + all;
-    el('prog-' + st + '-bar').style.width = (all ? Math.round(n / all * 100) : 0) + '%';
-  });
-  el('total-pill').innerHTML = '已掌握 <b>' + total + '</b> / 215';
+  function renderProgress() {
+    var total = 0;
+    ['p', 'j', 's'].forEach(function (st) {
+      var n = count(st), all = set[st].size;
+      total += n;
+      el('prog-' + st + '-txt').textContent = n + ' / ' + all;
+      el('prog-' + st + '-bar').style.width = (all ? Math.round(n / all * 100) : 0) + '%';
+    });
+    el('total-pill').innerHTML = '已掌握 <b>' + total + '</b> / 215';
+    return total;
+  }
+  renderProgress();
+
+  var expBtn = el('prog-export-btn');
+  var impBtn = el('prog-import-btn');
+  var impIn = el('prog-import-input');
+  if (expBtn) {
+    expBtn.addEventListener('click', function () {
+      var payload = { version: 1, exportedAt: new Date().toISOString(), progress: {} };
+      ['p', 'j', 's'].forEach(function (st) {
+        try { payload.progress[st] = JSON.parse(localStorage.getItem(keys[st]) || '{}'); }
+        catch (e) { payload.progress[st] = {}; }
+      });
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'k12-math-atlas-progress.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      showToast('已导出三学段学习进度');
+    });
+  }
+  if (impBtn && impIn) {
+    impBtn.addEventListener('click', function () { impIn.value = ''; impIn.click(); });
+    impIn.addEventListener('change', function () {
+      var file = impIn.files && impIn.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var obj = JSON.parse(String(reader.result || '{}'));
+          var prog = obj && obj.progress;
+          if (!prog || typeof prog !== 'object') throw new Error('invalid');
+          ['p', 'j', 's'].forEach(function (st) {
+            if (prog[st] && typeof prog[st] === 'object') {
+              localStorage.setItem(keys[st], JSON.stringify(prog[st]));
+            }
+          });
+          var total = renderProgress();
+          showToast('进度已恢复：当前已掌握 ' + total + ' / 215');
+        } catch (e) {
+          showToast('导入失败：请选择本站点导出的进度 JSON 文件');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
 
   var strip = el('aux-strip');
   AUX.filter(function (a) {
@@ -186,8 +245,28 @@ function snippetBySegment(text, q) {
     (hit + 1 < parts.length ? '…' : '');
 }
 
+var SYNONYMS = {
+  '韦达定理': '韦达', '毕达哥拉斯': '勾股', '毕达哥拉斯定理': '勾股',
+  '十字相乘': '因式分解', '十字相乘法': '因式分解', '鸡兔': '鸡兔同笼',
+  '帕斯卡': '杨辉', '帕斯卡三角': '杨辉', '杨辉三角': '杨辉',
+  '割圆术': '祖冲之', '将军饮马': '动点与最值', '隐圆': '动点与最值',
+  '均值不等式': '基本不等式', '绝对值不等式': '不等式', '二项式': '计数原理',
+  '二项式定理': '计数原理', '海伦公式': '解三角形', '极坐标': '圆锥曲线',
+  '箱线图': '四分位数', '盒须图': '四分位数', '斜率': '一次函数'
+};
+var activeSrIdx = -1;
+
+function setSrOpen(open) {
+  sRes.classList.toggle('is-on', !!open);
+  sIn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) activeSrIdx = -1;
+}
+
 function runSearch(q) {
-  var ql = q.toLowerCase();
+  var rawQ = (q || '').trim();
+  if (!rawQ) { setSrOpen(false); sRes.innerHTML = ''; return; }
+  var mapped = SYNONYMS[rawQ] || SYNONYMS[rawQ.toLowerCase()] || rawQ;
+  var ql = mapped.toLowerCase();
   var hits = [];
   K12.items.forEach(function (it) {
     var t = it.t.toLowerCase();
@@ -196,7 +275,7 @@ function runSearch(q) {
     var score = 0, snip = '', kind = '';
     if (t.indexOf(ql) >= 0) {
       score = 30; kind = '标题';
-      snip = esc(it.s.slice(0, 64));
+      snip = esc(it.s);
     } else if (meta.indexOf(ql) >= 0) {
       score = 20; kind = '概念';
       snip = snippetAround(it.s + ' ' + it.e, ql);
@@ -208,8 +287,6 @@ function runSearch(q) {
   });
   hits.sort(function (a, b) { return b.score - a.score || a.it.lv - b.it.lv; });
 
-  if (!q) { sRes.classList.remove('is-on'); sRes.innerHTML = ''; return; }
-
   // 导读 / 公式速查 / 术语表不属于 215 知识点，但用户会搜这些词
   var auxHits = AUX.filter(function (a) {
     return (a.t + ' ' + (a.v || '') + ' ' + (a.q || '')).toLowerCase().indexOf(ql) >= 0;
@@ -218,7 +295,7 @@ function runSearch(q) {
   if (!hits.length && !auxHits.length) {
     sRes.innerHTML = '<div class="sr-head"><span>「' + esc(q) +
       '」在 215 篇的标题、本质、关键词里都没命中。冷门例题原文请进对应学段站用站内搜索。</span></div>';
-    sRes.classList.add('is-on');
+    activeSrIdx = -1; setSrOpen(true);
     return;
   }
   var top = hits.slice(0, 30);
@@ -241,34 +318,74 @@ function runSearch(q) {
   sRes.querySelectorAll('[data-snap]').forEach(function (b) {
     b.addEventListener('click', function () { openSnap(b.getAttribute('data-snap')); });
   });
-  sRes.classList.add('is-on');
+  activeSrIdx = -1; setSrOpen(true);
 }
 
 var searchTimer = null;
 sIn.addEventListener('input', function () {
   clearTimeout(searchTimer);
   var v = sIn.value.trim();
-  searchTimer = setTimeout(function () { runSearch(v); }, 90);
+  searchTimer = setTimeout(function () { runSearch(v); syncHash(); }, 90);
 });
 sIn.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') { sIn.value = ''; runSearch(''); sIn.blur(); }
+  var rows = sRes.querySelectorAll('.sr-item');
+  if (e.key === 'Escape') { sIn.value = ''; runSearch(''); syncHash(); sIn.blur(); return; }
+  if (!rows.length || !sRes.classList.contains('is-on')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeSrIdx = e.key === 'ArrowDown'
+      ? (activeSrIdx + 1) % rows.length
+      : (activeSrIdx - 1 + rows.length) % rows.length;
+    rows.forEach(function (r, idx) { r.classList.toggle('is-active', idx === activeSrIdx); });
+    rows[activeSrIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && activeSrIdx >= 0 && rows[activeSrIdx]) {
+    e.preventDefault();
+    rows[activeSrIdx].click();
+  }
 });
 document.addEventListener('click', function (e) {
-  if (!e.target.closest('.search')) sRes.classList.remove('is-on');
+  if (!e.target.closest('.search')) setSrOpen(false);
 });
 
-/* ---------- 7 轴 × 6 级 ---------- */
+/* ---------- 7 轴 × 6 级 + URL Hash 状态同步 ---------- */
 var activeThread = K12.threads[0].id;
+function syncHash() {
+  try {
+    var p = new URLSearchParams();
+    if (activeThread && activeThread !== K12.threads[0].id) p.set('axis', activeThread);
+    var qv = sIn.value.trim();
+    if (qv) p.set('q', qv);
+    var h = p.toString();
+    history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+  } catch (e) {}
+}
+function readHash() {
+  try {
+    var raw = (location.hash || '').replace(/^#/, '');
+    if (!raw) return;
+    var p = new URLSearchParams(raw);
+    var ax = p.get('axis');
+    if (ax && TM[ax]) activeThread = ax;
+    var qv = p.get('q');
+    if (qv != null && qv !== sIn.value) {
+      sIn.value = qv;
+      runSearch(qv);
+    }
+  } catch (e) {}
+}
 function renderThreads() {
   var tabs = el('thread-tabs');
   tabs.innerHTML = K12.threads.map(function (t) {
-    return '<button class="th-tab' + (t.id === activeThread ? ' is-on' : '') +
-      '" type="button" data-th="' + t.id + '">' + t.icon + ' ' + esc(t.name) + '</button>';
+    var on = t.id === activeThread;
+    return '<button class="th-tab' + (on ? ' is-on' : '') +
+      '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') +
+      '" data-th="' + t.id + '">' + t.icon + ' ' + esc(t.name) + '</button>';
   }).join('');
   tabs.querySelectorAll('[data-th]').forEach(function (b) {
     b.addEventListener('click', function () {
       activeThread = b.getAttribute('data-th');
       renderThreads();
+      syncHash();
     });
   });
 
@@ -293,7 +410,9 @@ function renderThreads() {
     b.addEventListener('click', function () { openSnap(b.getAttribute('data-snap')); });
   });
 }
+readHash();
 renderThreads();
+window.addEventListener('hashchange', function () { readHash(); renderThreads(); });
 
 /* ---------- 精选免费学习资源附录（不计入分母） ---------- */
 (function renderResources() {
