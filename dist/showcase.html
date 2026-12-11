@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF8F5">
-<title>K-12 数学图谱整合包 · 项目说明</title>
+<title>K-12 数学图谱 · 12 年一张看得懂的地图</title>
 <!--
   Chosen Palette: 暖石赤陶 Warm Stone & Terracotta（--bg-page #FAF8F5 / --accent-orange #C2410C / --accent-teal #0F766E）
-  Application Structure Plan: sticky 页头 → 概览 KPI → 进入图谱（中枢 + 三站）→ 做了什么 → 7 条主线 → 技术结构 → 已知边界
-  Visualization & Content Choices: 纯 CSS 柱状阶梯（L1–L6 篇目数）+ 横向可滑动数据表（首列吸附），无 Chart.js、无 SVG、无 Mermaid
+  Application Structure Plan: sticky 页头 → 一句话定位 → 三个真实困惑 → 六项能力 → 内容家底 → 三学段入口 → 适合谁 → 使用前提
+  Visualization & Content Choices: 纯 CSS 六格坐标示意 + 数字墙（无 Chart.js、无 SVG、无 Mermaid）
   CONFIRMATION: 不使用 SVG / Mermaid，全部为原生 HTML + CSS
 -->
 <style>
@@ -32,7 +32,7 @@ body{
 h1,h2,h3,h4,p{margin:0}
 a{color:inherit;text-decoration:none}
 
-/* ---------- sticky 页头 ---------- */
+/* ---------- 页头 ---------- */
 .hd{
   position:sticky; top:0; z-index:20;
   background:rgba(250,248,245,.96);
@@ -47,8 +47,8 @@ a{color:inherit;text-decoration:none}
   background:#FFEDD5; color:var(--accent-orange-dark); border:1px solid #FED7AA;
 }
 .pill.teal{background:var(--accent-teal-bg); color:var(--accent-teal); border-color:var(--accent-teal-border)}
-h1{font-size:19px; font-weight:800; line-height:1.35; margin:7px 0 0; letter-spacing:-.01em}
-h1 small{display:block; font-size:12px; font-weight:500; color:var(--text-muted); margin-top:4px; letter-spacing:0}
+h1{font-size:20px; font-weight:800; line-height:1.3; margin:7px 0 0; letter-spacing:-.015em}
+h1 small{display:block; font-size:12.5px; font-weight:500; color:var(--text-muted); margin-top:5px; letter-spacing:0; line-height:1.55}
 .nav-scroll{
   display:flex; gap:6px; overflow-x:auto; margin-top:10px; padding-bottom:10px;
   scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
@@ -69,27 +69,92 @@ main{max-width:1240px; margin:0 auto; padding:18px 14px 44px; display:flex; flex
   padding:16px; box-shadow:0 1px 3px rgba(28,25,23,.04); scroll-margin-top:112px; min-width:0;
 }
 .sec-kicker{font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--accent-orange); text-transform:uppercase}
-.sec-title{font-size:19px; font-weight:800; margin-top:5px; letter-spacing:-.01em}
-.sec-intro{font-size:14px; color:var(--text-sub); margin-top:7px}
+.sec-title{font-size:19px; font-weight:800; margin-top:5px; letter-spacing:-.01em; line-height:1.35}
+.sec-intro{font-size:14px; color:var(--text-sub); margin-top:8px}
 
 /* ---------- KPI ---------- */
 .kpi-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px}
 .kpi-box{background:var(--bg-page); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:12px}
 .kpi-lab{font-size:11.5px; color:var(--text-muted); font-weight:600}
-.kpi-num{font-size:26px; font-weight:800; line-height:1.15; margin-top:3px; letter-spacing:-.02em}
+.kpi-num{font-size:27px; font-weight:800; line-height:1.12; margin-top:3px; letter-spacing:-.02em}
 .kpi-num.orange{color:var(--accent-orange)}
 .kpi-num.teal{color:var(--accent-teal)}
 .kpi-num.amber{color:#B45309}
 .kpi-num.slate{color:#475569}
 .kpi-sub{font-size:11.5px; color:var(--text-sub); margin-top:2px}
 
-/* ---------- 入口卡 ---------- */
+/* ---------- 三个困惑 ---------- */
+.q-list{display:flex; flex-direction:column; gap:9px; margin-top:14px}
+.q-item{
+  display:block; background:var(--bg-page); border:1px solid var(--border-light);
+  border-left:3px solid var(--accent-orange-border); border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:11px 13px;
+}
+.q-t{font-size:14px; font-weight:700}
+.q-d{font-size:12.5px; color:var(--text-sub); margin-top:3px}
+.q-close{
+  margin-top:14px; padding:12px 13px; border-radius:var(--radius-md);
+  background:var(--accent-teal-bg); border:1px solid var(--accent-teal-border);
+  font-size:13.5px; color:#115E59; font-weight:600; line-height:1.55;
+}
+
+/* ---------- 能力卡 ---------- */
+.cap-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:9px; margin-top:14px}
+.cap{
+  border:1px solid var(--border-light); border-radius:var(--radius-md); padding:13px;
+  background:#fff; min-width:0;
+}
+.cap-h{display:flex; align-items:center; gap:8px}
+.cap-ico{
+  flex:0 0 auto; width:24px; height:24px; border-radius:7px;
+  background:var(--accent-orange-bg); border:1px solid var(--accent-orange-border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; color:var(--accent-orange-dark);
+}
+.cap:nth-child(even) .cap-ico{background:var(--accent-teal-bg); border-color:var(--accent-teal-border); color:var(--accent-teal)}
+.cap-t{font-size:14.5px; font-weight:800}
+.cap-d{font-size:12.5px; color:var(--text-sub); margin-top:6px; line-height:1.6}
+.cap-eg{
+  font-size:12px; color:var(--text-muted); margin-top:7px; padding-top:7px;
+  border-top:1px dashed var(--border-light); line-height:1.55;
+}
+.cap-eg b{color:var(--accent-orange-dark); font-weight:700}
+
+/* ---------- 六格坐标示意 ---------- */
+.demo{
+  margin-top:12px; border:1px solid var(--border-light); border-radius:var(--radius-md);
+  background:var(--bg-page); padding:11px;
+}
+.demo-h{font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:8px}
+.band{display:flex; gap:4px}
+.cell{
+  flex:1 1 0; min-width:0; border-radius:6px; padding:7px 4px; text-align:center;
+  background:#fff; border:1px dashed var(--border-mid);
+}
+.cell.past{background:var(--bg-subtle); border:1px solid var(--border-mid)}
+.cell.now{background:var(--accent-orange); border:1px solid var(--accent-orange)}
+.cell .cl{font-size:10.5px; font-weight:700; color:var(--text-muted)}
+.cell .cn{font-size:9.5px; color:var(--text-muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cell.now .cl, .cell.now .cn{color:#fff}
+.cell.now .cn{opacity:.9}
+.demo-f{font-size:11.5px; color:var(--text-muted); margin-top:8px; line-height:1.5}
+
+/* ---------- 数字墙 ---------- */
+.wall{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px}
+.wall-i{background:var(--bg-page); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:11px 12px}
+.wall-n{font-size:21px; font-weight:800; color:var(--accent-orange); letter-spacing:-.02em; line-height:1.2}
+.wall-i:nth-child(3n) .wall-n{color:var(--accent-teal)}
+.wall-i:nth-child(4n) .wall-n{color:#B45309}
+.wall-l{font-size:12px; color:var(--text-sub); margin-top:1px}
+.wall-d{font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.45}
+
+/* ---------- 入口 ---------- */
 .entry-hub{
   display:block; background:var(--accent-orange-bg); border:1px solid var(--accent-orange-border);
   border-radius:var(--radius-md); padding:15px; margin-top:14px;
 }
 .entry-hub h3{font-size:16px; font-weight:800; color:var(--accent-orange-dark)}
-.entry-hub p{font-size:13px; color:var(--text-sub); margin-top:5px}
+.entry-hub p{font-size:12.5px; color:var(--text-sub); margin-top:5px}
 .entry-hub .go{
   display:inline-block; margin-top:10px; font-size:13px; font-weight:700;
   background:var(--accent-orange); color:#fff; padding:7px 16px; border-radius:999px;
@@ -97,101 +162,64 @@ main{max-width:1240px; margin:0 auto; padding:18px 14px 44px; display:flex; flex
 .entry-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:8px}
 .entry-card{
   display:block; border:1px solid var(--border-light); border-radius:var(--radius-md);
-  padding:13px; background:#fff; transition:.15s; min-width:0;
+  padding:13px; background:#fff; min-width:0;
 }
-.entry-card:active{background:var(--bg-subtle)}
 .entry-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
 .entry-name{font-size:15px; font-weight:800}
-.entry-num{font-size:12px; font-weight:700; color:var(--accent-teal); background:var(--accent-teal-bg); border:1px solid var(--accent-teal-border); padding:1px 8px; border-radius:999px}
-.entry-desc{font-size:12.5px; color:var(--text-sub); margin-top:5px}
+.entry-num{font-size:12px; font-weight:700; color:var(--accent-teal); background:var(--accent-teal-bg); border:1px solid var(--accent-teal-border); padding:1px 8px; border-radius:999px; white-space:nowrap}
+.entry-desc{font-size:12.5px; color:var(--text-sub); margin-top:5px; line-height:1.55}
 
-/* ---------- 能力卡 ---------- */
-.ability{display:flex; flex-direction:column; gap:9px; margin-top:14px}
-.ab-item{border-left:3px solid var(--accent-teal); padding:2px 0 2px 11px}
-.ab-item:nth-child(odd){border-left-color:var(--accent-orange)}
-.ab-t{font-size:14px; font-weight:700}
-.ab-d{font-size:12.5px; color:var(--text-sub); margin-top:2px}
+/* ---------- 适合谁 ---------- */
+.who{display:flex; flex-direction:column; gap:9px; margin-top:14px}
+.who-i{border:1px solid var(--border-light); border-radius:var(--radius-md); padding:12px 13px; background:var(--bg-page)}
+.who-r{font-size:11px; font-weight:700; color:var(--accent-teal); letter-spacing:.04em}
+.who-t{font-size:14px; font-weight:800; margin-top:2px}
+.who-d{font-size:12.5px; color:var(--text-sub); margin-top:4px; line-height:1.6}
 
-/* ---------- 阶梯图 ---------- */
-.stair{display:flex; align-items:flex-end; gap:5px; height:112px; margin-top:16px}
-.stair-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%}
-.stair-n{font-size:11px; font-weight:700; color:var(--text-sub); margin-bottom:3px}
-.stair-bar{width:100%; background:var(--accent-orange-bg); border:1px solid var(--accent-orange-border); border-radius:6px 6px 0 0; min-height:4px}
-.stair-col.now .stair-bar{background:var(--accent-orange); border-color:var(--accent-orange)}
-.stair-l{font-size:10.5px; color:var(--text-muted); margin-top:5px; font-weight:600; white-space:nowrap}
-
-/* ---------- 表格 ---------- */
-.tw{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:14px; border:1px solid var(--border-light); border-radius:var(--radius-md)}
-table{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px}
-th,td{padding:7px 9px; text-align:right; border-bottom:1px solid var(--border-light); white-space:nowrap}
-th{background:var(--bg-subtle); font-size:11.5px; font-weight:700; color:var(--text-sub)}
-th:first-child,td:first-child{
-  text-align:left; position:sticky; left:0; background:#fff; z-index:1;
-  font-weight:600; border-right:1px solid var(--border-light);
+/* ---------- 前提条 ---------- */
+.plain{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:13px}
+.pl{display:flex; gap:8px; font-size:12.5px; color:var(--text-sub); line-height:1.55}
+.pl i{
+  flex:0 0 auto; width:16px; height:16px; margin-top:3px; border-radius:50%;
+  background:var(--accent-teal-bg); border:1px solid var(--accent-teal-border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800; color:var(--accent-teal); font-style:normal;
 }
-th:first-child{background:var(--bg-subtle)}
-tbody tr:last-child td{border-bottom:0}
-tbody tr.tot td{background:var(--accent-orange-bg); font-weight:800; color:var(--accent-orange-dark)}
-tbody tr.tot td:first-child{background:var(--accent-orange-bg)}
-td.z{color:#C7C2BD}
-.hint{font-size:11.5px; color:var(--text-muted); margin-top:7px}
-
-/* ---------- 技术结构 ---------- */
-.layer{
-  border:1px solid var(--border-light); border-radius:var(--radius-md); padding:12px; margin-top:9px;
-  background:var(--bg-page); min-width:0;
-}
-.layer-h{display:flex; align-items:center; gap:8px}
-.layer-k{font-size:11px; font-weight:800; color:#fff; background:var(--accent-orange); padding:2px 8px; border-radius:5px; white-space:nowrap}
-.layer:nth-child(2) .layer-k{background:var(--accent-teal)}
-.layer:nth-child(3) .layer-k{background:#475569}
-.layer-t{font-size:13.5px; font-weight:700}
-.layer-d{font-size:12.5px; color:var(--text-sub); margin-top:5px}
-code{
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:11.5px; background:var(--bg-subtle); border:1px solid var(--border-light);
-  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere;
-}
-.inj{display:grid; grid-template-columns:minmax(0,1fr); gap:7px; margin-top:11px}
-.inj-i{border:1px dashed var(--border-mid); border-radius:var(--radius-sm); padding:9px 11px; background:#fff}
-.inj-i b{font-size:12.5px; color:var(--accent-orange-dark)}
-.inj-i span{display:block; font-size:12px; color:var(--text-sub); margin-top:3px}
-
-/* ---------- 边界 ---------- */
-.limit{display:flex; flex-direction:column; gap:8px; margin-top:13px}
-.lim{display:flex; gap:8px; font-size:12.5px; color:var(--text-sub); line-height:1.55}
-.lim i{flex:0 0 auto; width:6px; height:6px; margin-top:8px; border-radius:50%; background:var(--accent-orange); opacity:.7}
 
 /* ---------- 页脚 ---------- */
 footer{
   max-width:1240px; margin:0 auto; padding:0 14px 34px;
-  font-size:11.5px; color:var(--text-muted); line-height:1.7;
+  font-size:11.5px; color:var(--text-muted); line-height:1.75;
 }
 footer b{color:var(--text-sub)}
 
 @media(min-width:540px){
   .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .inj{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wall{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .who{display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+  .plain{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:640px){
   .hd-in{padding:14px 24px 0}
-  h1{font-size:24px}
-  h1 small{font-size:13px}
+  h1{font-size:25px}
+  h1 small{font-size:13.5px}
   main{padding:24px 24px 52px; gap:22px}
   .section-card{padding:22px}
   .sec-title{font-size:22px}
   .sec-intro{font-size:15px}
-  .kpi-num{font-size:30px}
-  .stair{height:132px}
+  .kpi-num{font-size:31px}
+  .q-list{display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cell .cl{font-size:11.5px}
+  .cell .cn{font-size:10.5px}
 }
 @media(min-width:960px){
   .hd-in{padding:16px 24px 0; display:grid; grid-template-columns:1fr auto; align-items:end; column-gap:24px}
   .hd-in h1{grid-column:1; margin-bottom:12px}
   .badge-row{grid-column:1}
   .nav-scroll{grid-column:2; grid-row:1 / span 2; margin-top:0; padding-bottom:12px; align-self:end}
-  .entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ability{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .cap-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -201,18 +229,17 @@ footer b{color:var(--text-sub)}
   <div class="hd-in">
     <div class="badge-row">
       <span class="pill">K-12 数学图谱</span>
-      <span class="pill teal">三层解耦 · 零破坏</span>
+      <span class="pill teal">小学 · 初中 · 高中</span>
     </div>
-    <h1>小学 · 初中 · 高中，一套图谱一条线
-      <small>215 篇知识点 · 186 条跨学段桥 · 7 条纵贯主线 · 三站原样保持不动</small>
+    <h1>12 年数学，一张看得懂的地图
+      <small>215 个知识点、186 条来龙去脉，从小学一年级连到高中选修</small>
     </h1>
     <nav class="nav-scroll" id="nav">
-      <a href="#overview" class="on">概览</a>
+      <a href="#overview" class="on">它解决什么</a>
+      <a href="#caps">能做什么</a>
+      <a href="#content">里面有什么</a>
       <a href="#entry">进入图谱</a>
-      <a href="#skills">做了什么</a>
-      <a href="#threads">7 条主线</a>
-      <a href="#tech">技术结构</a>
-      <a href="#limits">已知边界</a>
+      <a href="#who">适合谁</a>
     </nav>
   </div>
 </header>
@@ -220,150 +247,169 @@ footer b{color:var(--text-sub)}
 <main>
 
   <section class="section-card" id="overview">
-    <div class="sec-kicker">Overview</div>
-    <h2 class="sec-title">三份独立图谱，接成一条 12 年的路</h2>
-    <p class="sec-intro">小学、初中、高中原本是三份各自完整的单文件网页，配色、布局、实验台全都不一样。这次没有改它们，而是在它们外面套了一层很薄的东西：顶部一条学段导航、详情页一张位置坐标卡、一个能直接跳到别学段的浮层。原来怎么用，现在还是怎么用。</p>
+    <div class="sec-kicker">The map</div>
+    <h2 class="sec-title">课本按学期切成一册一册，数学却是连着长的</h2>
+    <p class="sec-intro">孩子翻开的是「上册第几单元」，看到的是一节一节课。可一个概念真正长成什么样，要跨过好几个年级才看得出来。这张地图做的就是把那根线抽出来摊平：每个知识点标出它在 12 年里的位置，往上看它通向哪里，往下看它从哪来。</p>
+
     <div class="kpi-grid">
       <div class="kpi-box"><div class="kpi-lab">知识点</div><div class="kpi-num orange">215</div><div class="kpi-sub">小学 94 / 初中 83 / 高中 38</div></div>
-      <div class="kpi-box"><div class="kpi-lab">跨学段桥</div><div class="kpi-num teal">186</div><div class="kpi-sub">平均每篇 1.73 条</div></div>
-      <div class="kpi-box"><div class="kpi-lab">纵贯主线</div><div class="kpi-num amber">7</div><div class="kpi-sub">6 级坐标 L1–L6</div></div>
-      <div class="kpi-box"><div class="kpi-lab">关键词覆盖</div><div class="kpi-num slate">100%</div><div class="kpi-sub">1535 / 1535 全命中</div></div>
+      <div class="kpi-box"><div class="kpi-lab">来龙去脉</div><div class="kpi-num teal">186</div><div class="kpi-sub">条跨学段关联</div></div>
+      <div class="kpi-box"><div class="kpi-lab">成长主线</div><div class="kpi-num amber">7</div><div class="kpi-sub">从一年级贯到高三</div></div>
+      <div class="kpi-box"><div class="kpi-lab">纵贯坐标</div><div class="kpi-num slate">6</div><div class="kpi-sub">级台阶，12 年</div></div>
+    </div>
+
+    <div class="q-list">
+      <div class="q-item">
+        <div class="q-t">「这个以后到底有什么用？」</div>
+        <div class="q-d">现在学的这一节，是三年后哪一章的地基。地图上直接能看到它往上撑起了什么。</div>
+      </div>
+      <div class="q-item">
+        <div class="q-t">「到底哪儿漏了？」</div>
+        <div class="q-d">九年级卡在配方法，洞可能在完全平方公式，再往前是三年级的乘法分配律。溯源一直追到底。</div>
+      </div>
+      <div class="q-item">
+        <div class="q-t">「衔接到底断在哪？」</div>
+        <div class="q-d">小升初、初高衔接接不上，往往到初中才被发现。摊在一张图上，断点提前看得见。</div>
+      </div>
+    </div>
+
+    <div class="q-close">它不是又一套网课，也不替代课本。它回答的是另一个问题：<br>我现在站在整条线的哪一格，前后分别是什么。</div>
+  </section>
+
+  <section class="section-card" id="caps">
+    <div class="sec-kicker">What it does</div>
+    <h2 class="sec-title">六件事，都在同一张图上完成</h2>
+
+    <div class="demo">
+      <div class="demo-h">每个知识点顶部都有这样一条标尺</div>
+      <div class="band">
+        <div class="cell past"><div class="cl">L1</div><div class="cn">小学 1–3</div></div>
+        <div class="cell past"><div class="cl">L2</div><div class="cn">小学 4–6</div></div>
+        <div class="cell past"><div class="cl">L3</div><div class="cn">初中 7</div></div>
+        <div class="cell now"><div class="cl">L4</div><div class="cn">初中 8–9</div></div>
+        <div class="cell"><div class="cl">L5</div><div class="cn">高中必修</div></div>
+        <div class="cell"><div class="cl">L6</div><div class="cn">高中选必</div></div>
+      </div>
+      <div class="demo-f">灰底是已经走过的，赤陶是正在学的，虚线是还没到的。</div>
+    </div>
+
+    <div class="cap-grid">
+      <div class="cap">
+        <div class="cap-h"><span class="cap-ico">1</span><span class="cap-t">纵贯坐标</span></div>
+        <div class="cap-d">每篇顶部一条六格标尺。这一篇属于哪一级、前面走过几级、后面还有几级，不用翻目录、不用问人，抬头就看见。</div>
+        <div class="cap-eg"><b>看得见的用处</b>：家长一眼就知道孩子现在学的，在 12 年里算早还是算晚。</div>
+      </div>
+      <div class="cap">
+        <div class="cap-h"><span class="cap-ico">2</span><span class="cap-t">向下溯源</span></div>
+        <div class="cap-d">每篇都列出它直接依赖的前置，一路能追到小学。点一下标题就跳到那一篇，不用自己猜、不用翻旧课本。</div>
+        <div class="cap-eg"><b>看得见的用处</b>：把「怎么又不会」变成「原来是这里没打牢」。</div>
+      </div>
+      <div class="cap">
+        <div class="cap-h"><span class="cap-ico">3</span><span class="cap-t">向上延伸</span></div>
+        <div class="cap-d">反过来也列全：这一篇以后撑着哪些内容。小学学面积，初中接整式乘法，高中走向定积分，一条线摆在一起。</div>
+        <div class="cap-eg"><b>看得见的用处</b>：回答孩子那句「学这个有什么用」，用具体篇目回答。</div>
+      </div>
+      <div class="cap">
+        <div class="cap-h"><span class="cap-ico">4</span><span class="cap-t">这条线的终点</span></div>
+        <div class="cap-d">想知道一条主线最终走到哪，点一下直接跳到它在高中最深的那一篇。中间隔着几个年级，也能一步跨过去。</div>
+        <div class="cap-eg"><b>看得见的用处</b>：先看终点长什么样，再回头看现在这一步为什么必须走。</div>
+      </div>
+      <div class="cap">
+        <div class="cap-h"><span class="cap-ico">5</span><span class="cap-t">全域搜索</span></div>
+        <div class="cap-d">一个词，把 12 年里所有出现的位置一次列出来，还带上它出现在哪句话里。搜「勾股」，小学的面积、初中的勾股定理、高中的解三角形一起浮出来。</div>
+        <div class="cap-eg"><b>看得见的用处</b>：串讲课、做专题、临时查一个概念，不用来回切。</div>
+      </div>
+      <div class="cap">
+        <div class="cap-h"><span class="cap-ico">6</span><span class="cap-t">一屏预览</span></div>
+        <div class="cap-d">不确定要不要跳过去，先看浮层里的摘要和开头一段正文，读完再决定。断网时也一样能读，不依赖任何在线服务。</div>
+        <div class="cap-eg"><b>看得见的用处</b>：翻检的时候不丢当前位置，看完关掉就回来。</div>
+      </div>
     </div>
   </section>
 
+  <section class="section-card" id="content">
+    <div class="sec-kicker">What's inside</div>
+    <h2 class="sec-title">215 篇能读完的知识卡，不是 215 个标题</h2>
+    <p class="sec-intro">每篇都按同一个路子写下来：是什么 → 为什么是这样 → 例题怎么做 → 哪里容易错。不是词条，是能从头读到尾的一页。</p>
+
+    <div class="wall">
+      <div class="wall-i"><div class="wall-n">215</div><div class="wall-l">篇知识卡</div><div class="wall-d">小学 94 / 初中 83 / 高中 38</div></div>
+      <div class="wall-i"><div class="wall-n">648</div><div class="wall-l">道分级例题</div><div class="wall-d">带完整解法与易错提示</div></div>
+      <div class="wall-i"><div class="wall-n">102</div><div class="wall-l">张原创配图</div><div class="wall-d">小学全站，讲抽象概念用</div></div>
+      <div class="wall-i"><div class="wall-n">30</div><div class="wall-l">套互动实验台</div><div class="wall-d">初中，可拖可调可看变化</div></div>
+      <div class="wall-i"><div class="wall-n">145</div><div class="wall-l">个外部图解与测验</div><div class="wall-d">Math is Fun 对应页面</div></div>
+      <div class="wall-i"><div class="wall-n">149</div><div class="wall-l">个术语</div><div class="wall-d">数学家、方法、定理、口语说法</div></div>
+      <div class="wall-i"><div class="wall-n">69</div><div class="wall-l">条公式</div><div class="wall-d">逐条核对正文出处</div></div>
+      <div class="wall-i"><div class="wall-n">4</div><div class="wall-l">个权威资源入口</div><div class="wall-d">智慧教育平台 / 可汗 / GeoGebra / Math is Fun</div></div>
+    </div>
+
+    <p class="sec-intro" style="margin-top:14px">初中那 30 套实验台是能动手的：勾股定理两种拼法各自拖一遍、十字相乘怎么拆、正方体展开图怎么翻，规律是拖出来的，不是背出来的。</p>
+  </section>
+
   <section class="section-card" id="entry">
-    <div class="sec-kicker">Entry</div>
-    <h2 class="sec-title">先看总览，再进具体学段</h2>
-    <p class="sec-intro">总览页是这次新增的中枢：全域搜索、7 条主线的成长视图、三站掌握度合在一起看。三个学段页仍是原来的样子，只是顶部多了一条导航。</p>
+    <div class="sec-kicker">Start here</div>
+    <h2 class="sec-title">从总览进，或者直接进某个学段</h2>
 
     <a class="entry-hub" href="index.html">
-      <h3>K-12 数学总览</h3>
-      <p>搜一个词，215 篇里所有相关的位置一次列出来；7 条主线按 L1–L6 铺开，能看到一条概念从小学一年级一路走到高中选修的完整路径；三站的学习进度合在一个总览里。</p>
-      <span class="go">打开总览 →</span>
+      <h3>先打开总览</h3>
+      <p>搜一个词看它在 12 年里出现几次、7 条主线各自走到哪一级、三个学段加起来走了多少。</p>
+      <span class="go">进入总览 →</span>
     </a>
 
     <div class="entry-grid">
       <a class="entry-card" href="primary.html">
         <div class="entry-top"><span class="entry-name">小学数学</span><span class="entry-num">94 篇</span></div>
-        <p class="entry-desc">数与运算、图形、统计、常见的量。保留原有 102 张配图与全部例题。</p>
+        <p class="entry-desc">数与运算、图形与几何、统计、常见的量。102 张配图，四步具象法讲解。</p>
       </a>
       <a class="entry-card" href="junior.html">
         <div class="entry-top"><span class="entry-name">初中数学</span><span class="entry-num">83 篇</span></div>
-        <p class="entry-desc">30 套互动实验台，含勾股双证、十字相乘、尺规作图、正方体展开。</p>
+        <p class="entry-desc">30 套互动实验台，勾股双证、十字相乘、尺规作图、正方体展开都能上手拖。</p>
       </a>
       <a class="entry-card" href="senior.html">
         <div class="entry-top"><span class="entry-name">高中数学</span><span class="entry-num">38 篇</span></div>
-        <p class="entry-desc">必修到选必全覆盖，正文以压缩包形式内嵌，单文件拷到手机也能用。</p>
+        <p class="entry-desc">必修到选择性必修全覆盖，函数、数列、解析几何、导数一条条串起来。</p>
       </a>
     </div>
   </section>
 
-  <section class="section-card" id="skills">
-    <div class="sec-kicker">What's added</div>
-    <h2 class="sec-title">只加五样东西，别的一律不动</h2>
-    <div class="ability">
-      <div class="ab-item">
-        <div class="ab-t">顶部学段导航条</div>
-        <div class="ab-d">小学 / 初中 / 高中 / 总览，跟当前学段高亮。原来页头的一切都在，只是多了一条。</div>
+  <section class="section-card" id="who">
+    <div class="sec-kicker">Who it's for</div>
+    <h2 class="sec-title">三种人会一直用它</h2>
+    <div class="who">
+      <div class="who-i">
+        <div class="who-r">学生</div>
+        <div class="who-t">预习先看坐标，复习顺主线扫</div>
+        <div class="who-d">上课前知道这节课站在哪一格；复习时顺着一条主线从头到尾扫一遍，比按册次翻效率高得多。</div>
       </div>
-      <div class="ab-item">
-        <div class="ab-t">12 年纵贯坐标卡</div>
-        <div class="ab-d">每篇详情页标题上方一张六格条，标出这篇在 L1–L6 的位置：已过的层、当前的层、还没到的层，一眼看出前后关系。</div>
+      <div class="who-i">
+        <div class="who-r">家长</div>
+        <div class="who-t">把「听不懂」翻译成「哪里没打牢」</div>
+        <div class="who-d">孩子说这章听不懂，先看这一篇的前置在哪，往往问题在很早以前。找对位置比重复刷题有用。</div>
       </div>
-      <div class="ab-item">
-        <div class="ab-t">跨学段溯源与向上延伸</div>
-        <div class="ab-d">这一篇的前置来自哪个学段、后面会延伸到哪一篇，逐条列出来，点进去就直接落在那一篇的详情页上。</div>
-      </div>
-      <div class="ab-item">
-        <div class="ab-t">站内轻量快照浮层</div>
-        <div class="ab-d">不跳页也能先看目标篇目的标题、所属主线、层级和开头一段正文。约 40 KB 的摘要，断网也能读。</div>
-      </div>
-      <div class="ab-item">
-        <div class="ab-t">精准直达 + 返回胶囊</div>
-        <div class="ab-d">跳过去之后顶部留一个「← 返回刚才的篇目」，点一下回到原来那一篇，不是回到首页从头找。</div>
-      </div>
-      <div class="ab-item">
-        <div class="ab-t">拓展与资源</div>
-        <div class="ab-d">145 篇挂了 Math is Fun 的对应图解与测验；三站抽屉与总览里另附四张人工核过的免费资源卡。</div>
+      <div class="who-i">
+        <div class="who-r">教师</div>
+        <div class="who-t">备课查上下游，衔接课不靠印象</div>
+        <div class="who-d">这节课学生应该会什么、以后会用到哪，点开就有清单，跨学段衔接课不用凭记忆拼。</div>
       </div>
     </div>
   </section>
 
-  <section class="section-card" id="threads">
-    <div class="sec-kicker">7 Threads</div>
-    <h2 class="sec-title">七条主线，六级台阶</h2>
-    <p class="sec-intro">每条主线都从小学某处起头，在某个学段收口。台阶高的是篇目多的层级——L2（小学 4–6）和 L4（初中 8–9）是两个堆积点，也是小升初和初高衔接最容易断的地方。</p>
-
-    <div class="stair">
-      <div class="stair-col"><span class="stair-n">41</span><div class="stair-bar" style="height:77%"></div><span class="stair-l">L1</span></div>
-      <div class="stair-col now"><span class="stair-n">53</span><div class="stair-bar" style="height:100%"></div><span class="stair-l">L2</span></div>
-      <div class="stair-col"><span class="stair-n">33</span><div class="stair-bar" style="height:62%"></div><span class="stair-l">L3</span></div>
-      <div class="stair-col now"><span class="stair-n">50</span><div class="stair-bar" style="height:94%"></div><span class="stair-l">L4</span></div>
-      <div class="stair-col"><span class="stair-n">21</span><div class="stair-bar" style="height:40%"></div><span class="stair-l">L5</span></div>
-      <div class="stair-col"><span class="stair-n">17</span><div class="stair-bar" style="height:32%"></div><span class="stair-l">L6</span></div>
-    </div>
-    <p class="hint">L1 小学 1–3 · L2 小学 4–6 · L3 初中 7 · L4 初中 8–9 · L5 高中必修 · L6 高中选必</p>
-
-    <div class="tw">
-      <table>
-        <thead>
-          <tr><th>主线</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>合计</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>数的扩充</td><td>14</td><td>9</td><td>8</td><td class="z">–</td><td>1</td><td class="z">–</td><td>32</td></tr>
-          <tr><td>代数与方程</td><td>12</td><td>8</td><td>14</td><td>7</td><td>2</td><td class="z">–</td><td>43</td></tr>
-          <tr><td>函数与变化</td><td class="z">–</td><td>3</td><td>2</td><td>8</td><td>9</td><td>2</td><td>24</td></tr>
-          <tr><td>平面与解析几何</td><td>6</td><td>7</td><td>5</td><td>27</td><td>3</td><td>6</td><td>54</td></tr>
-          <tr><td>空间立体几何</td><td>2</td><td>4</td><td>1</td><td>1</td><td>2</td><td>2</td><td>12</td></tr>
-          <tr><td>统计与概率</td><td>2</td><td>4</td><td>2</td><td>7</td><td>2</td><td>4</td><td>21</td></tr>
-          <tr><td>逻辑、计数与建模</td><td>5</td><td>18</td><td>1</td><td class="z">–</td><td>2</td><td>3</td><td>29</td></tr>
-          <tr class="tot"><td>合计</td><td>41</td><td>53</td><td>33</td><td>50</td><td>21</td><td>17</td><td>215</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="hint">表可左右滑动，第一列固定不动。</p>
-  </section>
-
-  <section class="section-card" id="tech">
-    <div class="sec-kicker">Structure</div>
-    <h2 class="sec-title">为什么改起来不会碰坏原来的东西</h2>
-    <p class="sec-intro">因为三份原始网页是只读的。所有新功能都以「注入」的方式加进去，构建脚本每次从原件重新拼一遍，原件本身一个字符都不改。</p>
-
-    <div class="layer" style="margin-top:14px">
-      <div class="layer-h"><span class="layer-k">只读</span><span class="layer-t">src/ · 三份原件冻结</span></div>
-      <div class="layer-d">小学、初中、高中三份单文件网页，构建时只读不写。想回退到最原始的样子，把它们直接拷出来就是。</div>
-    </div>
-    <div class="layer">
-      <div class="layer-h"><span class="layer-k">注入</span><span class="layer-t">patch/ · 只有两个落点</span></div>
-      <div class="layer-d">样式、数据、运行时全部集中在两个位置插入，不改宿主的路由、不改宿主的渲染函数。宿主原代码靠猴子补丁与监听兜底协同。</div>
-    </div>
-    <div class="layer">
-      <div class="layer-h"><span class="layer-k">构建</span><span class="layer-t">build/ · 一条命令出四份成品</span></div>
-      <div class="layer-d"><code>python build/build.py</code> 全量重建；<code>--check</code> 单独校验（注入完整、占位符清空、桥两端存在、关键词覆盖达标）；<code>--only p</code> 只重建单站。</div>
-    </div>
-
-    <div class="inj">
-      <div class="inj-i"><b>&lt;/head&gt; 之前</b><span>深色主题预置（防白闪）+ 注入样式表</span></div>
-      <div class="inj-i"><b>&lt;/body&gt; 之前</b><span>数据包 + 运行时脚本</span></div>
-    </div>
-  </section>
-
-  <section class="section-card" id="limits">
-    <div class="sec-kicker">Known limits</div>
-    <h2 class="sec-title">这些地方是缺的，我没有粉饰</h2>
-    <div class="limit">
-      <div class="lim"><i></i><span><b>外部图解只覆盖 145 篇</b>：小学 68、初中 77、高中 0。其余篇目原本就没有对应的外部资源，没有硬凑链接。</span></div>
-      <div class="lim"><i></i><span><b>小学只有 8 篇能一跳直达高中</b>：其余到初中为止。为此给 181 篇补了「本轴最高落点」胶囊，可以一步跳到本主线的高层，但这只是补位，不是真的桥。</span></div>
-      <div class="lim"><i></i><span><b>主线分布并不均衡</b>：平面与解析几何 L4 挤了 27 篇、L6 有 6 篇；数的扩充 L4 与 L6 是空的。这是知识点本身的分布，不是漏标。</span></div>
-      <div class="lim"><i></i><span><b>用本地文件打开时跨文件跳转会被拦</b>：浏览器沙箱不允许从 file:// 跳到另一个 file:// 再回来，此时会明确提示，而不是给一个点了没反应的死链。</span></div>
+  <section class="section-card">
+    <div class="sec-kicker">Good to know</div>
+    <h2 class="sec-title">用起来没什么门槛</h2>
+    <div class="plain">
+      <div class="pl"><i>✓</i><span>不用注册、不用下载 App、没有广告，浏览器打开就能读。</span></div>
+      <div class="pl"><i>✓</i><span>学习进度只存在你自己的浏览器里，不上传任何服务器。</span></div>
+      <div class="pl"><i>✓</i><span>单份网页文件拷进手机，断网也能翻，适合路上看。</span></div>
+      <div class="pl"><i>✓</i><span>对照《义务教育数学课程标准 2022 年版》与高中数学课标编写。</span></div>
     </div>
   </section>
 
 </main>
 
 <footer>
-  <b>K-12 数学图谱整合包</b> · 三站原件零改动，仅两处注入 · 知识点 215 篇 / 跨学段桥 186 条 / 主线 7 条 / 坐标 6 级<br>
-  配图 102 张（小学）· 互动实验台 30 套（初中）· 术语 149 个共 1267 处挂载 · 关键词覆盖 1535 / 1535
+  <b>K-12 数学图谱</b> · 215 个知识点连成 7 条主线，铺在 6 级坐标上<br>
+  小学 94 篇 · 初中 83 篇 · 高中 38 篇 ｜ 186 条跨学段关联 ｜ 648 道例题 ｜ 102 张配图 ｜ 30 套实验台
 </footer>
 
 <script>
@@ -373,8 +419,7 @@ footer b{color:var(--text-sub)}
   var ticking = false;
   function upd(){
     ticking = false;
-    var top = 130;
-    var idx = 0;
+    var top = 130, idx = 0;
     for (var i=0;i<secs.length;i++){
       if (secs[i] && secs[i].getBoundingClientRect().top <= top) idx = i;
     }
