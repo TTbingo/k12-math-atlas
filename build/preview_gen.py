@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """组件预览页：把坐标卡与抽屉按真实数据静态渲染成三档宽度，供验收用。
 
-不是产物的一部分，只写到 dist/_preview.html（部署时排除）。
+不是产物的一部分，只写到 .tmp/_preview.html（与 dist 隔离，不会被发布出去）。
 """
 import io, os, json, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DIST = os.path.join(ROOT, 'dist')
+TMP = os.path.join(ROOT, '.tmp')
 
 LEVELS = None
 ITEMS = {}
@@ -177,7 +178,9 @@ def main():
            '<p class="lead">坐标卡与抽屉按真实数据渲染，三档宽度 + 暗色。断点按 iframe 自身宽度生效。</p>'
            + ''.join(blocks) + '</body></html>')
 
-    path = os.path.join(DIST, '_preview.html')
+    if not os.path.isdir(TMP):
+        os.makedirs(TMP)
+    path = os.path.join(TMP, '_preview.html')
     io.open(path, 'w', encoding='utf-8').write(out)
     print('preview -> %s  (%.1f KB)' % (path, len(out.encode()) / 1024))
 

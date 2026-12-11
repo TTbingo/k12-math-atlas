@@ -1,9 +1,6 @@
-# 解压残留与临时文件
+# 解压残留与临时文件（含组件实测页 .tmp/_preview.html）
 .tmp/
 __pycache__/
 *.pyc
 *.pyo
 .DS_Store
-
-# 组件实测页，不是交付物，部署时排除
-dist/_preview.html
