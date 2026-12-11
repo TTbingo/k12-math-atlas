@@ -111,7 +111,7 @@ function openSnap(key) {
     '<span class="k12-dr-tag is-stage">' + esc(sm.name) + ' · ' + esc(it.v) + '</span>' +
     '<span class="k12-dr-tag">L' + (it.lv + 1) + ' · ' + esc(K12.levels[it.lv]) + '</span>' +
     (th ? '<span class="k12-dr-tag is-axis">' + esc(th.name) + '</span>' : '') +
-    (it.lab ? '<span class="k12-dr-tag">含试验台</span>' : '') + '</div>' +
+    (it.lab ? '<span class="k12-dr-tag">含实验台</span>' : '') + '</div>' +
     '<h3 class="k12-dr-title">' + esc(it.t) + '</h3>' +
     '<div class="k12-dr-box"><strong>核心本质</strong>' + esc(it.e || it.s) + '</div>';
 
@@ -134,7 +134,7 @@ function openSnap(key) {
   });
 
   el('dr-foot').innerHTML = '<button class="k12-dr-go" type="button">打开「' + sm.name +
-    '站」完整正文与试验台 →</button><p class="k12-dr-note">到站后可点底部的返回胶囊回到这里。</p>';
+    '站」完整正文与实验台 →</button><p class="k12-dr-note">到站后可点底部的返回胶囊回到这里。</p>';
   el('dr-foot').querySelector('.k12-dr-go').addEventListener('click', function () {
     if (/^(blob:|data:|about:)$/.test(location.protocol)) {
       alert('单文件预览模式无法跳转到别站。把四个 html 放在同一目录再打开即可。');
