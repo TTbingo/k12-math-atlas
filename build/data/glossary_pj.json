@@ -827,8 +827,8 @@
       "type": "formula",
       "typeName": "公式",
       "name": "幂的运算性质",
-      "expr": "$a^m \\cdot a^n = a^{m+n}$；$a^m \\div a^n = a^{m-n}$；$(a^m)^n = a^{mn}$；$(ab)^n = a^n b^n$；$a^0 = 1$；$a^{-p} = \\frac{1}{a^p}$（$a \\neq 0$）",
-      "plain": "aᵐ·aⁿ = aᵐ⁺ⁿ；aᵐ÷aⁿ = aᵐ⁻ⁿ；(aᵐ)ⁿ = aᵐⁿ；(ab)ⁿ = aⁿbⁿ；a⁰ = 1；a⁻ᵖ = 1/aᵖ (a≠0)",
+      "expr": "$a^m \\cdot a^n = a^{m+n}$；$a^m \\div a^n = a^{m-n}$（$a \\neq 0$）；$(a^m)^n = a^{mn}$；$(ab)^n = a^n b^n$；$a^0 = 1$（$a \\neq 0$）；$a^{-p} = \\frac{1}{a^p}$（$a \\neq 0$，$p$ 为正整数）",
+      "plain": "aᵐ·aⁿ = aᵐ⁺ⁿ；aᵐ÷aⁿ = aᵐ⁻ⁿ（a≠0）；(aᵐ)ⁿ = aᵐⁿ；(ab)ⁿ = aⁿbⁿ；a⁰ = 1（a≠0）；a⁻ᵖ = 1/aᵖ（a≠0，p 为正整数）",
       "usage": "整式乘除与指数化简的基础法则",
       "nodes": [
         "j:m1-01-02-integral-expressions"
