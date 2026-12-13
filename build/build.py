@@ -48,8 +48,11 @@ def load_k12():
     need = {'levels', 'threads', 'items', 'bridges'}
     if set(k12) != need:
         raise SystemExit('k12.json 顶层键异常：%s' % sorted(k12))
-    if len(k12['items']) != 215:
-        raise SystemExit('items 应为 215 条，实际 %d' % len(k12['items']))
+    # 条数不写死：加一篇就改一次脚本，违背单一真相源。这里只查结构自洽。
+    ids = [it['id'] for it in k12['items']]
+    if len(set(ids)) != len(ids):
+        raise SystemExit('items 里有重复 id：%d 条 / %d 个唯一'
+                         % (len(ids), len(set(ids))))
     keys = {it['k'] for it in k12['items']}
     for a, b, _ in k12['bridges']:
         if a not in keys or b not in keys:
@@ -305,11 +308,14 @@ def check_outputs(k12, corpus):
             fails.append('index.html 缺公式排版类（分数会塌成 a+b 并排）')
         notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
 
-    # 数据自检：每篇的关键词必须能在这篇的语料里找到（覆盖率 ≥ 98%）
-    if len(corpus) != 215:
-        fails.append('语料条目应为 215，实际 %d' % len(corpus))
-    if len(k12['items']) != 215:
-        fails.append('知识点应为 215 条，实际 %d' % len(k12['items']))
+    # 数据自检：语料与知识点必须一一对应（<st>:<id>），不锁死条数
+    want = {'%s:%s' % (it['st'], it['id']) for it in k12['items']}
+    if len(corpus) != len(k12['items']):
+        fails.append('语料条目 %d 与知识点 %d 不相等' % (len(corpus), len(k12['items'])))
+    if set(corpus) != want:
+        miss = sorted(want - set(corpus))[:3]
+        extra = sorted(set(corpus) - want)[:3]
+        fails.append('语料键与知识点不匹配：缺 %s，多 %s' % (miss, extra))
 
     return fails, notes
 
@@ -406,8 +412,8 @@ def main(argv):
         p = write('index.html', hub)
         print('  %-14s %6.1f KB' % ('index.html', len(hub.encode('utf-8')) / 1024))
 
-    print('数据：215 篇 / %d 条桥 / 语料 %d 条（本次补入 %d 个关键词）/ 外部图解 %d 条'
-          % (len(k12['bridges']), len(corpus), added,
+    print('数据：%d 篇 / %d 条桥 / 语料 %d 条（本次补入 %d 个关键词）/ 外部图解 %d 条'
+          % (len(k12['items']), len(k12['bridges']), len(corpus), added,
              len(mif.get('p', {})) + len(mif.get('j', {}))))
 
     if not only:

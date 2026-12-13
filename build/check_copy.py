@@ -171,11 +171,12 @@ def check():
         for fn, got in bad:
             fails.append('%s 《%s》写 %d，真相源是 %d' % (fn, name, got, want))
 
-    # 配图：真相源在冻结 src 内无法稳定重算，改查文案内部一致性（分项之和=690，两处口径相同）
+    # 配图：真相源在冻结 src 内无法稳定重算，改查文案内部一致性（分项之和=总数，两处口径相同）
     img_pats = (
         ('README.md', r'配图\s*(\d+)\*\*[：:]\s*小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)'),
         ('assets/gen.py', r'\("(\d+)",\s*"张",\s*"配图",\s*"(\d+)\s*/\s*(\d+)\s*/\s*(\d+)'),
     )
+    img_totals = {}
     for fn, pat in img_pats:
         m = re.search(pat, texts.get(fn, ''))
         if m:
@@ -183,14 +184,16 @@ def check():
             total, parts = g[0], g[1:4]
             if sum(parts) != total:
                 fails.append('%s 配图分项 %s 之和 ≠ 总数 %d' % (fn, parts, total))
-            if total != 690:
-                fails.append('%s 配图总数写 %d，应为 690' % (fn, total))
+            img_totals[fn] = (total, parts)
             rows.append('  %-14s %s 分项 %s 和=%d' % ('内嵌配图一致性', fn, parts, total))
+    if len(img_totals) == 2 and len({v[0] for v in img_totals.values()}) != 1:
+        fails.append('两处配图口径不一致：%s'
+                     % '；'.join('%s=%d' % (k, v[0]) for k, v in img_totals.items()))
 
     # P0：失实措辞不得出现（排除「勿称/不是/不可称」这类否定式正确表述）
     for fn in ('README.md', 'DEVELOPING.md', 'assets/gen.py'):
         t = texts.get(fn) or copy_text(fn)
-        for m in re.finditer(r'原创\s*配图\s*690|原创\s*690|690\s*张原创', t):
+        for m in re.finditer(r'原创\s*配图\s*\d+|原创\s*\d+\s*张|原创\s*\d+', t):
             ctx = t[max(0, m.start() - 16):m.start()]
             if re.search(r'勿称|不是|不可称|非|勿写|禁|不得|失实', ctx):
                 continue

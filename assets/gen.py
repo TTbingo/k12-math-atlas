@@ -53,7 +53,7 @@ h1 em{font-style:normal;color:#C2410C}
 
 STAGES = [
     # name, count, unit, sub, color, x, y, w, h
-    ("小学", 94, "篇", "L1–L2 · 30 套教具", "#0F766E", 10, 300),
+    ("小学", 95, "篇", "L1–L2 · 30 套教具", "#0F766E", 10, 300),
     ("初中", 83, "篇", "L3–L4 · 30 套实验台", "#C2410C", 248, 208),
     ("高中", 38, "章", "L5–L6 · 30 套实验台", "#1C1917", 486, 116),
 ]
@@ -123,12 +123,12 @@ HERO_SVG = """
     <path d="M206 392 C 300 448, 396 342, 486 236" stroke="#0F766E" stroke-width="1.35" opacity=".34"/>
   </g>
   <rect x="196" y="286" width="48" height="23" rx="11.5" fill="#FDF0E8"/>
-  <text x="220" y="302" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">83 桥</text>
+  <text x="220" y="302" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">84 桥</text>
   <rect x="434" y="194" width="48" height="23" rx="11.5" fill="#FDF0E8"/>
   <text x="458" y="210" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">93 桥</text>
 
   __RULER__
-  <text x="10" y="510" font-size="11.5" fill="#0F766E">另有 10 条小学直连高中的长桥，全站共 186 条</text>
+  <text x="10" y="510" font-size="11.5" fill="#0F766E">另有 10 条小学直连高中的长桥，全站共 187 条</text>
 </svg>
 """.replace("__STAGES__", stage_svg()).replace("__RULER__", ruler_svg())
 
@@ -137,13 +137,13 @@ HERO_BODY = """
   <div class="left">
     <div class="eyebrow"><i></i>K-12 数学图谱 · 整合包</div>
     <h1>十二年数学<br><em>连成一张网</em></h1>
-    <p class="sub">小学 94 篇 · 初中 83 篇 · 高中 38 章<br>
+    <p class="sub">小学 95 篇 · 初中 83 篇 · 高中 38 章<br>
       打开任何一篇，都能看见它的来路与去路。</p>
     <div class="pills">
-      <span class="pill a"><b>215</b> 个知识点</span>
-      <span class="pill"><b>186</b> 条跨学段桥</span>
+      <span class="pill a"><b>216</b> 个知识点</span>
+      <span class="pill"><b>187</b> 条跨学段桥</span>
       <span class="pill t"><b>90</b> 套互动实验台</span>
-      <span class="pill"><b>1575</b> 道分级例题</span>
+      <span class="pill"><b>1583</b> 道分级例题</span>
     </div>
   </div>
   <div class="right">""" + HERO_SVG + """</div>
@@ -223,13 +223,13 @@ ST_BODY = """
 <div class="pad">
   <div class="head">
     <h2>一张图看懂<span>它长什么样</span></h2>
-    <p>三站各自完整，靠 186 条桥接咬合成一条链路<br>7 条主线 × 6 级坐标，215 篇全部有归属</p>
+    <p>三站各自完整，靠 187 条桥接咬合成一条链路<br>7 条主线 × 6 级坐标，216 篇全部有归属</p>
   </div>
 
   <div class="band">
     <div class="stage s1"><div class="nm">小学</div>
-      <div class="num">94<i>篇</i></div>
-      <div class="meta">L1–L2 · 30 套教具 · 687 道例题</div></div>
+      <div class="num">95<i>篇</i></div>
+      <div class="meta">L1–L2 · 30 套教具 · 695 道例题</div></div>
     <div class="arrowwrap">
       <svg width="132" height="46" viewBox="0 0 132 46"><defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5"
         markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C2410C"/>
@@ -238,7 +238,7 @@ ST_BODY = """
         <path d="M4 23 H126" stroke="#C2410C" stroke-width="1.9" marker-end="url(#a2)"/>
         <path d="M4 23 C 42 43, 80 3, 126 23" stroke="#C2410C" stroke-width="1.2" opacity=".38" fill="none"/>
         <circle cx="65" cy="23" r="2.6" fill="#C2410C" opacity=".5"/></svg>
-      <div class="lbl">83 条桥</div>
+      <div class="lbl">84 条桥</div>
     </div>
     <div class="stage s2"><div class="nm">初中</div>
       <div class="num">83<i>篇</i></div>
@@ -256,7 +256,7 @@ ST_BODY = """
       <div class="meta">L5–L6 · 30 套实验台 · 626 道例题</div></div>
   </div>
   <div class="note">另有 <b style="color:#0F766E">10 条</b>小学直连高中的长桥（如「面积 → 勾股定理 → 解三角形」），全站共
-    <b style="color:#1C1917">186</b> 条。</div>
+    <b style="color:#1C1917">187</b> 条。</div>
 
   <div class="matrix">
     <div class="mhead">
@@ -326,11 +326,11 @@ ST_M_BODY = """
   <h2>一张图看懂<span>它长什么样</span></h2>
   <p class="sub">手机上只看主干：三学段篇目 + 桥 + 7 条主线在 6 级坐标上的分布。</p>
   <div class="stages">
-    <div class="sd s1"><div class="nm">小学</div><div class="nn">94<i> 篇</i></div></div>
+    <div class="sd s1"><div class="nm">小学</div><div class="nn">95<i> 篇</i></div></div>
     <div class="sd s2"><div class="nm">初中</div><div class="nn">83<i> 篇</i></div></div>
     <div class="sd s3"><div class="nm">高中</div><div class="nn">38<i> 章</i></div></div>
   </div>
-  <div class="bridges">83 条桥 · 93 条桥 · 10 条长桥 · 全站 186 条</div>
+  <div class="bridges">84 条桥 · 93 条桥 · 10 条长桥 · 全站 187 条</div>
   <div class="rows">
     <div class="rh">主线 / 合计 / L1–L6 分布（色块越实，篇目越多）</div>
     %s
@@ -381,14 +381,14 @@ ICON_SIGMA = """<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stro
 
 CAPS = [
     ("全域搜索", ICON_SEARCH, "i1",
-     "215 篇正文切成不超过 800 字的检索块，输入「面积」「勾股」「配方法」，直接命中篇目与段落，不在站内绕圈。",
-     "搜出来的每一条都能点进去，落到具体那一段。", "215 篇全量"),
+     "216 篇正文切成不超过 800 字的检索块，输入「面积」「勾股」「配方法」，直接命中篇目与段落，不在站内绕圈。",
+     "搜出来的每一条都能点进去，落到具体那一段。", "216 篇全量"),
     ("七轴纵贯", ICON_AXIS, "i2",
      "7 条主线铺在 L1–L6 六级坐标上，同一轴从一年级拉到高三，看得到这条线在哪一级变陡、在哪一级留白。",
      "选「函数与变化」，从一年级的规律题一路看到导数。", "7 轴 × 6 级"),
     ("跨学段溯源", ICON_BRIDGE, "i1",
-     "每篇详情页自动挂出「向下溯源」与「向上延伸」，186 条桥把前置与后续写死，不靠人脑回忆。",
-     "点开初中「勾股定理」，能直接跳回小学「面积」那篇。", "186 条桥"),
+     "每篇详情页自动挂出「向下溯源」与「向上延伸」，187 条桥把前置与后续写死，不靠人脑回忆。",
+     "点开初中「勾股定理」，能直接跳回小学「面积」那篇。", "187 条桥"),
     ("快照抽屉", ICON_DRAWER, "i2",
      "不想跳走？点一下就地弹出对方学段的正文快照，读完关掉，位置不丢；要深读再进原页面。",
      "查前置概念不用离开当前这篇，回来还在原位。", "就地预览"),
@@ -441,11 +441,11 @@ NUM_CSS = """
 """
 
 CELLS = [
-    ("215", "个", "核心知识点", "小学 94 / 初中 83 / 高中 38 章", ""),
-    ("1575", "道", "分级例题", "687 / 262 / 626，带答案与解析", "a"),
-    ("186", "条", "跨学段桥", "83 / 93 / 10，全部双向可达", ""),
+    ("216", "个", "核心知识点", "小学 95 / 初中 83 / 高中 38 章", ""),
+    ("1583", "道", "分级例题", "695 / 262 / 626，带答案与解析", "a"),
+    ("187", "条", "跨学段桥", "84 / 93 / 10，全部双向可达", ""),
     ("90", "套", "互动实验台", "小学 · 初中 · 高中各 30 套", "t"),
-    ("690", "张", "配图", "114 / 84 / 492，全内嵌", ""),
+    ("692", "张", "配图", "116 / 84 / 492，全内嵌", ""),
     ("205", "条", "术语速查", "1130 关联 / 194 篇", "t"),
     ("435", "行", "公式速查", "391 高中 + 23 小学 + 21 初中", "a"),
     ("4", "个", "权威资源入口", "智慧教育 / 可汗 / GeoGebra / Math is Fun", ""),
