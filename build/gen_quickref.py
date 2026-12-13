@@ -45,6 +45,128 @@ def jump_of(html):
     return (ch.group(1) if ch else '', sec.group(1) if sec else '')
 
 
+# ---------------------------------------------------------------- 富文本 → 纯文本
+# 条件列（第三列「什么时候用」）是给人读的一句话，不是要排版的公式：它最终由
+# 前端 esc() 转义后塞进 <span class="qr-row-c">，所以必须在这里就变成纯文本。
+# 只 re.sub('<[^>]+>','') 会出两类事故（2026-12-14 修）：
+#   ① \frac{1}{a} 去掉标签后分子分母并排 → 页面上读成 1a，除法变乘法；
+#   ② 单元格里的 &gt; 原样留下，前端 esc 再转一次 → 用户看到 "a &gt; b"。
+# 所以按结构换写成数学写法，最后统一 html.unescape 一次。
+
+SUP_MAP = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶',
+           '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '=': '⁼',
+           '(': '⁽', ')': '⁾', 'n': 'ⁿ', 'i': 'ⁱ', 'k': 'ᵏ', 'm': 'ᵐ', 'p': 'ᵖ',
+           't': 'ᵗ', 'x': 'ˣ', 'y': 'ʸ', 'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ',
+           'e': 'ᵉ', 'α': 'ᵅ', 'β': 'ᵝ', 'γ': 'ᵞ', 'θ': 'ᶿ', 'φ': 'ᵠ'}
+SUB_MAP = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆',
+           '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '−': '₋', '=': '₌',
+           '(': '₍', ')': '₎', 'n': 'ₙ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'm': 'ₘ',
+           'a': 'ₐ', 'e': 'ₑ', 'o': 'ₒ', 'x': 'ₓ', 'h': 'ₕ', 'l': 'ₗ', 'p': 'ₚ',
+           's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ'}
+# 这些字符出现在分子/分母里时不必加括号，直接写成 a/b；含 √ 的分子要括号，
+# 否则 \frac{\sqrt{3}}{2} 会写成 √3/2，读起来像 √3 除以 2i。
+_NOPAREN = re.compile(r'^[^\s()（）+\-−×÷·=<>≤≥,，、√]+$')
+
+
+def _span_body(s, i):
+    """s[i:] 以一个 <span ...> 开头，返回 (内部 HTML, 结束下标)。按嵌套配对，不吃亏。"""
+    j = s.index('>', i) + 1
+    depth, k = 1, j
+    while depth:
+        a = s.find('<span', k)
+        b = s.find('</span>', k)
+        if b < 0:
+            raise ValueError('span 未闭合：%r' % s[i:i + 80])
+        if 0 <= a < b:
+            depth, k = depth + 1, a + 5
+        else:
+            depth, k = depth - 1, b + 7
+    return s[j:k - 7], k
+
+
+def _brace(x):
+    return x if _NOPAREN.match(x) else '(%s)' % x
+
+
+def _two_children(body):
+    """取 m-frac 里的 m-num / m-den 两段内部 HTML。"""
+    i = body.find('<span')
+    if i < 0:
+        return body, ''
+    a, end = _span_body(body, i)
+    rest = body[end:]
+    j = rest.find('<span')
+    b = rest
+    if j >= 0:
+        b, _ = _span_body(rest, j)
+    return a, b
+
+
+def rich_to_plain(s):
+    """把附录 A 条件列的富文本换成可读纯文本（分数写成 a/b，不再依赖 CSS）。"""
+    s = str(s or '')
+    out, i = [], 0
+    while True:
+        a = s.find('<span', i)
+        if a < 0:
+            out.append(s[i:])
+            break
+        out.append(s[i:a])
+        body, end = _span_body(s, a)
+        cls = re.search(r'class="([^"]*)"', s[a:s.index('>', a) + 1])
+        cls = cls.group(1) if cls else ''
+        inner = rich_to_plain(body)
+        if 'm-frac' in cls:
+            num, den = _two_children(body)
+            num_s, den_s = _brace(rich_to_plain(num)), _brace(rich_to_plain(den))
+            if s[end:end + 1] == 'i':
+                # \frac{\sqrt{3}}{2}i 要写成 (√3/2)i：写成 (√3)/2i 会被读成 √3 除以 2i
+                if num_s[:1] == '(' and num_s[-1:] == ')':
+                    num_s = num_s[1:-1]
+                out.append('(%s/%s)i' % (num_s, den_s))
+                i = end + 1
+                continue
+            out.append('%s/%s' % (num_s, den_s))
+        elif 'm-rad' in cls:
+            # 根号线是画出来的，纯文本里用括号交代它的范围
+            out.append(_brace(inner))
+        elif 'm-sqrt' in cls:
+            out.append(inner)              # 根号是源码里的字面 √，这里不再补一个
+        elif 'm-rt-idx' in cls:
+            out.append(''.join(SUP_MAP.get(ch, ch) for ch in inner))
+        elif 'm-vec' in cls:
+            out.append(inner + '\u20d7')
+        elif 'm-hat' in cls:
+            out.append(inner + '\u0302')
+        elif 'm-over' in cls:
+            out.append(inner + '\u0305')
+        else:                       # math-inl / m-bf / m-rm / m-txt / m-cases …
+            out.append(inner)
+        i = end
+    s = ''.join(out)
+
+    def sup(m):
+        raw = m.group(1)
+        if '<sub' in raw:          # 上标套下标（p₁^a₁）没有现成字符，退回 ^(…) 写法
+            inner = re.sub(r'<sub[^>]*>([\s\S]*?)</sub>',
+                           lambda x: ''.join(SUB_MAP.get(c, c) for c in x.group(1)), raw)
+            return '^(%s)' % re.sub(r'<[^>]+>', '', inner).strip()
+        t = re.sub(r'<[^>]+>', '', raw).strip()
+        conv = ''.join(SUP_MAP.get(ch, '') for ch in t)
+        return conv if conv and len(conv) == len(t) else '^(%s)' % t
+
+    def sub(m):
+        t = re.sub(r'<[^>]+>', '', m.group(1)).strip()
+        conv = ''.join(SUB_MAP.get(ch, '') for ch in t)
+        return conv if conv and len(conv) == len(t) else '_(%s)' % t
+
+    s = re.sub(r'<sup[^>]*>([\s\S]*?)</sup>', sup, s)
+    s = re.sub(r'<sub[^>]*>([\s\S]*?)</sub>', sub, s)
+    s = re.sub(r'<[^>]+>', '', s)          # 只剩 <br> 之类
+    s = html.unescape(s)                   # &gt; → >（只此一次，前端 esc 才不会再转义）
+    return re.sub(r'[ \t\u00a0]+', ' ', s).strip()
+
+
 def formulas(bodies):
     """附录 A：38 张小表，每行 = 公式 + 条件 + 出处。"""
     out = []
@@ -57,7 +179,7 @@ def formulas(bodies):
             ch, sec = jump_of(tds[2])
             out.append({
                 'f': tds[0].strip(),   # 公式富文本（保留上下标）
-                'c': re.sub(r'<[^>]+>', '', tds[1]).strip(),  # 条件/何时用
+                'c': rich_to_plain(tds[1]),   # 条件/何时用（纯文本，分数写 a/b，不留实体）
                 'h': ch,               # 出处章节 id，如 hs-03
                 'p': sec,              # 节号，如 1.2
             })

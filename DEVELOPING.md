@@ -41,10 +41,10 @@ build/
     resources.json     资源附录 4 张卡
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
-  index.html       中枢（576.9 KB）
-  primary.html     小学站（2888.3 KB）
-  junior.html      初中站（2457.0 KB）
-  senior.html      高中站（3588.3 KB）
+  index.html       中枢（580.4 KB）
+  primary.html     小学站（2891.8 KB）
+  junior.html      初中站（2460.5 KB）
+  senior.html      高中站（3591.8 KB）
   showcase.html    项目展示页（手写，不走构建）
 .github/workflows/
   check.yml        CI：全量构建 + 结构校验 + 文案对账 + LaTeX 残留拦截
@@ -172,10 +172,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2488.0 KB | 2888.3 KB | +400.3 KB |
-| junior.html | 2054.8 KB | 2457.0 KB | +402.2 KB |
-| senior.html | 3199.6 KB | 3588.3 KB | +388.7 KB |
-| index.html | 340.0 KB | 576.9 KB | +236.9 KB |
+| primary.html | 2488.0 KB | 2891.8 KB | +403.8 KB |
+| junior.html | 2054.8 KB | 2460.5 KB | +405.7 KB |
+| senior.html | 3199.6 KB | 3591.8 KB | +392.2 KB |
+| index.html | 340.0 KB | 580.4 KB | +240.4 KB |
 
 增量全部是内嵌数据（215 篇快照 + 186 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 约 164 KB，四份产物各带一份，代价是每站 +380 KB 左右。
 

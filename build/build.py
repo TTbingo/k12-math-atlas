@@ -242,6 +242,16 @@ def check_quickref(qr):
             fails.append('第 %d 行公式为空' % (i + 1))
         if not (f.get('st') or []):
             fails.append('第 %d 行公式缺学段标记' % (i + 1))
+        # 条件列是给人读的一句话，必须已是纯文本：留标签会被前端 esc 二次转义，
+        # 留 &gt; 用户就直接看到源码（2026-12-14 修过 65 条）
+        c = f.get('c') or ''
+        if re.search(r'<[a-zA-Z/]', c) or re.search(r'&(gt|lt|amp|quot|nbsp);', c):
+            fails.append('第 %d 行条件列残留标签/实体：%s' % (i + 1, c[:40]))
+    for t in terms:
+        for key in ('defn', 'use'):
+            v = t.get(key) or ''
+            if re.search(r'<[a-zA-Z/]', v) or re.search(r'&(gt|lt|amp|quot|nbsp);', v):
+                fails.append('术语「%s」的 %s 残留标签/实体' % (t.get('w'), key))
     return fails
 
 
@@ -266,6 +276,8 @@ def check_outputs(k12, corpus):
             ('桥数据完整', '"bridges":[' in html),
             ('速查数据注入', '"qr":{"terms":' in html),
             ('速查入口存在', 'id="k12-qr-btn"' in html),
+            ('速查公式排版完整', '.k12-dr-body .m-frac' in html),
+            ('速查公式根号排版完整', '.k12-dr-body .m-sqrt' in html),
         ]
         bad = [n for n, ok in checks if not ok]
         for n, ok in checks:
@@ -289,6 +301,8 @@ def check_outputs(k12, corpus):
             fails.append('index.html 缺速查抽屉入口')
         if 'var QR =' not in h:
             fails.append('index.html 缺速查数据')
+        if '.k12-dr-body .m-frac' not in h:
+            fails.append('index.html 缺公式排版类（分数会塌成 a+b 并排）')
         notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
 
     # 数据自检：每篇的关键词必须能在这篇的语料里找到（覆盖率 ≥ 98%）

@@ -543,3 +543,64 @@ body.k12-proj .k12-band { position: static; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== 公式排版类（速查抽屉 / 详情速查卡专用）=====
+   来源：src/senior.html 的 .m-* 系列（高中站正文自用）。小初站与中枢自身不产
+   公式 HTML，但速查抽屉会把 391 行高中公式渲染进来：缺 .m-frac 时分子分母并排
+   内联，\frac{1}{a} 会读成 1a——除法直接变乘法。
+   只作用于 .k12-dr-body / .k12-refs，不覆盖宿主站自己的同名类。
+   与 senior.html 的唯一差别：颜色改用 opacity，避免依赖各站不同的变量名。 */
+.k12-dr-body .math-inl, .k12-refs .math-inl {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.04em; padding: 0 2px;
+}
+.k12-dr-body .math-block, .k12-refs .math-block {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.1em; line-height: 1.9; text-align: center; overflow-x: auto;
+}
+.k12-dr-body .m-frac, .k12-refs .m-frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15; font-size: 0.9em;
+}
+.k12-dr-body .m-num, .k12-refs .m-num { border-bottom: 1.2px solid currentColor; padding: 0 4px 1px; }
+.k12-dr-body .m-den, .k12-refs .m-den { padding: 1px 4px 0; }
+.k12-dr-body .m-sqrt, .k12-refs .m-sqrt { display: inline-flex; align-items: center; white-space: nowrap; vertical-align: middle; }
+.k12-dr-body .m-rad, .k12-refs .m-rad {
+  display: inline-flex; align-items: center; border-top: 1.2px solid currentColor;
+  padding: 1px 4px 0; margin-left: 1px;
+}
+.k12-dr-body .m-rt-idx, .k12-refs .m-rt-idx { font-size: 0.68em; margin-right: -2px; }
+.k12-dr-body .m-vec, .k12-refs .m-vec {
+  position: relative; display: inline-block; padding-top: 2px; font-style: italic;
+}
+.k12-dr-body .m-vec::before, .k12-refs .m-vec::before {
+  content: "→"; position: absolute; top: -0.62em; left: 0; right: 0;
+  text-align: center; font-size: 0.72em; font-style: normal; line-height: 1;
+}
+.k12-dr-body .m-over, .k12-refs .m-over {
+  border-top: 1.2px solid currentColor; padding-top: 1px; display: inline-block; line-height: 1.1;
+}
+.k12-dr-body .m-hat, .k12-refs .m-hat { position: relative; display: inline-block; }
+.k12-dr-body .m-hat::before, .k12-refs .m-hat::before {
+  content: "^"; position: absolute; top: -0.52em; left: 0; right: 0;
+  text-align: center; font-size: 0.78em; line-height: 1;
+}
+.k12-dr-body .m-bf, .k12-refs .m-bf { font-weight: 800; font-style: normal; }
+.k12-dr-body .m-rm, .k12-refs .m-rm,
+.k12-dr-body .m-txt, .k12-refs .m-txt { font-style: normal; font-family: inherit; }
+.k12-dr-body .m-cases, .k12-refs .m-cases {
+  display: inline-flex; align-items: center; vertical-align: middle; gap: 4px; text-align: left;
+}
+.k12-dr-body .m-brace, .k12-refs .m-brace { font-size: 2.3em; font-weight: 300; line-height: 1; }
+.k12-dr-body .m-case-rows, .k12-refs .m-case-rows,
+.k12-dr-body .m-aligned, .k12-refs .m-aligned {
+  display: inline-flex; flex-direction: column; gap: 4px; text-align: left;
+}
+.k12-dr-body .m-case-row, .k12-refs .m-case-row { display: flex; gap: 14px; align-items: baseline; }
+.k12-dr-body .m-case-cond, .k12-refs .m-case-cond { opacity: 0.72; font-size: 0.94em; }
+.k12-dr-body .m-ubrace, .k12-refs .m-ubrace {
+  display: inline-flex; flex-direction: column; align-items: center; vertical-align: top;
+}
+.k12-dr-body .m-ub-top, .k12-refs .m-ub-top { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
+.k12-dr-body .m-ub-bot, .k12-refs .m-ub-bot { font-size: 0.76em; opacity: 0.7; }
+.k12-dr-body .m-tag, .k12-refs .m-tag { float: right; opacity: 0.65; font-size: 0.85em; }
