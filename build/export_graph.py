@@ -60,14 +60,56 @@ def dumps(obj):
                       separators=(',', ':'))
 
 
+def _plain(x):
+    """去掉内联标签并还原实体，留纯文字。"""
+    return html.unescape(re.sub(r'<[^>]+>', '', x or '')).strip()
+
+
+# 分数是嵌套 span，直接剥标签会把 37/25 变成 3725——「身高 3725 米」这种答案
+# 送到辅导现场，比不给例题还糟。所以先展开分数再剥标签。
+# 负向断言 (?:(?!<span class="frac">).)*? 保证只匹配最内层，嵌套的靠循环逐层化开。
+_FRAC = re.compile(
+    r'<span class="frac">\s*<span class="fn">((?:(?!<span class="frac">).)*?)</span>'
+    r'\s*<span class="fd">((?:(?!<span class="frac">).)*?)</span>\s*</span>', re.S)
+_SUB = re.compile(r'<sub>(.*?)</sub>', re.S)
+_SUP = re.compile(r'<sup>(.*?)</sup>', re.S)
+_SUB_MAP = str.maketrans('0123456789+-=()n', '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₙ')
+_SUP_MAP = str.maketrans('0123456789+-=()n', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ')
+_NEED_PAREN = re.compile(r'[+\-×÷· ]')
+
+
+def _frac(a, b):
+    a, b = _plain(a), _plain(b)
+    # 分子分母本身带运算符时要加括号，否则 (a+b)/c 与 a+b/c 是两回事
+    if _NEED_PAREN.search(a):
+        a = '(%s)' % a
+    if _NEED_PAREN.search(b):
+        b = '(%s)' % b
+    return '%s/%s' % (a, b)
+
+
+def _script(txt, table, fallback):
+    t = _plain(txt)
+    if t and all(ch in '0123456789+-=()n' for ch in t):
+        return t.translate(table)
+    return fallback(t)
+
+
 def _clean(s):
-    """例题正文带 <span class="math-inline"> 之类的排版标签，转成纯文本。
+    """例题正文带 <span class="frac">、<sub>、<sup> 之类的排版标签，转成纯文本。
 
     消费方是对话模型：把 HTML 原样送进去，它要么照抄标签，要么自己猜着剥，
     两种都比这里剥干净更糟。实体一并还原（&lt; 真就是小于号）。
     """
-    s = re.sub(r'<[^>]+>', '', s or '')
-    return html.unescape(s).strip()
+    s = s or ''
+    for _ in range(6):                      # 嵌套分数逐层化开，跑不动了就停
+        new = _FRAC.sub(lambda m: _frac(m.group(1), m.group(2)), s)
+        if new == s:
+            break
+        s = new
+    s = _SUB.sub(lambda m: _script(m.group(1), _SUB_MAP, lambda t: '_' + t), s)
+    s = _SUP.sub(lambda m: _script(m.group(1), _SUP_MAP, lambda t: '^(' + t + ')'), s)
+    return _plain(s)
 
 
 def load_examples():
@@ -108,6 +150,11 @@ def load_examples():
 def build_examples(ex, ver, refs):
     """例题单独成文件：不进主契约，否则 400 KB 的结构契约会被撑到 850 KB，
     而消费方 99% 的调用只想要结构。"""
+    # 导出自检：分数压平过一次（37/25 → 3725，题面变成「身高 3725 米」）。
+    # 这类错误不会让脚本报错，只会把错答案送到家长面前，所以每次导出都验一遍。
+    probe = ('<span class="frac"><span class="fn">37</span><span class="fd">25</span>'
+             '</span>')
+    assert _clean(probe) == '37/25', '分数清洗回归：%r' % _clean(probe)
     by_node = {k: ex[k] for k in sorted(ex) if k in refs}
     counts = {
         s: sum(len(v) for k, v in by_node.items() if k.startswith(s + ':'))
