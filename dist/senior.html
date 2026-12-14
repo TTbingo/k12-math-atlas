@@ -808,17 +808,6 @@ button { font-family: inherit; cursor: pointer; }
 .k12-tool:hover { background: var(--k12-soft); color: var(--k12-ink); border-color: var(--k12-teal); }
 .k12-tool:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
 .k12-tool:active { transform: translateY(1px); }
-/* 「让 AI 讲这篇」用主色描边区分：它是唯一会把内容带出本页的动作 */
-.k12-tool.is-ai { border-color: var(--k12-teal); color: var(--k12-teal); }
-.k12-tool.is-ai:hover { background: var(--k12-teal); color: #fff; }
-
-/* 身份选择：插在坐标卡内、网格之前，点完即收起，不锁定任何状态 */
-.k12-ai-ask {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  margin: 0 0 11px; padding: 8px 10px; border-radius: var(--k12-radius);
-  background: var(--k12-soft); border: 1px solid var(--k12-line);
-}
-.k12-ai-ask-q { font-size: 12px; font-weight: 700; color: var(--k12-sub); }
 
 /* 投影模式：进全屏时收起导航与页头，正文放大，老师投到希沃/投影仪上看 */
 body.k12-proj .k12-nav,
@@ -4871,66 +4860,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ok ? res() : rej(new Error('copy failed'));
     });
   }
-  /* ---------- 让 AI 讲这一篇：复制一段带节点 id 的活儿 ----------
-     为什么是「复制」而不是内嵌对话：内嵌要后端、要额度、要登录，还会把第三方
-     教材正文喂给模型；复制只是把一篇的坐标交给另一个对话，正文一个字都不搬。
-     提示词里只出现 id / 标题 / 学段 / 年级 / 级次 / 轴名，属结构信息，
-     讲解内容由 k12-math-tutor 用它自己的图谱切片生成。 */
-  function aiPromptOf(it, role) {
-    var th = TM[it.th];
-    var meta = [stageName(it.st) + (it.v ? ' ' + it.v : ''),
-                '第 ' + (it.lv + 1) + '/6 级'];
-    if (th) meta.push(th.name);
-    var who = role === 'p'
-      ? '我是家长，孩子正在学 K-12 数学图谱里的'
-      : '我是学生，正在看 K-12 数学图谱里的';
-    var cmd = 'python scripts/query-atlas.py --node ' + it.id;
-    var tail = role === 'p'
-      ? '按家长模式给我四件事：这一段到底在练什么、孩子最可能卡在哪一步、'
-        + '今晚我可以怎么问、以及一句千万不该说的话。'
-      : '按学生模式带我过一遍：先问我卡在哪一步，再用一个我能自己动手的例子讲，'
-        + '最后留两道递进练习。先别急着给答案。';
-    return who + '《' + it.t + '》（' + meta.join('，') + '，节点 ' + it.id + '）。\n\n'
-      + '请用 k12-math-tutor 的图谱切片取这一篇的前后站与本学段术语口径：\n'
-      + cmd + '\n（不要整份读快照，那是 400 KB。）\n\n' + tail;
-  }
-
-  var ROLE_TXT = { j: '我是学生', p: '我是家长' };
-
-  function askAi(it, btn) {
-    // 面板插在坐标卡片内、网格之前：不替换工具条 HTML，省一次事件重绑
-    var host = btn;
-    while (host && host.className.indexOf('k12-band') < 0) host = host.parentNode;
-    if (!host) return;
-    var old = host.querySelector('.k12-ai-ask');
-    if (old) { old.remove(); return; }
-
-    var box = document.createElement('div');
-    box.className = 'k12-ai-ask';
-    box.innerHTML = '<span class="k12-ai-ask-q">粘到「K12 数学辅导老师」对话里。你是谁？</span>'
-      + '<button class="k12-tool" type="button" data-role="j">我是学生</button>'
-      + '<button class="k12-tool" type="button" data-role="p">我是家长</button>'
-      + '<button class="k12-tool" type="button" data-role="x" '
-      + 'title="收起">✕</button>';
-    host.insertBefore(box, host.querySelector('.k12-band-grid'));
-
-    box.querySelectorAll('[data-role]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var r = b.getAttribute('data-role');
-        if (r === 'x') { box.remove(); return; }
-        var txt = aiPromptOf(it, r);
-        copyText(txt).then(function () {
-          k12Toast('已复制（' + ROLE_TXT[r] + '版），粘到 AI 辅导对话里发送即可');
-          box.remove();
-        }, function () {
-          // 非 https / 浏览器禁剪贴板时不留死角：让人能手选
-          window.prompt('复制没成功，请手动复制这段话：', txt);
-          box.remove();
-        });
-      });
-    });
-  }
-
   function projOn() { return document.body.classList.contains('k12-proj'); }
   function toggleProj() {
     if (document.fullscreenElement) {
@@ -5030,7 +4959,6 @@ document.addEventListener('DOMContentLoaded', () => {
       '<h3 class="k12-band-title">12 年纵贯坐标 · 第 <b>' + (it.lv + 1) + '</b> / 6 级</h3>' +
       (th ? '<span class="k12-axis"><i></i>' + esc(th.name) + '</span>' : '') +
       '<div class="k12-tools">' +
-      '<button class="k12-tool is-ai" type="button" data-tool="ai" title="复制一段话，粘到 AI 辅导对话里让它按这篇讲">🤖 让 AI 讲这篇</button>' +
       '<button class="k12-tool" type="button" data-tool="fs" title="全屏演示，按 Esc 退出">⛶ 全屏</button>' +
       '<button class="k12-tool" type="button" data-tool="link" title="复制这一篇的直达链接">🔗 链接</button>' +
       '<button class="k12-tool" type="button" data-tool="print" title="打印这一篇当讲义">🖨 打印</button>' +
@@ -5051,9 +4979,7 @@ document.addEventListener('DOMContentLoaded', () => {
     card.querySelectorAll('[data-tool]').forEach(function (b) {
       b.addEventListener('click', function () {
         var tool = b.getAttribute('data-tool');
-        if (tool === 'ai') {
-          askAi(it, b);
-        } else if (tool === 'fs') {
+        if (tool === 'fs') {
           toggleProj();
         } else if (tool === 'link') {
           var url = shareOf(it);

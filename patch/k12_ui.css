@@ -266,17 +266,6 @@
 .k12-tool:hover { background: var(--k12-soft); color: var(--k12-ink); border-color: var(--k12-teal); }
 .k12-tool:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
 .k12-tool:active { transform: translateY(1px); }
-/* 「让 AI 讲这篇」用主色描边区分：它是唯一会把内容带出本页的动作 */
-.k12-tool.is-ai { border-color: var(--k12-teal); color: var(--k12-teal); }
-.k12-tool.is-ai:hover { background: var(--k12-teal); color: #fff; }
-
-/* 身份选择：插在坐标卡内、网格之前，点完即收起，不锁定任何状态 */
-.k12-ai-ask {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  margin: 0 0 11px; padding: 8px 10px; border-radius: var(--k12-radius);
-  background: var(--k12-soft); border: 1px solid var(--k12-line);
-}
-.k12-ai-ask-q { font-size: 12px; font-weight: 700; color: var(--k12-sub); }
 
 /* 投影模式：进全屏时收起导航与页头，正文放大，老师投到希沃/投影仪上看 */
 body.k12-proj .k12-nav,
