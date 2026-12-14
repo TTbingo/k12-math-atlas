@@ -231,11 +231,22 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
 python build/build.py --check      # 结构 + 30 项数字对账 + 体积块一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
+python build/export_graph.py --check  # 跨仓契约是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
 ```
 
+`contract/` 是给外部消费方（如 `k12-math-tutor`）的只读契约，由
+`build/export_graph.py` 从 `build/data` 导出，**不要手改**：
+
+- 导出必须字节可复现（键排序、无时间戳、`newline=''`），否则 `graph_version` 失去意义；
+- `ids.lock.json` 冻结节点 id / 术语词 / 公式键，`--check` 发现已冻结 ID 消失就退出 1
+  （删 id 会把别人已发布的深链和映射表打断，改名要留 alias）；
+- 契约只导出结构、术语与公式，不含章节正文与配图；但术语释义、公式条目与结构
+  同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
+
 改过 `glossary_pj.json` / `glossary_extra.json` 就必须重跑 `gen_quickref.py`，
-否则 `quickref.json` 还是旧的；CI 的 `--check` 会拦住，不必靠记性。
+否则 `quickref.json` 还是旧的；CI 的 `--check` 会拦住，不必靠记性。契约同理：
+改过 `build/data` 就要重跑 `export_graph.py`。
 
 三个已经付过代价的坑，不要再踩：
 

@@ -1,0 +1,7 @@
+# 契约文件按字节比对（build/export_graph.py --check、消费方的离线快照
+# graph_version 都依赖同一份字节），必须禁用行尾转换。
+# 本机 core.autocrlf=true 时，缺这几行会让新克隆检出 CRLF，校验永远红。
+contract/*.json text eol=lf
+
+# 站点产物也按字节与线上比对（build/verify_live.py 用 md5），同样固定 LF。
+dist/*.html text eol=lf

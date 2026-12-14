@@ -1,0 +1,45 @@
+# contract/ — 跨仓知识契约
+
+给 **k12-math-tutor** 之类的消费方用的只读知识底座。生成物由脚本产出，**不要手改**：
+
+```bash
+python build/export_graph.py           # 写 graph.json + ids.lock.json
+python build/export_graph.py --check   # CI：产物是否最新、有无删除已冻结 ID
+```
+
+| 文件 | 用途 |
+|---|---|
+| `atlas-graph.json` | 自描述契约：216 节点 + 187 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
+| `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式键，**只增不删** |
+
+## 三条规则
+
+1. **确定性**：键排序、无时间戳、`newline=''` 写入。同一份 `build/data` 必须得到同样的字节，否则每次导出都产生 diff，`graph_version` pin 就没意义。
+2. **`graph_version`**：全部内容的 SHA-256 前 16 位（不含版本字段本身）。消费方把它写进自己的快照元信息，才能回答「我用的是哪一版图谱」。
+3. **ID 只增不删**：删 id 等于打断别人已发布的深链与映射表。`--check` 发现已冻结 ID 消失时退出 1；新增 ID 必须跑一次不带 `--check` 的导出并提交锁文件。
+
+## 字段
+
+**node**（一篇知识点）
+
+| 字段 | 说明 |
+|---|---|
+| `id` | 站内锚点用的稳定 id，如 `m2-02-05-pythagoras`；`#open=<id>` 就是它 |
+| `ref` | 带学段前缀的键，如 `j:m2-02-05-pythagoras`；桥与关联都用它 |
+| `stage` / `grade` | `p`/`j`/`s`；`一上`、`八下` 这类教材册次 |
+| `title` / `short` / `essence` | 标题 / 短标题 / 一句话本质（`essence` 适合直接进提示词） |
+| `axis` / `level` | 7 条纵贯轴之一；6 级坐标 0–5 |
+| `hasLab` | 是否带交互实验台 |
+
+**bridge**：`{from, to, why}`，`why` 是这条跨学段衔接的一句解释——**这就是「知识脉络」的现成素材**。
+
+**term**：`w` 词、`stages` 可查学段、`domain` 领域（数与运算/图形与几何…）、`category` 性质（核心概念/定理与不等式…）、`defn` 全貌定义、`use` 一句白话、`defnBy` 学段分义（可缺档，缺档回落 `defn`）、`tag` 超纲提示、`nodes` 关联篇目、`core` 核心篇目数、`firstChapter` 首次定义章。
+
+**formula**：`formulaHtml`（含 `.math-inl` 标记的富文本，文字输出要自行转 Unicode 上下标）、`condition`、`stages`、`chapter`、`nodes`。
+
+## 消费方义务
+
+1. **不要整份读进上下文**。411 KB 全塞进对话既贵又干扰推理，必须用切片脚本取「1 篇 + 前后站 + 本学段术语 + 深链」这类小切片。
+2. **按 `stages` + `defnBy` 取档**：讲初中「抛物线」要给 `defnBy.j`，不是 `defn`。
+3. **版权**：`notice` 字段不是装饰。高中章节正文与 492 张配图来自第三方（踏雪寻牛·多练网），不在 MIT 内、仅个人非商业。消费方只能**链过去**，不得缓存、内嵌、改写成教学内容。
+4. **深链默认 GitHub Pages**：`workbuddy.host` 子页有 sharecode cookie 门禁，直链会 403。`anchor.note` 里写了当前已上线的锚点语法，未上线的一律不要生成。

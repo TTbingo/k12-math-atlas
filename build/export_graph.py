@@ -1,0 +1,272 @@
+# -*- coding: utf-8 -*-
+"""导出跨仓契约 `contract/atlas-graph.json`（给 k12-math-tutor 等消费方用）。
+
+为什么要有这个脚本
+------------------
+`build/data/k12.json` + `quickref.json` 是站点内部真相源，字段名（`e`/`s`/`th`/
+`lv`/`a`）短得像密码，且随时可能为排版调整。外部消费方直接读它们，等于把自己的
+代码绑在内部结构上——这正是「两个仓库各自维护一份知识点清单」漂移的起点。
+
+所以这里导出一份**自描述的、确定性的**契约：改内部结构只改本脚本，消费方不受影响。
+
+三条硬规则
+----------
+1. **确定性**：排序键 + 无时间戳 + 无环境信息，同一份 build/data 必得同样的字节。
+   否则每次导出都产生 diff，消费方的 `graph_version` pin 等于失效。
+2. **graph_version**：内容 SHA-256 前 16 位，覆盖全部内容但不含版本字段本身。
+   消费方 pin 它，就能回答「我现在用的是哪一版图谱」。
+3. **ID 只增不删**：`contract/ids.lock.json` 冻结节点 id / 术语词 / 公式键。
+   删 id 等于把别人的深链和映射表打断，必须显式改名 + 留 alias，不能静默删。
+   守卫在两处：导出时（`gone` 且无 `--allow-drop` → 拒绝写入），以及 `--check`
+   时（`gone` → 退出 1）。只守 `--check` 是无效的——导出时锁已被重写，`gone`
+   恒为空，冻结就名存实亡。
+
+用法
+----
+    python build/export_graph.py               # 写出 graph.json + ids.lock.json
+    python build/export_graph.py --check       # 只校验：产物是否最新、有无删 id
+    python build/export_graph.py --allow-drop  # 真的要从锁里删 id 时的显式确认
+"""
+import hashlib
+import io
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+DATA = os.path.join(ROOT, 'build', 'data')
+OUT = os.path.join(ROOT, 'contract')
+GRAPH = os.path.join(OUT, 'atlas-graph.json')
+LOCK = os.path.join(OUT, 'ids.lock.json')
+
+SCHEMA = 1
+
+
+def load(name):
+    return json.load(io.open(os.path.join(DATA, name), encoding='utf-8'))
+
+
+def dumps(obj):
+    """规范化序列化：键排序、无多余空白、固定换行，保证字节可复现。"""
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                      separators=(',', ':'))
+
+
+def build():
+    k = load('k12.json')
+    q = load('quickref.json')
+
+    nodes = []
+    for it in k['items']:
+        nodes.append({
+            'id': it['id'],
+            'ref': it['k'],
+            'stage': it['st'],
+            'grade': it.get('v') or '',
+            'title': it['t'],
+            'short': it.get('s') or '',
+            'essence': it.get('e') or '',
+            'axis': it['th'],
+            'level': it['lv'],
+            'hasLab': bool(it.get('lab')),
+        })
+    nodes.sort(key=lambda x: x['ref'])
+    node_ids = {n['ref'] for n in nodes}
+
+    bridges = [{'from': a, 'to': b, 'why': why} for a, b, why in k['bridges']]
+    bridges.sort(key=lambda x: (x['from'], x['to']))
+
+    terms = []
+    for t in q['terms']:
+        rec = {
+            'w': t['w'],
+            'stages': t.get('st') or [],
+            'domain': t.get('d') or '',
+            'category': t.get('cat') or '',
+            'defn': t.get('defn') or '',
+            'use': t.get('use') or '',
+            'nodes': t.get('a') or [],
+            'core': t.get('core', 0),
+        }
+        if t.get('en'):
+            rec['en'] = t['en']
+        # 分义是这层契约最值钱的部分：消费方按学段取档，取不到回落到 defn
+        if t.get('defn_by'):
+            rec['defnBy'] = dict(t['defn_by'])
+        if t.get('tag'):
+            rec['tag'] = t['tag']
+        if t.get('h'):
+            rec['firstChapter'] = {'key': t['h'], 'section': t.get('p') or ''}
+        terms.append(rec)
+    terms.sort(key=lambda x: x['w'])
+
+    formulas = []
+    for f in q['formulas']:
+        rec = {
+            'formulaHtml': f.get('f') or '',
+            'condition': f.get('c') or '',
+            'stages': f.get('st') or [],
+        }
+        if f.get('name'):
+            rec['name'] = f['name']
+        if f.get('d'):
+            rec['domain'] = f['d']
+        if f.get('nodes'):
+            rec['nodes'] = f['nodes']
+        if f.get('h'):
+            rec['chapter'] = {'key': f['h'], 'section': f.get('p') or ''}
+        formulas.append(rec)
+    formulas.sort(key=lambda x: (x['chapter']['key'], x['chapter']['section'])
+                  if x.get('chapter') else ('~', ''))
+
+    payload = {
+        'schema': SCHEMA,
+        'notice': ('节点/桥/轴等结构与本脚本归 MIT；术语释义与公式条目源于第三方附录，'
+                   '高中章节正文与配图著作权归踏雪寻牛·多练网，二者均仅限个人非商业引用，'
+                   '不得转载、缓存或改写后分发。'),
+        'anchor': {
+            'article': '{stagePage}#open=<id>&from=<stage>:<id>',
+            'stagePage': {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'},
+            'hub': 'index.html',
+            'note': ('workbuddy.host 子页有 sharecode cookie 门禁，对外深链默认用 '
+                     'GitHub Pages；#term/#formula/#tab 属 v2 协议，未上线前不要生成。'),
+        },
+        'counts': {
+            'nodes': len(nodes), 'bridges': len(bridges),
+            'threads': len(k['threads']), 'levels': len(k['levels']),
+            'terms': len(terms), 'formulas': len(formulas),
+        },
+        'levels': k['levels'],
+        'threads': [{'id': th['id'], 'name': th['name'], 'desc': th.get('desc', ''),
+                     'steps': th.get('steps', [])} for th in k['threads']],
+        'nodes': nodes,
+        'bridges': bridges,
+        'terms': terms,
+        'formulas': formulas,
+    }
+
+    # 契约自洽：任何一条引用都必须落在 216 篇里，否则消费方会拿到死链
+    bad = []
+    for b in bridges:
+        for side in ('from', 'to'):
+            if b[side] not in node_ids:
+                bad.append('桥 %s.%s' % (b['from'], side))
+    for t in terms:
+        for kk in t['nodes']:
+            if kk not in node_ids:
+                bad.append('术语「%s」→ %s' % (t['w'], kk))
+    for f in formulas:
+        for kk in f.get('nodes') or []:
+            if kk not in node_ids:
+                bad.append('公式「%s」→ %s' % (f['condition'][:12], kk))
+    if bad:
+        raise SystemExit('!! 契约引用了不存在的节点：%s\n'
+                         '   （若刚删了节点：节点 id 已冻结，应改名 + 留 alias，'
+                         '而不是直接删。这次导出未写入任何文件。）' % bad[:5])
+
+    ver = hashlib.sha256(dumps(payload).encode('utf-8')).hexdigest()[:16]
+    payload['graph_version'] = ver
+
+    lock = {
+        'schema': SCHEMA,
+        'graph_version': ver,
+        'nodes': [n['ref'] for n in nodes],
+        'terms': [t['w'] for t in terms],
+        'formulas': ['%s|%s|%s' % ((f.get('chapter') or {}).get('key', ''),
+                                   (f.get('chapter') or {}).get('section', ''),
+                                   (f.get('name') or f.get('condition') or '')[:40])
+                     for f in formulas],
+    }
+    return payload, ver, lock
+
+
+def diff_lock(prev, cur):
+    """比对旧锁与本次结果，返回 [(字段, 人话标签, 消失的 id, 新增的 id)]。
+
+    两个方向必须分开：`gone` 破坏消费方兼容（深链断、映射表悬空），硬阻断；
+    `add` 只是提醒「锁文件该更新了」。合成一条「ID 有变化」的报错，半年后
+    就没人分得清是删了还是加了。
+    """
+    out = []
+    for field, label in (('nodes', '节点 id'), ('terms', '术语'),
+                         ('formulas', '公式')):
+        p, c = set(prev.get(field) or []), set(cur[field])
+        out.append((field, label, sorted(p - c),
+                    [x for x in cur[field] if x not in p]))
+    return out
+
+
+def read(path):
+    if not os.path.exists(path):
+        return ''
+    return io.open(path, encoding='utf-8', newline='').read()
+
+
+def write(path, text):
+    if not os.path.isdir(os.path.dirname(path)):
+        os.makedirs(os.path.dirname(path))
+    # newline='' —— 文本模式默认会把 \n 翻成 \r\n，那样字节就不再可复现
+    io.open(path, 'w', encoding='utf-8', newline='').write(text)
+
+
+def main(argv=None):
+    argv = argv or []
+    check = '--check' in argv
+    allow_drop = '--allow-drop' in argv
+    payload, ver, lock = build()
+    text = dumps(payload) + '\n'
+    lock_text = dumps(lock) + '\n'
+
+    old_lock = read(LOCK)
+    prev = json.loads(old_lock) if old_lock else None
+
+    if check:
+        old = read(GRAPH)
+        if old != text:
+            raise SystemExit('!! contract/atlas-graph.json 与重算结果不一致。'
+                             '改了 build/data 就重跑：python build/export_graph.py')
+        if not prev:
+            raise SystemExit('!! 缺 contract/ids.lock.json，先跑一次 export_graph.py')
+        for field, label, gone, add in diff_lock(prev, lock):
+            if gone:
+                raise SystemExit('!! 已冻结的%s消失 %d 个：%s。'
+                                 'ID 只增不删——改名请留 alias，或确认消费方已迁移后再删。'
+                                 % (label, len(gone), gone[:3]))
+            if add:
+                raise SystemExit('!! 出现新的%s %d 个（%s…），请跑一次不带 --check 的'
+                                 ' export_graph.py 更新锁文件后提交'
+                                 % (label, len(add), add[:2]))
+        print('契约一致：%s（%d 节点 / %d 术语 / %d 公式，ID 无删除）'
+              % (ver, len(lock['nodes']), len(lock['terms']), len(lock['formulas'])))
+        return 0
+
+    # 导出期守卫：删 id 是破坏性动作，必须显式确认，不能靠「跑一次导出」静默完成。
+    # （否则 --check 永远在看到新锁之后才跑，gone 恒为空，冻结名存实亡。）
+    if prev:
+        for field, label, gone, add in diff_lock(prev, lock):
+            if not gone:
+                continue
+            if not allow_drop:
+                raise SystemExit(
+                    '!! 本次导出会删掉 %d 个已冻结的%s：%s。\n'
+                    '   ID 只增不删：改名请留 alias，或先确认消费方已迁移。\n'
+                    '   确实要删，加 --allow-drop 显式确认（会写进提交记录，便于审计）。'
+                    % (len(gone), label, gone[:5]))
+            print('  ! --allow-drop 已删除 %s %d 个：%s' % (label, len(gone), gone[:5]))
+
+    write(GRAPH, text)
+    write(LOCK, lock_text)
+    print('契约已导出 → contract/atlas-graph.json（%.1f KB）'
+          % (len(text.encode('utf-8')) / 1024))
+    print('  graph_version %s：%d 节点 / %d 桥 / %d 术语 / %d 公式 / %d 轴 / %d 级'
+          % (ver, len(payload['nodes']), len(payload['bridges']),
+             len(payload['terms']), len(payload['formulas']),
+             len(payload['threads']), len(payload['levels'])))
+    print('  ID 锁 → contract/ids.lock.json（%d 条）'
+          % (len(lock['nodes']) + len(lock['terms']) + len(lock['formulas'])))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))
