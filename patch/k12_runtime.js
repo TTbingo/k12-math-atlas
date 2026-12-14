@@ -199,6 +199,8 @@
        小初条目同样用数据自带 defn/use
      - 14 条概念跃迁词带 defn_by：先显示本站学段那一档，其余学段折叠成
        「查看其他学段如何定义」；5 条超纲词带 tag 徽章，提示不是本学段考点
+     - 关联篇目按 core 排序后折叠：首屏 min(core, 4) 张，其余进 .qr-more；
+       关联总数不变（terms.json 的全站检索召回没动）
      - 默认展示全量手册（205 术语 / 435 公式），与高中「打开就是完整手册」一致；
        「本学段」是可选筛子，点一下才收窄，不是默认。
      - 正文 DOM 一行不动；跳转沿用 openPoint / 跨文件锚点
@@ -323,13 +325,24 @@
         esc(t.w) + '」</summary>' + steps + '</details>';
     }
     var use = t.use ? '<div class="qr-box"><strong>通俗理解 / 怎么用</strong>' + esc(t.use) + '</div>' : '';
+    // 关联篇目降噪：与中枢同口径，core 决定首屏展开几张，其余进折叠区
+    var arts = t.a || [];
+    var core = t.core || 0;
+    var showN = core > 0 ? Math.min(core, 4) : Math.min(arts.length, 4);
+    var extra = arts.slice(showN);
+    var hintText = core > 0
+      ? '核心相关 ' + core + ' 篇，共 ' + arts.length + ' 篇关联；点一篇直达原文'
+      : '共 ' + arts.length + ' 篇，均只在正文顺带提及；点一篇直达原文';
     var note = curDef
-      ? '<div class="qr-hint">共 ' + (t.a || []).length + ' 篇关联；点一篇直达原文</div>'
-      : '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），共 ' +
-        (t.a || []).length + ' 篇关联；点一篇直达原文</div>';
+      ? '<div class="qr-hint">' + hintText + '</div>'
+      : '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），' + hintText + '</div>';
+    var more = extra.length
+      ? '<details class="qr-more"><summary>展开其余 ' + extra.length + ' 篇</summary>' +
+        extra.map(qrArt).join('') + '</details>'
+      : '';
     return '<button class="qr-back" type="button" data-act="back">← 返回术语列表</button>' +
       '<h3 class="k12-dr-title">' + esc(t.w) + '</h3>' + meta + defn + evo + use + note +
-      (t.a || []).map(qrArt).join('');
+      arts.slice(0, showN).map(qrArt).join('') + more;
   }
   function qrFormDetail(f) {
     var from = IM['s:' + f.h];

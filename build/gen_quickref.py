@@ -22,6 +22,12 @@
   没写到的学段回落到 defn（所以 defn 必须是能独立看懂的全貌说法）。
   5 条超纲词另带 tag（高阶拓展徽章），避免初中生误以为必考。
 
+  关联篇目做「排序 + 折叠」而不是删：terms.json 的全站高召回关联一条不动
+  （总关联数不变），由 rank_term_articles 按「首次定义章 / 标题 / 短标题 / 本质 /
+  手写关键词 / 仅正文提及」打分排序，并在 core 写核心篇目数；前端首屏只展开
+  min(core, 4) 张，其余进折叠区。core 为 0 的词说明只在正文顺带出现，
+  前端按原文提示，不再假装是核心。
+
 产物 build/data/quickref.json 由 build.py 注入到三站 payload 与中枢。
 一次性脚本：产物入库，构建不依赖解压正文。
 
@@ -416,6 +422,83 @@ def backfill_extra_defs(terms):
     return filled, staged, tagged
 
 
+def load_inventory_kw():
+    """读取各学段 inventory_*.json 里作者手写的关键词 kw，返回 {'<st>:<id>': [kw…]}。
+
+    inventory 的 id 不带学段前缀（m1-01-01-…），k12.json 的键是 p:m1-01-01-…，
+    这里统一拼成 k12 口径；高中清单没有 kw 字段，缺就是空，不影响主排序。
+    """
+    kw_map = {}
+    for st, fn in (('p', 'inventory_primary.json'),
+                   ('j', 'inventory_junior.json'),
+                   ('s', 'inventory_senior.json')):
+        p = os.path.join(DATA, fn)
+        if not os.path.exists(p):
+            continue
+        raw = json.load(io.open(p, encoding='utf-8'))
+        rows = raw if isinstance(raw, list) else raw.get('items', [])
+        for row in rows:
+            rid = row.get('id')
+            kws = row.get('kw') or []
+            if rid and isinstance(kws, list) and kws:
+                kw_map['%s:%s' % (st, rid)] = [str(x) for x in kws if x]
+    return kw_map
+
+
+def rank_term_articles(terms, items, pj_nodes_by_w):
+    """按相关度给每条术语的关联篇目 a 排序并写核心篇目数 core。
+
+    只排序、不删关联：terms.json 仍是全站检索的高召回词表，quickref 的总关联数
+    保持 1130 条（README / check_copy 的口径不变），前端靠 core 决定首屏展开几张、
+    其余收进折叠区。权重：
+      +50：高中附录 B 的首次定义章，或小初精编表 glossary_pj.json 指定篇目
+      +35：术语词直接出现在篇目标题 t 里
+      +20：出现在短标题 s、核心本质 e 或作者手写关键词 kw 里
+      +5 ：仅正文/旁栏提及（无任何元数据命中）
+    score >= 20 计入 core。
+
+    返回 (有核心篇目的词数, 核心关联数, 关联总数, 首屏卡片数)。
+    """
+    it_map = {it['k']: it for it in items}
+    kw_map = load_inventory_kw()
+    st_rank = {'p': 0, 'j': 1, 's': 2}
+    with_core = core_links = total_links = screen = 0
+    for t in terms:
+        w = t.get('w', '')
+        arts = t.get('a') or []
+        if len(arts) != len(set(arts)):
+            raise SystemExit('!! 术语「%s」的关联篇目有重复' % w)
+        if not arts:
+            t['core'] = 0
+            continue
+        first_ch = ('s:' + t['h']) if t.get('h') else None
+        pj_nodes = pj_nodes_by_w.get(w, set())
+        scored = []
+        for k in arts:
+            score = 0
+            if k == first_ch or k in pj_nodes:
+                score += 50
+            it = it_map.get(k)
+            if it:
+                if w and w in (it.get('t') or ''):
+                    score += 35
+                blob = (it.get('s') or '') + ' ' + (it.get('e') or '')
+                if w and (w in blob or any(w in x for x in kw_map.get(k, []))):
+                    score += 20
+            if score == 0:
+                score = 5
+            scored.append((score, st_rank.get(k.split(':', 1)[0], 9), k))
+        scored.sort(key=lambda x: (-x[0], x[1], x[2]))
+        t['a'] = [x[2] for x in scored]
+        c = sum(1 for x in scored if x[0] >= 20)
+        t['core'] = c
+        with_core += c > 0
+        core_links += c
+        total_links += len(scored)
+        screen += min(c, 4) if c else min(len(scored), 4)
+    return with_core, core_links, total_links, screen
+
+
 def main(argv=None):
     argv = argv or []
     check = '--check' in argv
@@ -425,6 +508,9 @@ def main(argv=None):
     filled_extra, staged_n, tagged_n = backfill_extra_defs(data['terms'])
     k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
     fixed = refine_stages(data['terms'], k12['items'], set(appendix_b(bodies)))
+    pj_nodes_by_w = {t['w']: set(t.get('a') or []) for t in t_pj}
+    with_core, core_links, total_links, screen = rank_term_articles(
+        data['terms'], k12['items'], pj_nodes_by_w)
     path = os.path.join(DATA, 'quickref.json')
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）
@@ -457,6 +543,14 @@ def main(argv=None):
           % (len(t_pj) + len(f_pj), merged,
              sum(1 for t in data['terms'] if t.get('en'))))
     print('  学段重标 %d 条' % fixed)
+    ratio = (100.0 * screen / total_links) if total_links else 0.0
+    print('  关联排序：%d/%d 词有核心篇目，核心关联 %d/%d 条，'
+          '首屏卡片 %d 张（%.0f%%）'
+          % (with_core, len(data['terms']), core_links, total_links, screen, ratio))
+    if not total_links or screen > 0.45 * total_links:
+        raise SystemExit('!! 关联降噪退化：首屏 %d/%d 条（%.0f%% > 45%%）。'
+                         '排序权重或 inventory kw 可能失效，先查 rank_term_articles'
+                         % (screen, total_links, ratio))
     no_def = [t['w'] for t in data['terms'] if not t.get('defn')]
     print('  补充定义回填 %d 条（学段分义 %d 条，拓展标签 %d 条），剩余无定义 %d 条'
           % (filled_extra, staged_n, tagged_n, len(no_def)))

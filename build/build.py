@@ -321,6 +321,28 @@ def check_quickref(qr):
                if t.get('tag') and (len(t['tag']) > 40 or re.search(r'[<>\n]', t['tag']))]
     if bad_tag:
         fails.append('术语 tag 超长或含 HTML：%s' % bad_tag[:5])
+    # 关联篇目降噪：core 是排序后「核心篇目」条数，前端按 min(core, 4) 展开首屏。
+    # 排序若失效（权重全落空），core 会集体归零、首屏又铺回上千张卡片，
+    # 所以既查字段范围，也盯住首屏占比不回升到 45% 以上。
+    total_links = screen = 0
+    for t in terms:
+        w = t.get('w')
+        nodes = t.get('a') or []
+        c = t.get('core')
+        if not isinstance(c, int) or isinstance(c, bool):
+            fails.append('术语「%s」缺整数 core（关联排序没跑？）' % w)
+            continue
+        if c < 0 or c > len(nodes):
+            fails.append('术语「%s」core=%d 超出关联篇目数 %d' % (w, c, len(nodes)))
+        if len(nodes) != len(set(nodes)):
+            fails.append('术语「%s」关联篇目有重复' % w)
+        total_links += len(nodes)
+        screen += min(c, 4) if c else min(len(nodes), 4)
+    if total_links:
+        ratio = screen / float(total_links)
+        if ratio > 0.45:
+            fails.append('关联降噪退化：首屏 %d/%d 条（%.0f%% > 45%%），'
+                         'core 排序可能失效' % (screen, total_links, ratio * 100))
     return fails
 
 

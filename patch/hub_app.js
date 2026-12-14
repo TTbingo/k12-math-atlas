@@ -215,6 +215,8 @@ function openSnap(key) {
    中枢默认看全部，可按 p/j/s 过滤；每条术语自带 defn/use（205/205 已补全），
    发生概念跃迁的 14 条另带 defn_by：选中某学段时先给本学段说法，
    其余折叠成「其他学段怎么说」，5 条超纲词带 tag 徽章。
+   关联篇目按 core（标题 / 关键词 / 首次定义章命中数）排过序：首屏只展开
+   min(core, 4) 张，其余进 .qr-more 折叠；关联一条没删，只是不再铺满。
    点开不再需要回查篇目正文；正文 DOM 不动。 */
 var qrState = { tab: 't', q: '', view: 'list', detail: '', scope: 'all' };
 function qrVisible(x) {
@@ -324,13 +326,25 @@ function qrTermDetail(t) {
       esc(t.w) + '」</summary>' + steps + '</details>';
   }
   var use = t.use ? '<div class="qr-box"><strong>通俗理解 / 怎么用</strong>' + esc(t.use) + '</div>' : '';
+  // 关联篇目降噪：core 是「首次定义章 / 标题 / 关键词命中」的篇目数，首屏只展开
+  // min(core, 4) 张，其余（含仅正文顺带提及）收进折叠区。关联一条没删，只是不再铺满。
+  var arts = t.a || [];
+  var core = t.core || 0;
+  var showN = core > 0 ? Math.min(core, 4) : Math.min(arts.length, 4);
+  var extra = arts.slice(showN);
+  var hintText = core > 0
+    ? '核心相关 ' + core + ' 篇，共 ' + arts.length + ' 篇关联；点一篇直达原文'
+    : '共 ' + arts.length + ' 篇，均只在正文顺带提及；点一篇直达原文';
   var note = curDef
-    ? '<div class="qr-hint">共 ' + (t.a || []).length + ' 篇关联；点一篇直达原文</div>'
-    : '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），共 ' +
-      (t.a || []).length + ' 篇关联；点一篇直达原文</div>';
+    ? '<div class="qr-hint">' + hintText + '</div>'
+    : '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），' + hintText + '</div>';
+  var more = extra.length
+    ? '<details class="qr-more"><summary>展开其余 ' + extra.length + ' 篇</summary>' +
+      extra.map(qrArt).join('') + '</details>'
+    : '';
   return '<button class="qr-back" type="button" data-act="back">← 返回术语列表</button>' +
     '<h3 class="k12-dr-title">' + esc(t.w) + '</h3>' + meta + defn + evo + use + note +
-    (t.a || []).map(qrArt).join('');
+    arts.slice(0, showN).map(qrArt).join('') + more;
 }
 function qrFormDetail(f) {
   var from = IM['s:' + f.h];

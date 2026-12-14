@@ -188,12 +188,12 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2511.0 KB | 2970.0 KB | +459.0 KB |
-| junior.html | 2054.8 KB | 2515.7 KB | +460.8 KB |
-| senior.html | 3199.6 KB | 3647.0 KB | +447.3 KB |
-| index.html | — | 636.2 KB | — |
+| primary.html | 2511.0 KB | 2973.2 KB | +462.2 KB |
+| junior.html | 2054.8 KB | 2518.9 KB | +464.1 KB |
+| senior.html | 3199.6 KB | 3650.2 KB | +450.6 KB |
+| index.html | — | 639.6 KB | — |
 
-增量全部是内嵌数据（216 篇快照 + 187 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 215.8 KB，四份产物各内嵌一份。
+增量全部是内嵌数据（216 篇快照 + 187 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.6 KB，四份产物各内嵌一份。
 
 中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
 <!-- AUTO:sizes:end -->
@@ -215,6 +215,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
 | 术语定义 205 / 205 | `glossary_pj.json` 的 `plain` + `glossary_extra.json` 的 `defn` | 抽屉「是什么 / 怎么用」、搜索命中 | `gen_quickref.py` 缺一条即非零退出；`check_quickref()` 断言 defn ≥20 字、`cat` 只取五类 |
 | 学段分义 14 / 拓展标签 5 | `glossary_extra.json` 的 `defn_by` / `tag` | 抽屉「是什么（本学段）」+ 折叠演化、徽章 | `gen_quickref.py` 键只准 p/j/s、每档 ≥20 字、无兜底 defn 即中止；`check_quickref()` 复核同一组约束 |
+| 关联核心篇目 `core`（按词算，不写死总数） | `quickref.json` 的 `terms[].core`，由 `rank_term_articles()` 现算 | 抽屉首屏卡片、「核心相关 N 篇」与「展开其余 N 篇」 | `gen_quickref.py` 首屏占比 >45% 即中止；`check_quickref()` 断言 core 是整数、≤ 关联数、关联无重复、占比 ≤45% |
 | 实验台 90（30/30/30） | 小初 `LAB_META`、高中 `SENIOR_LABS` | README、`assets/gen.py`、`hub_shell.html` 胶囊 | check_copy「中枢实验台胶囊」 |
 | 四份体积 | `src/*.html` 与 `dist/*.html` 实际字节 | `DEVELOPING.md` 体积块 | `build/gen_sizes.py` 生成，块内手改无效 |
 

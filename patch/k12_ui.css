@@ -656,3 +656,34 @@ body.k12-proj .k12-band { position: static; }
   font-weight: 600;
   user-select: none;
 }
+
+/* 关联篇目折叠（其余篇目收进 details，首屏只留核心） */
+.qr-more {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(128, 128, 128, 0.25);
+  padding-top: 8px;
+}
+.qr-more > summary {
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.06);
+  margin-bottom: 6px;
+}
+.qr-more > summary:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+[data-theme="dark"] .qr-more > summary {
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.05);
+}
+[data-theme="dark"] .qr-more > summary:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.qr-more[open] > summary {
+  margin-bottom: 8px;
+}
