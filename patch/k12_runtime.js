@@ -66,7 +66,7 @@
   nav.className = 'k12-nav';
   nav.setAttribute('aria-label', 'K-12 学段导航');
   var navItems = [
-    ['p', '小学 94'], ['j', '初中 83'], ['s', '高中 38']
+    ['p', '小学 __N_P__'], ['j', '初中 __N_J__'], ['s', '高中 __N_S__']
   ].map(function (x) {
     var st = x[0];
     var cur = st === STAGE;
@@ -80,7 +80,7 @@
     'aria-haspopup="dialog" title="公式与术语速查">∑ 速查</button>';
   nav.innerHTML = '<div class="k12-nav-in">' +
     '<span class="k12-nav-brand">K-12 数学</span>' + navItems + qrBtn + resBtn +
-    '<a class="k12-nav-hub" href="index.html">总览 215</a>' +
+    '<a class="k12-nav-hub" href="index.html">总览 __N_ALL__</a>' +
     '</div>';
   document.body.insertBefore(nav, document.body.firstChild);
 

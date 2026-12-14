@@ -59,7 +59,7 @@ function showToast(msg) {
   toastTimer = setTimeout(function () { t.classList.remove('is-on'); }, 2400);
 }
 
-/* ---------- 掌握度（白名单口径 94 + 83 + 38 = 215，支持 JSON 跨端备份/恢复） ---------- */
+/* ---------- 掌握度（白名单口径 = 三学段核心篇数之和，支持 JSON 跨端备份/恢复） ---------- */
 (function () {
   var set = { p: new Set(), j: new Set(), s: new Set() };
   K12.items.forEach(function (x) { set[x.st].add(x.id); });
@@ -86,7 +86,7 @@ function showToast(msg) {
       el('prog-' + st + '-txt').textContent = n + ' / ' + all;
       el('prog-' + st + '-bar').style.width = (all ? Math.round(n / all * 100) : 0) + '%';
     });
-    el('total-pill').innerHTML = '已掌握 <b>' + total + '</b> / 215';
+    el('total-pill').innerHTML = '已掌握 <b>' + total + '</b> / __N_ALL__';
     return total;
   }
   renderProgress();
@@ -127,7 +127,7 @@ function showToast(msg) {
             }
           });
           var total = renderProgress();
-          showToast('进度已恢复：当前已掌握 ' + total + ' / 215');
+          showToast('进度已恢复：当前已掌握 ' + total + ' / __N_ALL__');
         } catch (e) {
           showToast('导入失败：请选择本站点导出的进度 JSON 文件');
         }
@@ -469,14 +469,14 @@ function runSearch(q) {
 
   hits.sort(function (a, b) { return b.score - a.score || a.it.lv - b.it.lv; });
 
-  // 导读 / 公式速查 / 术语表不属于 215 知识点，但用户会搜这些词
+  // 导读 / 公式速查 / 术语表不属于核心知识点，但用户会搜这些词
   var auxHits = AUX.filter(function (a) {
     return (a.t + ' ' + (a.v || '') + ' ' + (a.q || '')).toLowerCase().indexOf(ql) >= 0;
   }).slice(0, 4);
 
   if (!hits.length && !auxHits.length) {
     sRes.innerHTML = '<div class="sr-head"><span>「' + esc(q) +
-      '」在 215 篇的标题、本质、关键词里都没命中。试试搜更短的核心词，如『平移』『函数』；冷门例题原文请进对应学段站用站内搜索。</span></div>';
+      '」在 __N_ALL__ 篇的标题、本质、关键词里都没命中。试试搜更短的核心词，如『平移』『函数』；冷门例题原文请进对应学段站用站内搜索。</span></div>';
     activeSrIdx = -1; setSrOpen(true);
     return;
   }

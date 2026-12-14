@@ -5,9 +5,14 @@
     python build/build.py --check        已挂接，构建校验时自动跑
 
 口径：每个对外数字都能回到 build/data/*.json 或 src/*.html 的真相源。
-本脚本从真相源现算一遍，再扫 README.md 与 assets/gen.py 里的对外表述；
-只要对不上就报错退出 1。这样审计 P0（「原创配图 690」）与 P1（体积表过时）
-这类漂移，下次一跑就能被拦住。
+本脚本从真相源现算一遍，再扫 README.md、assets/gen.py 与 patch/hub_shell.html
+里的对外表述；只要对不上就报错退出 1。这样审计 P0（「原创配图 690」）与 P1
+（体积表过时）这类漂移，下次一跑就能被拦住。
+
+中枢首页与资源附录的篇数一律由 build.py 按 k12.json 注入
+（__N_ALL__ / __N_P__ / __N_J__ / __N_S__ / __N_BRIDGE__），模板里出现
+硬编码的 215 / 216 / 94 会被直接判红——2026-12-14 加第 216 篇时正是这里漏了
+11 处，线上首页还写着「215 篇」「0 / 94」。
 
 不联网、不改文件，只读。
 """
@@ -146,12 +151,15 @@ def expectations(f):
     E.append(('速查 初中公式', f['formula_j'], [(rd, r'初中\s*\d+\s*/\s*(\d+)，高中')]))
     E.append(('速查 高中术语', f['term_s'], [(rd, r'高中\s*(\d+)\s*/\s*\d+。')]))
     E.append(('速查 高中公式', f['formula_s'], [(rd, r'高中\s*\d+\s*/\s*(\d+)。')]))
+    # 中枢首页里的实验台胶囊仍是字面量（不随篇数变），一并纳入对账
+    E.append(('中枢实验台胶囊', f['lab'], [('patch/hub_shell.html', r'<b>(\d+)</b>\s*套实验台')]))
     return E
 
 
 def check():
     f = facts()
-    texts = {k: copy_text(k) for k in ('README.md', 'assets/gen.py')}
+    texts = {k: copy_text(k) for k in ('README.md', 'assets/gen.py',
+                                       'patch/hub_shell.html')}
     fails, rows = [], []
     for name, want, pats in expectations(f):
         seen = []
@@ -198,6 +206,37 @@ def check():
             if re.search(r'勿称|不是|不可称|非|勿写|禁|不得|失实', ctx):
                 continue
             fails.append('%s 出现失实措辞「原创配图 690」（高中 492 为原作者素材）' % fn)
+
+    # P0：中枢首页与资源附录的篇数口径只能走 __N_*__ 注入
+    # 2026-12-14：加到第 216 篇时，hub_shell.html 的 7 处 215 / 3 处 94、
+    # resources.json 的 1 处全漏改，线上首页仍写「215 篇」「0 / 94」。
+    for rel in ('patch/hub_shell.html', 'patch/hub_app.js',
+                'patch/k12_runtime.js', 'build/data/resources.json'):
+        t = copy_text(rel)
+        for m in re.finditer(r'(?<![\d.])(?:215|216|94)(?![\d.])', t):
+            line = t.count('\n', 0, m.start()) + 1
+            fails.append('%s 第 %d 行硬编码篇数「%s」，应改用 __N_ALL__ / __N_P__ 占位符'
+                         % (rel, line, m.group(0)))
+
+    for fn in ('index.html', 'primary.html', 'junior.html', 'senior.html',
+               'showcase.html'):
+        t = copy_text('dist/' + fn)
+        if t and '__N_' in t:
+            fails.append('dist/%s 残留未替换的口径占位符 __N_*__' % fn)
+    # 旧口径只在宣传面查：三站正文里 94、215 会作为正常数值出现（例题/公式）
+    for fn in ('index.html', 'showcase.html'):
+        t = copy_text('dist/' + fn)
+        if not t:
+            continue
+        # 旧总数 215 在宣传面上任何写法都算残留；94 只在口径短语里算（94vw 是 CSS 宽度）
+        old = re.findall(r'(?<![\d.])215(?![\d.])'
+                         r'|94\s*(?:篇|个知识点)|/\s*94(?![\d.vw])|小学\s*94', t)
+        if old:
+            fails.append('dist/%s 残留旧口径 %d 处：%s'
+                         % (fn, len(old), sorted(set(old))[:4]))
+    idx = copy_text('dist/index.html')
+    if idx and not re.search(r'%d\s*篇' % f['n'], idx):
+        fails.append('dist/index.html 找不到新总数「%d 篇」' % f['n'])
 
     # P1：体积表对照 dist 实际 KB（容差 0.3 KB）
     for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html'):

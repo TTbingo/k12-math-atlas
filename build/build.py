@@ -184,7 +184,37 @@ def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref):
     payload['qr'] = quickref
     src = read(SRC, SRC_FILE[stage])
     out = inject_site(src, stage, dump(payload), css, js, shared, has_hub)
-    return src, out
+    # res 的 sub 文案带口径占位符，随 payload 进了三站，这里一并落数
+    return src, apply_counts(out, count_tokens(k12), OUT_FILE[stage])
+
+
+# ---------------------------------------------------------------- 口径注入
+
+def count_tokens(k12):
+    """对外篇数/桥数的唯一来源：k12.json 现算，模板里只写占位符。
+
+    2026-12-14 教训：加到第 216 篇时，patch/hub_shell.html 的 7 处 215、
+    3 处 94 与 resources.json 的 1 处全漏改，线上首页仍写「215 篇」「0 / 94」。
+    模板里一旦出现硬编码总数，check_copy 会直接拦下，加第 217 篇不会再漏。
+    """
+    items = k12['items']
+    per = {st: sum(1 for it in items if it['st'] == st) for st in STAGES}
+    return {
+        '__N_ALL__': str(len(items)),
+        '__N_P__': str(per['p']),
+        '__N_J__': str(per['j']),
+        '__N_S__': str(per['s']),
+        '__N_BRIDGE__': str(len(k12['bridges'])),
+    }
+
+
+def apply_counts(text, tok, where):
+    for k, v in tok.items():
+        text = text.replace(k, v)
+    left = sorted(set(re.findall(r'__N_[A-Z]+__', text)))
+    if left:
+        raise SystemExit('%s 有未定义的口径占位符：%s' % (where, left))
+    return text
 
 
 # ---------------------------------------------------------------- 中枢
@@ -204,9 +234,11 @@ def build_hub(k12, corpus, aux, res, quickref):
     for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__'):
         if token in app:
             raise SystemExit('hub 占位符未替换干净：%s' % token)
-    return (shell.replace('__STYLE__', style)
+    html = (shell.replace('__STYLE__', style)
             .replace('__SHARED__', read(PATCH, 'shared_qr.js'))
             .replace('__APP__', app))
+    # 口径占位符放在最后一步替换：resources.json 的文案是随 __RES__ 进 app 的
+    return apply_counts(html, count_tokens(k12), 'index.html')
 
 
 # ---------------------------------------------------------------- 校验
@@ -390,7 +422,8 @@ def main(argv):
         raise SystemExit('quickref 结构校验失败（先跑 gen_quickref.py）')
     mif, res = load_extras(k12)
     css = read(PATCH, 'k12_ui.css')
-    js = read(PATCH, 'k12_runtime.js')
+    js = apply_counts(read(PATCH, 'k12_runtime.js'), count_tokens(k12),
+                      'k12_runtime.js')
     shared = read(PATCH, 'shared_qr.js')
 
     os.makedirs(DIST, exist_ok=True)
