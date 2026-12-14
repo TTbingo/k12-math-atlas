@@ -18,6 +18,10 @@
   （数与运算 / 图形与几何…），glossary_extra 的「性质」分类另存 cat，
   两者语义不同，不共用字段。
 
+  学段分义是「稀疏覆写」：只有概念真发生跃迁的词才写 defn_by {p|j|s}，
+  没写到的学段回落到 defn（所以 defn 必须是能独立看懂的全貌说法）。
+  5 条超纲词另带 tag（高阶拓展徽章），避免初中生误以为必考。
+
 产物 build/data/quickref.json 由 build.py 注入到三站 payload 与中枢。
 一次性脚本：产物入库，构建不依赖解压正文。
 
@@ -330,16 +334,41 @@ def merge(terms_hs, forms_hs, terms_pj, forms_pj):
 
 
 
-def backfill_extra_defs(terms):
-    """从 build/data/glossary_extra.json 回填缺失的术语独立定义与通俗解释。
+STAGE_KEYS = ('p', 'j', 's')
 
-    只补没有 defn 的词，已有定义（小初 59 条）一律不动，避免覆盖人工校对过的文本。
+
+def _text_ok(w, field, s, minlen):
+    """术语文案的通用体检：长度、LaTeX、实体、裸上下标、尖括号。"""
+    if not isinstance(s, str) or len(s.strip()) < minlen:
+        raise SystemExit('glossary_extra「%s」的 %s 少于 %d 字' % (w, field, minlen))
+    if '\\' in s or '$' in s:
+        raise SystemExit('glossary_extra「%s」的 %s 仍含 LaTeX' % (w, field))
+    if re.search(r'&[a-zA-Z#0-9]+;', s):
+        raise SystemExit('glossary_extra「%s」的 %s 含 HTML 实体' % (w, field))
+    if re.search(r'[\^_]', s):
+        raise SystemExit('glossary_extra「%s」的 %s 含裸 ^/_ 上下标' % (w, field))
+    # 注意：< 和 > 在这里是合法的数学比较符（单调性 x₁ < x₂），
+    # 只拦真正的标签开头（<b、</、<!），渲染层 esc() 会把比较符转成 &lt; &gt;
+    if re.search(r'<[a-zA-Z/!]', s):
+        raise SystemExit('glossary_extra「%s」的 %s 含 HTML 标签' % (w, field))
+
+
+def backfill_extra_defs(terms):
+    """从 build/data/glossary_extra.json 回填缺失的术语独立定义、学段分义与拓展标签。
+
+    只补没有 defn 的词，已有定义（小初 59 条）一律不动，避免覆盖人工校对过的文本；
+    defn_by / tag 则无条件套到命中的词上（小初条目也可能需要分义）。
     cat 是「性质」分类（核心概念 / 定理与不等式…），与 d「领域」不是一套东西，
     单独放 cat，不写进 d。
+
+    三条体检（任一不过就中止，产物不落盘）：
+    - defn_by 的键只能是 p / j / s，每档 ≥ 20 字，符号规则同 defn
+    - 带 defn_by 的词必须自己有 defn：抽屉在任何学段都要有兜底说法
+    - tag 是单行短标签（≤ 40 字），不能含 HTML
     """
     p = os.path.join(DATA, 'glossary_extra.json')
     if not os.path.exists(p):
-        return 0
+        return 0, 0, 0
     extra = json.load(io.open(p, encoding='utf-8'))
     items = extra.get('items') or []
     ws = [x.get('w') for x in items]
@@ -347,29 +376,44 @@ def backfill_extra_defs(terms):
     if dup:
         raise SystemExit('glossary_extra 词条重复：%s' % dup[:5])
     for x in items:
-        blob = (x.get('defn') or '') + (x.get('use') or '')
+        w = x.get('w')
         if not (x.get('defn') or '').strip() or not (x.get('use') or '').strip():
-            raise SystemExit('glossary_extra「%s」缺 defn 或 use' % x.get('w'))
-        if '\\' in blob or '$' in blob:
-            raise SystemExit('glossary_extra「%s」仍含 LaTeX' % x.get('w'))
-        if re.search(r'&[a-zA-Z#0-9]+;', blob):
-            raise SystemExit('glossary_extra「%s」含 HTML 实体' % x.get('w'))
-        if re.search(r'[\^_]', blob):
-            raise SystemExit('glossary_extra「%s」含裸 ^/_ 上下标' % x.get('w'))
+            raise SystemExit('glossary_extra「%s」缺 defn 或 use' % w)
+        _text_ok(w, 'defn', x.get('defn'), 20)
+        _text_ok(w, 'use', x.get('use'), 10)
+        by = x.get('defn_by') or {}
+        if by:
+            bad = sorted(set(by) - set(STAGE_KEYS))
+            if bad:
+                raise SystemExit('glossary_extra「%s」的 defn_by 含非法学段键 %s'
+                                 % (w, bad))
+            for k, v in by.items():
+                _text_ok(w, 'defn_by[%s]' % k, v, 20)
+        if x.get('tag'):
+            tg = x['tag']
+            if len(tg.strip()) > 40 or '\n' in tg:
+                raise SystemExit('glossary_extra「%s」的 tag 超过 40 字或含换行' % w)
+            if re.search(r'[<>]', tg) or re.search(r'&[a-zA-Z#0-9]+;', tg):
+                raise SystemExit('glossary_extra「%s」的 tag 含 HTML' % w)
     by_w = {x['w']: x for x in items}
-    filled = 0
+    filled = staged = tagged = 0
     for t in terms:
-        if t.get('defn'):
-            continue
         hit = by_w.get(t.get('w'))
         if not hit:
             continue
-        t['defn'] = hit['defn']
-        t['use'] = hit['use']
-        if not t.get('cat') and hit.get('cat'):
-            t['cat'] = hit['cat']
-        filled += 1
-    return filled
+        if not t.get('defn'):
+            t['defn'] = hit['defn']
+            t['use'] = hit['use']
+            if not t.get('cat') and hit.get('cat'):
+                t['cat'] = hit['cat']
+            filled += 1
+        if hit.get('defn_by'):
+            t['defn_by'] = dict(hit['defn_by'])
+            staged += 1
+        if hit.get('tag'):
+            t['tag'] = hit['tag']
+            tagged += 1
+    return filled, staged, tagged
 
 
 def main(argv=None):
@@ -378,7 +422,7 @@ def main(argv=None):
     bodies = senior_bodies()
     t_pj, f_pj = glossary_pj()
     data, merged = merge(terms(bodies), formulas(bodies), t_pj, f_pj)
-    filled_extra = backfill_extra_defs(data['terms'])
+    filled_extra, staged_n, tagged_n = backfill_extra_defs(data['terms'])
     k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
     fixed = refine_stages(data['terms'], k12['items'], set(appendix_b(bodies)))
     path = os.path.join(DATA, 'quickref.json')
@@ -414,7 +458,12 @@ def main(argv=None):
              sum(1 for t in data['terms'] if t.get('en'))))
     print('  学段重标 %d 条' % fixed)
     no_def = [t['w'] for t in data['terms'] if not t.get('defn')]
-    print('  补充定义回填 %d 条，剩余无定义 %d 条' % (filled_extra, len(no_def)))
+    print('  补充定义回填 %d 条（学段分义 %d 条，拓展标签 %d 条），剩余无定义 %d 条'
+          % (filled_extra, staged_n, tagged_n, len(no_def)))
+    # 分义只在有兜底说法时才有意义：某学段缺档时会回落到 defn，不能是空的
+    orphan = [t['w'] for t in data['terms'] if t.get('defn_by') and not t.get('defn')]
+    if orphan:
+        raise SystemExit('!! 这些术语有 defn_by 却没有 defn 兜底：%s' % orphan[:5])
     if no_def:
         # 产物已落盘（空定义只是体验缺口，不阻断构建），但退出码非 0 提醒补齐
         raise SystemExit('!! 仍有 %d 条术语缺少独立定义：%s\n'

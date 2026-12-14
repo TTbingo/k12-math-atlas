@@ -298,6 +298,29 @@ def check_quickref(qr):
                if t.get('cat') and t['cat'] not in cats]
     if bad_cat:
         fails.append('术语 cat 分类不在约定集合内：%s' % bad_cat[:5])
+    # 学段分义是稀疏覆写：键只能 p/j/s，每档要能独立当一段话说；
+    # 缺档时抽屉会回落到 defn，所以 defn 也必须在（gen_quickref 已先拦一道）
+    for t in terms:
+        by = t.get('defn_by')
+        if not by:
+            continue
+        w = t.get('w')
+        bad_keys = sorted(set(by) - {'p', 'j', 's'})
+        if bad_keys:
+            fails.append('术语「%s」defn_by 含非法学段键：%s' % (w, bad_keys))
+        for k, v in by.items():
+            if len((v or '').strip()) < 20:
+                fails.append('术语「%s」defn_by[%s] 少于 20 字' % (w, k))
+            if re.search(r'<[a-zA-Z/]', v or ''):
+                fails.append('术语「%s」defn_by[%s] 残留标签' % (w, k))
+        # 分义只覆盖单学段时，其他学段靠 defn 兜底；defn 缺失就是空抽屉
+        if not t.get('defn'):
+            fails.append('术语「%s」有 defn_by 却没有 defn 兜底' % w)
+    # 高阶拓展徽章：单行短语，不许塞整段话或 HTML
+    bad_tag = ['%s:%s' % (t.get('w'), t['tag'][:16]) for t in terms
+               if t.get('tag') and (len(t['tag']) > 40 or re.search(r'[<>\n]', t['tag']))]
+    if bad_tag:
+        fails.append('术语 tag 超长或含 HTML：%s' % bad_tag[:5])
     return fails
 
 

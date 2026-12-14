@@ -604,3 +604,55 @@ body.k12-proj .k12-band { position: static; }
 .k12-dr-body .m-ub-top, .k12-refs .m-ub-top { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
 .k12-dr-body .m-ub-bot, .k12-refs .m-ub-bot { font-size: 0.76em; opacity: 0.7; }
 .k12-dr-body .m-tag, .k12-refs .m-tag { float: right; opacity: 0.65; font-size: 0.85em; }
+
+/* ===== 术语稀疏学段分义与高阶拓展标签 ===== */
+.qr-tag {
+  display: inline-block;
+  margin: 4px 0 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a3412;
+  background: rgba(234, 88, 12, 0.12);
+  border: 1px solid rgba(234, 88, 12, 0.28);
+}
+[data-theme="dark"] .qr-tag {
+  color: #fdba74;
+  background: rgba(251, 146, 60, 0.16);
+  border-color: rgba(251, 146, 60, 0.34);
+}
+.qr-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  border-top: 1px dashed rgba(128, 128, 128, 0.22);
+}
+.qr-step:first-of-type { border-top: none; padding-top: 2px; }
+.qr-step-b {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+.qr-b-p { background: rgba(16, 185, 129, 0.15); color: #047857; }
+.qr-b-j { background: rgba(59, 130, 246, 0.15); color: #1d4ed8; }
+.qr-b-s { background: rgba(139, 92, 246, 0.15); color: #6d28d9; }
+[data-theme="dark"] .qr-b-p { color: #6ee7b7; }
+[data-theme="dark"] .qr-b-j { color: #93c5fd; }
+[data-theme="dark"] .qr-b-s { color: #c4b5fd; }
+.qr-evo {
+  margin: 8px 0 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid rgba(128, 128, 128, 0.18);
+  font-size: 13px;
+}
+.qr-evo summary {
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}

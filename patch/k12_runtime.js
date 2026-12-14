@@ -197,6 +197,8 @@
      - 数据 D.qr 来自 build/data/quickref.json（205 术语 + 435 公式，含小初 103 条）
      - 高中术语释义来自数据自带的 defn/use（205/205 已补全），不再回查 IM[k].s/e；
        小初条目同样用数据自带 defn/use
+     - 14 条概念跃迁词带 defn_by：先显示本站学段那一档，其余学段折叠成
+       「查看其他学段如何定义」；5 条超纲词带 tag 徽章，提示不是本学段考点
      - 默认展示全量手册（205 术语 / 435 公式），与高中「打开就是完整手册」一致；
        「本学段」是可选筛子，点一下才收窄，不是默认。
      - 正文 DOM 一行不动；跳转沿用 openPoint / 跨文件锚点
@@ -268,10 +270,13 @@
     if (qrState.tab === 't') {
       var ts = QR.terms.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) {
         if (!qrVisible(x.t)) return false;
-        return hit(x.t.w) || hit(x.t.en) || hit(x.t.defn);
+        return hit(x.t.w) || hit(x.t.en) || hit(x.t.defn) || hit(x.t.use) ||
+          ['p', 'j', 's'].some(function (k) {
+            return x.t.defn_by && hit(x.t.defn_by[k]);
+          });
       });
       return tabs + '<div class="qr-hint">' +
-        (q ? '命中 ' + ts.length + ' 条术语' + syn : '输入术语或英文名，点一条看释义与关联篇目') + '</div>' +
+        (q ? '命中 ' + ts.length + ' 条术语' + syn : '输入术语、英文名或释义关键词，点一条看释义与关联篇目') + '</div>' +
         (ts.length ? ts.map(qrTermRow).join('') : '<p class="k12-empty">没有匹配的术语</p>');
     }
     var fs = QR.formulas.map(function (f, i) { return { f: f, i: i }; }).filter(function (x) {
@@ -292,19 +297,38 @@
   }
   function qrTermDetail(t) {
     var meta = '';
+    if (t.tag) meta += '<div class="qr-tag">' + esc(t.tag) + '</div>';
     if (t.src === 'pj') meta += '<div class="qr-meta">学段 <b>' + esc(stageName(t.st[0])) +
       '</b> · ' + esc(t.d || '') + '</div>';
+    else if (t.cat) meta += '<div class="qr-meta">分类 <b>' + esc(t.cat) + '</b></div>';
     if (t.en) meta += '<div class="qr-meta">英文名 <b>' + esc(t.en) + '</b></div>';
     if (t.h) meta += '<div class="qr-meta">首次定义 <b>' + esc(chTitle(t.h)) +
       (t.p ? ' · ' + esc(t.p) + ' 节' : '') + '</b></div>';
-    var defn = t.defn ? '<div class="qr-box"><strong>是什么</strong>' + esc(t.defn) + '</div>' : '';
-    var use = t.use ? '<div class="qr-box"><strong>怎么用</strong>' + esc(t.use) + '</div>' : '';
-    var note = t.defn
+    // 先给本站学段自己的说法（没有分义档时回落到 defn），其余学段折叠在下面
+    var curK = (t.defn_by && t.defn_by[STAGE]) ? STAGE : '';
+    var curDef = (curK && t.defn_by[curK]) || t.defn;
+    var defn = curDef
+      ? '<div class="qr-box"><strong>' + (curK ? '是什么（' + esc(stageName(curK)) + '）' : '是什么') +
+        '</strong>' + esc(curDef) + '</div>'
+      : '';
+    var evo = '';
+    if (t.defn_by) {
+      var ord = ['p', 'j', 's'], ci = ord.indexOf(STAGE);
+      var steps = ord.filter(function (k) { return k !== STAGE && t.defn_by[k]; }).map(function (k) {
+        var lbl = ord.indexOf(k) > ci ? '↗ ' + stageName(k) + '进阶' : '↙ ' + stageName(k) + '起点';
+        return '<div class="qr-step"><span class="qr-step-b qr-b-' + k + '">' + esc(lbl) +
+          '</span><span>' + esc(t.defn_by[k]) + '</span></div>';
+      }).join('');
+      if (steps) evo = '<details class="qr-evo"><summary>查看其他学段如何定义「' +
+        esc(t.w) + '」</summary>' + steps + '</details>';
+    }
+    var use = t.use ? '<div class="qr-box"><strong>通俗理解 / 怎么用</strong>' + esc(t.use) + '</div>' : '';
+    var note = curDef
       ? '<div class="qr-hint">共 ' + (t.a || []).length + ' 篇关联；点一篇直达原文</div>'
       : '<div class="qr-hint">释义取自下列篇目的「核心本质」（作者手写），共 ' +
         (t.a || []).length + ' 篇关联；点一篇直达原文</div>';
     return '<button class="qr-back" type="button" data-act="back">← 返回术语列表</button>' +
-      '<h3 class="k12-dr-title">' + esc(t.w) + '</h3>' + meta + defn + use + note +
+      '<h3 class="k12-dr-title">' + esc(t.w) + '</h3>' + meta + defn + evo + use + note +
       (t.a || []).map(qrArt).join('');
   }
   function qrFormDetail(f) {
