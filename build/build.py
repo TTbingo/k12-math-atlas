@@ -358,6 +358,12 @@ def check_copy():
     return cc.check()
 
 
+def check_sizes():
+    """DEVELOPING.md 体积块与实际文件对账（build/gen_sizes.py）。"""
+    import gen_sizes
+    return gen_sizes.check()
+
+
 def check_kw_coverage(k12, corpus):
     """关键词覆盖率：kw 是作者手工标注的，覆盖不到就等于搜不到"""
     total = hit = 0
@@ -402,7 +408,8 @@ def main(argv):
         for n in notes:
             print('  ' + n)
         copy_fails = check_copy()
-        if fails or copy_fails:
+        size_fails = check_sizes()
+        if fails or copy_fails or size_fails:
             if fails:
                 print('!! 校验失败：')
                 for f in fails:
@@ -450,6 +457,9 @@ def main(argv):
              len(mif.get('p', {})) + len(mif.get('j', {}))))
 
     if not only:
+        # 体积块按产物现算重写；必须在 check_copy 之前，否则校验的是旧块
+        import gen_sizes
+        gen_sizes.write()
         fails, notes = check_outputs(k12, corpus)
         total, hit, miss = check_kw_coverage(k12, corpus)
         print('校验：')

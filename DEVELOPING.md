@@ -170,16 +170,56 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ## 体积
 
+<!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2488.0 KB | 2915.5 KB | +427.5 KB |
+| primary.html | 2511.0 KB | 2915.5 KB | +404.5 KB |
 | junior.html | 2054.8 KB | 2461.2 KB | +406.4 KB |
 | senior.html | 3199.6 KB | 3592.5 KB | +392.9 KB |
-| index.html | 340.0 KB | 581.5 KB | +241.5 KB |
+| index.html | — | 581.5 KB | — |
 
-增量全部是内嵌数据（216 篇快照 + 187 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 约 164 KB，四份产物各带一份，代价是每站 +380 KB 左右。
+增量全部是内嵌数据（216 篇快照 + 187 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 164.2 KB，四份产物各内嵌一份。
 
-中枢多出的 236.9 KB 换来：关键词覆盖从 37.6% 补到 100%、高中导读/附录 12 条可搜（标「速查」）、片段不再切在词中间、资源附录区块、同款速查抽屉。
+中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
+<!-- AUTO:sizes:end -->
+
+## 对外事实登记（复述点清单）
+
+同一个事实会被复述到很多地方。2026-12-14 复盘统计：216 篇这个数字在 7 个文件里各有一份，
+其中 3 个（`hub_shell.html`、`hub_app.js`、`k12_runtime.js`）不在任何校验范围内，
+加第 216 篇时全部漏改，线上首页连「0 / 94」都还在。
+
+所以每个对外数字都必须在这里登记「真相源 / 复述点 / 怎么守」。**新增数字先登记，再写文案。**
+
+| 事实 | 真相源 | 复述点 | 守门方式 |
+|---|---|---|---|
+| 篇数 216（95/83/38） | `k12.json` → `items` 按 `st` 计数 | README、showcase、`assets/gen.py`、`hub_shell.html`、`hub_app.js`、`k12_runtime.js`、`resources.json` | 模板写 `__N_ALL__`/`__N_P__`/`__N_J__`/`__N_S__` 由 `build.py` 注入；`check_copy.py` 禁模板里出现 215/216/94 字面量 |
+| 跨学段桥 187（84/93/10） | `k12.json` → `bridges` 端点配对 | 同上 | `__N_BRIDGE__` + check_copy 三项 |
+| 例题 1583（695/262/626） | 小初 `POINTS[].ex`、高中 `<strong>例 N</strong>` | README、`assets/gen.py` | check_copy 对账 |
+| 内嵌配图 692（116/84/492） | 小初 `POINTS[].md` 槽位、高中 `<figure>` | README、`assets/gen.py` | 冻结 src 内是压缩数据，Python 侧取不到，降级为「分项和 = 总数」双向一致 |
+| 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
+| 实验台 90（30/30/30） | 小初 `LAB_META`、高中 `SENIOR_LABS` | README、`assets/gen.py`、`hub_shell.html` 胶囊 | check_copy「中枢实验台胶囊」 |
+| 四份体积 | `src/*.html` 与 `dist/*.html` 实际字节 | `DEVELOPING.md` 体积块 | `build/gen_sizes.py` 生成，块内手改无效 |
+
+三条硬规则：
+
+1. **渲染模板不写字面量**。`patch/*.html`、`patch/*.js`、`build/data/resources.json` 里出现的对外数字一律用 `__N_*__`，`build.py` 构建时替换；占位符拼错会让构建直接中止。
+2. **全称量词先跑覆盖率**。「每篇 / 所有 / 全部 / 都」这类断言写下之前，先用数据跑一遍统计——历史上「每篇都有向下溯源」实际只有 78 篇，「690 张原创配图」实际有 492 张是他人的。
+3. **「命中条」不是「命中篇」**。搜索按语料分块计数，一篇可能命中多块；对外说篇数还是条数必须先看界面实际显示。
+
+## 校验与守门
+
+```bash
+python build/build.py           # 构建；顺手重写 DEVELOPING 的体积块
+python build/build.py --check   # 结构 + 30 项数字对账 + 体积块一致性
+python build/verify_live.py     # 发布后：双端五页 md5 比对
+```
+
+三个已经付过代价的坑，不要再踩：
+
+- **`--check` 不写产物**。改完源码直接跑 `--check` 再去看 `dist/`，看的是上一版。必须先跑无参 `build.py`。
+- **Pages 的 `max-age=600` + 同位替换**。215→216、94→95、186→187 都是同位数字，产物字节数一模一样，靠体积判断新旧必然误判。只认 md5，`verify_live.py` 会带 `?v=<时间戳>` 绕缓存。
+- **workbuddy.host 的子页有门禁**。直访 `/primary.html` 返回 403，要先开 `?sharecode=` 首页种 `__wb_rsc` cookie；`verify_live.py` 已内置这一步，三站「复制本节链接」发给新访客时也要考虑这个限制。
 
 ## 其他实现约定
 
