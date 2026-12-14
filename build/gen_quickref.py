@@ -284,24 +284,33 @@ def refine_stages(terms, items, appb):
       1. 词在附录 B（作者手写术语表）→ 加 's'
       2. 词出现在某学段篇目的**标题**里 → 加该学段（标题命中精度高，
          正文子串命中会带出「复数 → 1~20 的认识」这种噪声，不用）
-      3. 原判纯 ['s']、却一篇文章都不在高中、又不在附录 B → 去掉 's'
+      3. 词带 defn_by 的学段键 → 加该学段。写得出该学段专属定义，就是该
+         学段的硬证据；漏并会让「只看本学段」把词筛掉（词明明有本站释义
+         却搜不到，2026-12-14 报的 8 个「词×学段」组合就是这么漏的）
+      4. 原判纯 ['s']、却一篇文章都不在高中、又不在附录 B → 去掉 's'
     其余情况一律保留原标记，宁可多标不漏标。
     """
     meta = {it['k']: (it['t'], it['st']) for it in items}
     changed = 0
     for t in terms:
         w, a, old = t['w'], t.get('a', []), list(t['st'])
+        # 3. 手写分义档本身就是学段证据；键在 backfill_extra_defs 已校验过，
+        #    这里再与 STAGE_KEYS 取交，防止别处塞进来的词条绕过体检。
+        by = {k for k in (t.get('defn_by') or {}) if k in STAGE_KEYS}
         has_s = any(k.startswith('s:') for k in a)
         if not has_s:
             # 一篇高中篇目都不沾的词不可能是高中词（附录 B 收录了它也不行，
             # 那只说明它在术语表的「前置概念」位置上出现过）。
+            # 例外：defn_by 写了 's' 档，说明作者确认它有高中说法（如拐点
+            # 的「二阶导数变号」），该站要能查到——只是没有本站关联篇目。
             got = {meta[k][1] for k in a if k in meta and meta[k][1] in ('p', 'j')}
+            got |= by
             new = sorted(got, key=STAGE_ORDER.index) if got else ['p']
             if new != old:
                 t['st'] = new
                 changed += 1
             continue
-        got = set(old)
+        got = set(old) | by
         if w in appb:
             got.add('s')
         for k in a:
@@ -508,22 +517,35 @@ def main(argv=None):
     filled_extra, staged_n, tagged_n = backfill_extra_defs(data['terms'])
     k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
     fixed = refine_stages(data['terms'], k12['items'], set(appendix_b(bodies)))
+    # 分义档必须落在该词的学段标记内：否则「只看本学段」会把「有本站专属
+    # 定义」的词筛掉（前后端各按 st 过滤，这是唯一可见性判据）。
+    miss = [(t['w'], k) for t in data['terms'] for k in (t.get('defn_by') or {})
+            if k not in (t.get('st') or [])]
+    if miss:
+        raise SystemExit('!! defn_by 的学段键没并进 st，该学段搜不到：%s' % miss[:6])
     pj_nodes_by_w = {t['w']: set(t.get('a') or []) for t in t_pj}
     with_core, core_links, total_links, screen = rank_term_articles(
         data['terms'], k12['items'], pj_nodes_by_w)
     path = os.path.join(DATA, 'quickref.json')
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）
-    def bad(s):
-        return isinstance(s, str) and '\\' in s
+    # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）。
+    # 必须递归——只判 isinstance(v, str) 会跳过 defn_by 这种嵌套字典，
+    # 分义档里的转义就成了门禁盲区（14 条现测 0 泄漏，但增补分义时拦不住）。
+    def latex_paths(v, path=''):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                for h in latex_paths(x, '%s[%s]' % (path, k)):
+                    yield h
+        elif isinstance(v, str) and '\\' in v:
+            yield path or '?'
     for t in data['terms']:
-        for v in t.values():
-            if bad(v):
-                raise SystemExit('!! 术语 %s 含 LaTeX 反斜杠' % t.get('w'))
+        hit = next(latex_paths(t), None)
+        if hit:
+            raise SystemExit('!! 术语 %s 的 %s 含 LaTeX 反斜杠' % (t.get('w'), hit))
     for f in data['formulas']:
-        for v in f.values():
-            if bad(v):
-                raise SystemExit('!! 公式 %s 含 LaTeX 反斜杠' % f.get('c'))
+        hit = next(latex_paths(f), None)
+        if hit:
+            raise SystemExit('!! 公式 %s 的 %s 含 LaTeX 反斜杠' % (f.get('c'), hit))
     if check:
         # 幂等门禁：改了 glossary_extra / glossary_pj 却忘了重跑本脚本时，
         # 产物还是旧的，CI 必须能发现。这里只重算不落盘。

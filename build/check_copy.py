@@ -86,11 +86,21 @@ def facts():
     for st in 'pjs':
         f['term_' + st] = sum(1 for t in qr['terms'] if st in t.get('st', []))
         f['formula_' + st] = sum(1 for x in qr['formulas'] if st in x.get('st', []))
-    # 硬约束：JSON 文案值不得含 LaTeX 反斜杠（扫值不扫 JSON 转义串）
+    # 硬约束：JSON 文案值不得含 LaTeX 反斜杠（扫值不扫 JSON 转义串）。
+    # 必须递归扫嵌套字典：defn_by 是 dict，只判 str 会把分义档漏成盲区。
+    def latex_path(v, path=''):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                h = latex_path(x, '%s[%s]' % (path, k))
+                if h:
+                    return h
+            return ''
+        return path if isinstance(v, str) and '\\' in v else ''
     for rec in qr['terms'] + qr['formulas']:
-        for v in rec.values():
-            if isinstance(v, str) and '\\' in v:
-                raise SystemExit('!! quickref 文案含 LaTeX 反斜杠：%s' % str(rec)[:80])
+        hit = latex_path(rec)
+        if hit:
+            raise SystemExit('!! quickref 文案含 LaTeX 反斜杠（%s）：%s'
+                             % (hit, str(rec)[:80]))
 
     mif = load('mif.json')
     f['mif_p'], f['mif_j'] = len(mif.get('p', {})), len(mif.get('j', {}))  # 68 / 77
