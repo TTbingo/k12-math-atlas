@@ -6,19 +6,24 @@
     每行三列现成字段：公式富文本 f / 条件 c / 出处章节 ch+sec
   - 术语 149 词：build/data/terms.json（词 → 挂载篇目），这是检索补丁词表
   - 术语英文名与首次定义章节：src/senior 解压后 hs-49（附录 B · 术语表），仅交集词有
-  - 术语「释义」不另存：关联篇目的作者手写本质在 window.K12.items 里已有，
-    抽屉打开时现场查 it.s/it.e，零重复存储、零误标
+  - 术语「是什么 / 怎么用」：build/data/glossary_extra.json（146 条独立定义，
+    由 backfill_extra_defs 按 w 精确回填）。补齐后 205 条术语全部有自己的定义，
+    不再回退到「关联篇目的核心本质」；漏一条 build 就报错。
 
   - 小学/初中 103 条：build/data/glossary_pj.json（外部整理，已逐条核对 nodes 全在 k12 内）
     公式 44 条 / 术语 59 条；只取 plain 纯文本（expr 的 LaTeX 一律不进产物），
     nodes 作跳转篇目，st 标学段；与高中词表重名的 3 条做字段合并。
+
+  字段约定：defn/use 是纯文本（渲染层统一 esc）；d 只放学段内的「领域」
+  （数与运算 / 图形与几何…），glossary_extra 的「性质」分类另存 cat，
+  两者语义不同，不共用字段。
 
 产物 build/data/quickref.json 由 build.py 注入到三站 payload 与中枢。
 一次性脚本：产物入库，构建不依赖解压正文。
 
 用法：python build/gen_quickref.py
 """
-import io, os, re, json, base64, zlib, html
+import io, os, re, sys, json, base64, zlib, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -324,15 +329,60 @@ def merge(terms_hs, forms_hs, terms_pj, forms_pj):
     return {'terms': terms_hs, 'formulas': forms_hs + forms_pj}, merged
 
 
-def main():
+
+def backfill_extra_defs(terms):
+    """从 build/data/glossary_extra.json 回填缺失的术语独立定义与通俗解释。
+
+    只补没有 defn 的词，已有定义（小初 59 条）一律不动，避免覆盖人工校对过的文本。
+    cat 是「性质」分类（核心概念 / 定理与不等式…），与 d「领域」不是一套东西，
+    单独放 cat，不写进 d。
+    """
+    p = os.path.join(DATA, 'glossary_extra.json')
+    if not os.path.exists(p):
+        return 0
+    extra = json.load(io.open(p, encoding='utf-8'))
+    items = extra.get('items') or []
+    ws = [x.get('w') for x in items]
+    dup = sorted({w for w in ws if ws.count(w) > 1})
+    if dup:
+        raise SystemExit('glossary_extra 词条重复：%s' % dup[:5])
+    for x in items:
+        blob = (x.get('defn') or '') + (x.get('use') or '')
+        if not (x.get('defn') or '').strip() or not (x.get('use') or '').strip():
+            raise SystemExit('glossary_extra「%s」缺 defn 或 use' % x.get('w'))
+        if '\\' in blob or '$' in blob:
+            raise SystemExit('glossary_extra「%s」仍含 LaTeX' % x.get('w'))
+        if re.search(r'&[a-zA-Z#0-9]+;', blob):
+            raise SystemExit('glossary_extra「%s」含 HTML 实体' % x.get('w'))
+        if re.search(r'[\^_]', blob):
+            raise SystemExit('glossary_extra「%s」含裸 ^/_ 上下标' % x.get('w'))
+    by_w = {x['w']: x for x in items}
+    filled = 0
+    for t in terms:
+        if t.get('defn'):
+            continue
+        hit = by_w.get(t.get('w'))
+        if not hit:
+            continue
+        t['defn'] = hit['defn']
+        t['use'] = hit['use']
+        if not t.get('cat') and hit.get('cat'):
+            t['cat'] = hit['cat']
+        filled += 1
+    return filled
+
+
+def main(argv=None):
+    argv = argv or []
+    check = '--check' in argv
     bodies = senior_bodies()
     t_pj, f_pj = glossary_pj()
     data, merged = merge(terms(bodies), formulas(bodies), t_pj, f_pj)
+    filled_extra = backfill_extra_defs(data['terms'])
     k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
     fixed = refine_stages(data['terms'], k12['items'], set(appendix_b(bodies)))
     path = os.path.join(DATA, 'quickref.json')
-    io.open(path, 'w', encoding='utf-8').write(
-        json.dumps(data, ensure_ascii=False, separators=(',', ':')))
+    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）
     def bad(s):
         return isinstance(s, str) and '\\' in s
@@ -344,15 +394,35 @@ def main():
         for v in f.values():
             if bad(v):
                 raise SystemExit('!! 公式 %s 含 LaTeX 反斜杠' % f.get('c'))
+    if check:
+        # 幂等门禁：改了 glossary_extra / glossary_pj 却忘了重跑本脚本时，
+        # 产物还是旧的，CI 必须能发现。这里只重算不落盘。
+        old = io.open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+        if old != payload:
+            a = len(json.loads(old)['terms']) if old else 0
+            raise SystemExit('!! quickref.json 与重算结果不一致（旧 %d 词 / 新 %d 词，'
+                             '旧 %d 字节 / 新 %d 字节）。请重跑：python build/gen_quickref.py'
+                             % (a, len(data['terms']), len(old), len(payload)))
+        print('quickref.json 与重算结果一致（%d 词 / %d 行）'
+              % (len(data['terms']), len(data['formulas'])))
+    else:
+        io.open(path, 'w', encoding='utf-8').write(payload)
     print('速查数据：术语 %d 词 / 公式 %d 行 / %.1f KB'
-          % (len(data['terms']), len(data['formulas']),
-             os.path.getsize(path) / 1024))
+          % (len(data['terms']), len(data['formulas']), len(payload.encode('utf-8')) / 1024))
     print('  小初并入 %d 条，重名合并 %d 条，有英文名 %d 条'
           % (len(t_pj) + len(f_pj), merged,
              sum(1 for t in data['terms'] if t.get('en'))))
     print('  学段重标 %d 条' % fixed)
+    no_def = [t['w'] for t in data['terms'] if not t.get('defn')]
+    print('  补充定义回填 %d 条，剩余无定义 %d 条' % (filled_extra, len(no_def)))
+    if no_def:
+        # 产物已落盘（空定义只是体验缺口，不阻断构建），但退出码非 0 提醒补齐
+        raise SystemExit('!! 仍有 %d 条术语缺少独立定义：%s\n'
+                         '   补法：在 build/data/glossary_extra.json 加 {\"w\":\"%s\",'
+                         '\"cat\":\"核心概念\",\"defn\":\"…\",\"use\":\"…\"} 后重跑本脚本。'
+                         % (len(no_def), '、'.join(no_def[:12]), no_def[0]))
     return 0
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

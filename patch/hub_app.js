@@ -212,7 +212,8 @@ function openSnap(key) {
 
 /* ---------- 公式与术语速查（复用上面同一个抽屉，只替换 body/foot） ----------
    数据 QR 来自 build/data/quickref.json（205 术语 + 435 公式，含小初 103 条）；
-   中枢默认看全部，可按 p/j/s 过滤；高中释义查 IM[k].s/e，小初用 defn/use；正文 DOM 不动。 */
+   中枢默认看全部，可按 p/j/s 过滤；每条术语自带 defn/use（205/205 已补全），
+   点开不再需要回查篇目正文；正文 DOM 不动。 */
 var qrState = { tab: 't', q: '', view: 'list', detail: '', scope: 'all' };
 function qrVisible(x) {
   return qrState.scope === 'all' || (x.st || ['s']).indexOf(qrState.scope) >= 0;

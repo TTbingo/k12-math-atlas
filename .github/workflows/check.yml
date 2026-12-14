@@ -27,6 +27,8 @@ jobs:
         run: python build/build.py
       - name: 结构校验 + 文案对账
         run: python build/build.py --check
+      - name: 速查数据必须与词表同步（改了 glossary 忘重跑生成脚本会在这里红）
+        run: python build/gen_quickref.py --check
       - name: 产物不得含 LaTeX 反斜杠
         run: |
           if grep -c '\\\\frac\|\\\\sqrt\|\\\\times' dist/*.html; then

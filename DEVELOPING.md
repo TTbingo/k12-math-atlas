@@ -36,15 +36,16 @@ build/
     senior_aux.json    高中导读/附录 12 条（中枢速查用）
     terms.json         术语补丁 149 词 / 1055 条有效关联（197 篇含 11 条导读附录悬空）
     glossary_pj.json   小学/初中整理表：44 公式 + 59 术语（外部整理稿，nodes 已逐条核对）
+    glossary_extra.json 146 条术语独立定义（defn / use / cat），补齐全站 205/205
     quickref.json      速查抽屉数据：435 行公式 + 205 条术语（gen_quickref.py 生成）
     mif.json           Math is Fun 逐篇链接（小学 68 / 初中 77）
     resources.json     资源附录 4 张卡
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
-  index.html       中枢（581.5 KB）
-  primary.html     小学站（2915.5 KB）
-  junior.html      初中站（2461.2 KB）
-  senior.html      高中站（3592.5 KB）
+  index.html       中枢
+  primary.html     小学站
+  junior.html      初中站
+  senior.html      高中站
   showcase.html    项目展示页（手写，不走构建）
 .github/workflows/
   check.yml        CI：全量构建 + 结构校验 + 文案对账 + LaTeX 残留拦截
@@ -173,12 +174,12 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2511.0 KB | 2915.5 KB | +404.5 KB |
-| junior.html | 2054.8 KB | 2461.2 KB | +406.4 KB |
-| senior.html | 3199.6 KB | 3592.5 KB | +392.9 KB |
-| index.html | — | 581.5 KB | — |
+| primary.html | 2511.0 KB | 2962.5 KB | +451.5 KB |
+| junior.html | 2054.8 KB | 2508.2 KB | +453.4 KB |
+| senior.html | 3199.6 KB | 3639.5 KB | +439.9 KB |
+| index.html | — | 628.5 KB | — |
 
-增量全部是内嵌数据（216 篇快照 + 187 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 164.2 KB，四份产物各内嵌一份。
+增量全部是内嵌数据（216 篇快照 + 187 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 211.2 KB，四份产物各内嵌一份。
 
 中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
 <!-- AUTO:sizes:end -->
@@ -198,6 +199,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 例题 1583（695/262/626） | 小初 `POINTS[].ex`、高中 `<strong>例 N</strong>` | README、`assets/gen.py` | check_copy 对账 |
 | 内嵌配图 692（116/84/492） | 小初 `POINTS[].md` 槽位、高中 `<figure>` | README、`assets/gen.py` | 冻结 src 内是压缩数据，Python 侧取不到，降级为「分项和 = 总数」双向一致 |
 | 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
+| 术语定义 205 / 205 | `glossary_pj.json` 的 `plain` + `glossary_extra.json` 的 `defn` | 抽屉「是什么 / 怎么用」、搜索命中 | `gen_quickref.py` 缺一条即非零退出；`check_quickref()` 断言 defn ≥20 字、`cat` 只取五类 |
 | 实验台 90（30/30/30） | 小初 `LAB_META`、高中 `SENIOR_LABS` | README、`assets/gen.py`、`hub_shell.html` 胶囊 | check_copy「中枢实验台胶囊」 |
 | 四份体积 | `src/*.html` 与 `dist/*.html` 实际字节 | `DEVELOPING.md` 体积块 | `build/gen_sizes.py` 生成，块内手改无效 |
 
@@ -210,10 +212,14 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 ## 校验与守门
 
 ```bash
-python build/build.py           # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check   # 结构 + 30 项数字对账 + 体积块一致性
-python build/verify_live.py     # 发布后：双端五页 md5 比对
+python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
+python build/build.py --check      # 结构 + 30 项数字对账 + 体积块一致性
+python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
+python build/verify_live.py        # 发布后：双端五页 md5 比对
 ```
+
+改过 `glossary_pj.json` / `glossary_extra.json` 就必须重跑 `gen_quickref.py`，
+否则 `quickref.json` 还是旧的；CI 的 `--check` 会拦住，不必靠记性。
 
 三个已经付过代价的坑，不要再踩：
 

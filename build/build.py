@@ -287,6 +287,17 @@ def check_quickref(qr):
             v = t.get(key) or ''
             if re.search(r'<[a-zA-Z/]', v) or re.search(r'&(gt|lt|amp|quot|nbsp);', v):
                 fails.append('术语「%s」的 %s 残留标签/实体' % (t.get('w'), key))
+    # 205/205：每条术语都要有自己的「是什么 / 怎么用」。补齐前 146 条靠
+    # 「关联篇目核心本质」凑数；一旦新增术语没写定义，抽屉里就是空的。
+    no_def = [t.get('w') for t in terms if len((t.get('defn') or '').strip()) < 20]
+    if no_def:
+        fails.append('%d 条术语缺独立定义（<20 字）：%s'
+                     % (len(no_def), '、'.join(no_def[:8])))
+    cats = {'核心概念', '定理与不等式', '思想与方法', '应用题模型', '数学家与人物'}
+    bad_cat = ['%s:%s' % (t.get('w'), t.get('cat')) for t in terms
+               if t.get('cat') and t['cat'] not in cats]
+    if bad_cat:
+        fails.append('术语 cat 分类不在约定集合内：%s' % bad_cat[:5])
     return fails
 
 
