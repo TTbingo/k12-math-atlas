@@ -231,7 +231,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
 python build/build.py --check      # 结构 + 30 项数字对账 + 体积块一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
-python build/export_graph.py --check  # 跨仓契约是否最新、ID 有无删除
+python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
 ```
 
@@ -243,6 +243,10 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
   （删 id 会把别人已发布的深链和映射表打断，改名要留 alias）；
 - 契约只导出结构、术语与公式，不含章节正文与配图；但术语释义、公式条目与结构
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
+- **例题单独一份**（`atlas-examples.json`，957 道小初）：382 KB，是主契约的 93%，
+  合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，
+  例题增删不改 `graph_version`。**高中例题不导出**——它们在第三方正文里，
+  只能链过去，`--check` 会同时比对这份文件。
 
 改过 `glossary_pj.json` / `glossary_extra.json` 就必须重跑 `gen_quickref.py`，
 否则 `quickref.json` 还是旧的；CI 的 `--check` 会拦住，不必靠记性。契约同理：

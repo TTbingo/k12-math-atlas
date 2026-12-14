@@ -28,9 +28,11 @@
     python build/export_graph.py --allow-drop  # 真的要从锁里删 id 时的显式确认
 """
 import hashlib
+import html
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,8 +41,13 @@ DATA = os.path.join(ROOT, 'build', 'data')
 OUT = os.path.join(ROOT, 'contract')
 GRAPH = os.path.join(OUT, 'atlas-graph.json')
 LOCK = os.path.join(OUT, 'ids.lock.json')
+EXAMPLES = os.path.join(OUT, 'atlas-examples.json')
 
 SCHEMA = 1
+
+# 例题在文件里的列顺序。用数组而不是对象：957 条 × 5 个键名重复，
+# 单是键名就要多花 40 KB，而消费方只会按下标取。
+EX_COLUMNS = ['scene', 'context', 'question', 'answer', 'solution']
 
 
 def load(name):
@@ -53,9 +60,78 @@ def dumps(obj):
                       separators=(',', ':'))
 
 
+def _clean(s):
+    """例题正文带 <span class="math-inline"> 之类的排版标签，转成纯文本。
+
+    消费方是对话模型：把 HTML 原样送进去，它要么照抄标签，要么自己猜着剥，
+    两种都比这里剥干净更糟。实体一并还原（&lt; 真就是小于号）。
+    """
+    s = re.sub(r'<[^>]+>', '', s or '')
+    return html.unescape(s).strip()
+
+
+def load_examples():
+    """小初例题只存在于 src 的 POINTS 里，build 之后不再单独落盘。
+
+    为什么只抽小初：primary/junior 的知识点与例题由作者原创，随仓库 MIT；
+    高中正文（含其中的例题）属第三方、仅个人非商业，只能链过去，不能导出内容。
+    """
+    out = {}
+    for fn, prefix in (('primary.html', 'p'), ('junior.html', 'j')):
+        path = os.path.join(ROOT, 'src', fn)
+        if not os.path.exists(path):
+            continue
+        src = io.open(path, encoding='utf-8').read()
+        i = src.find('POINTS = [')
+        if i < 0:
+            continue
+        j = src.index('[', i)
+        depth, k = 0, j
+        while k < len(src):                      # 括号配平：字符串里也含方括号
+            c = src[k]
+            if c == '[':
+                depth += 1
+            elif c == ']':
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        for p in json.loads(src[j:k + 1]):
+            rows = [[_clean(e.get('sc')), _clean(e.get('cx')), _clean(e.get('q')),
+                     _clean(e.get('an')), _clean(e.get('so'))]
+                    for e in (p.get('ex') or [])]
+            if rows:
+                out['%s:%s' % (prefix, p['id'])] = rows
+    return out
+
+
+def build_examples(ex, ver, refs):
+    """例题单独成文件：不进主契约，否则 400 KB 的结构契约会被撑到 850 KB，
+    而消费方 99% 的调用只想要结构。"""
+    by_node = {k: ex[k] for k in sorted(ex) if k in refs}
+    counts = {
+        s: sum(len(v) for k, v in by_node.items() if k.startswith(s + ':'))
+        for s in ('p', 'j')
+    }
+    payload = {
+        'schema': SCHEMA,
+        'columns': EX_COLUMNS,
+        'graph_version': ver,
+        'license': ('小学/初中例题由 TTbingo 原创，随本仓库 MIT；'
+                    '高中例题位于第三方正文（踏雪寻牛·多练网），未收录、不得转载，'
+                    '只能通过深链回原文阅读。'),
+        'counts': dict(counts, total=sum(counts.values())),
+        'by_node': by_node,
+    }
+    payload['examples_version'] = hashlib.sha256(
+        dumps(payload).encode('utf-8')).hexdigest()[:16]
+    return payload
+
+
 def build():
     k = load('k12.json')
     q = load('quickref.json')
+    ex = load_examples()
 
     nodes = []
     for it in k['items']:
@@ -136,6 +212,8 @@ def build():
             'nodes': len(nodes), 'bridges': len(bridges),
             'threads': len(k['threads']), 'levels': len(k['levels']),
             'terms': len(terms), 'formulas': len(formulas),
+            # 例题正文在 atlas-examples.json；这里只报数，让消费方知道该不该去取
+            'examples': sum(len(v) for v in ex.values()),
         },
         'levels': k['levels'],
         'threads': [{'id': th['id'], 'name': th['name'], 'desc': th.get('desc', ''),
@@ -178,7 +256,7 @@ def build():
                                    (f.get('name') or f.get('condition') or '')[:40])
                      for f in formulas],
     }
-    return payload, ver, lock
+    return payload, ver, lock, ex
 
 
 def diff_lock(prev, cur):
@@ -214,9 +292,11 @@ def main(argv=None):
     argv = argv or []
     check = '--check' in argv
     allow_drop = '--allow-drop' in argv
-    payload, ver, lock = build()
+    payload, ver, lock, ex = build()
     text = dumps(payload) + '\n'
     lock_text = dumps(lock) + '\n'
+    ex_payload = build_examples(ex, ver, {n['ref'] for n in payload['nodes']})
+    ex_text = dumps(ex_payload) + '\n'
 
     old_lock = read(LOCK)
     prev = json.loads(old_lock) if old_lock else None
@@ -228,6 +308,9 @@ def main(argv=None):
                              '改了 build/data 就重跑：python build/export_graph.py')
         if not prev:
             raise SystemExit('!! 缺 contract/ids.lock.json，先跑一次 export_graph.py')
+        if read(EXAMPLES) != ex_text:
+            raise SystemExit('!! contract/atlas-examples.json 与重算结果不一致。'
+                             '例题改动后重跑：python build/export_graph.py')
         for field, label, gone, add in diff_lock(prev, lock):
             if gone:
                 raise SystemExit('!! 已冻结的%s消失 %d 个：%s。'
@@ -257,12 +340,17 @@ def main(argv=None):
 
     write(GRAPH, text)
     write(LOCK, lock_text)
+    write(EXAMPLES, ex_text)
     print('契约已导出 → contract/atlas-graph.json（%.1f KB）'
           % (len(text.encode('utf-8')) / 1024))
     print('  graph_version %s：%d 节点 / %d 桥 / %d 术语 / %d 公式 / %d 轴 / %d 级'
           % (ver, len(payload['nodes']), len(payload['bridges']),
              len(payload['terms']), len(payload['formulas']),
              len(payload['threads']), len(payload['levels'])))
+    print('  例题 → contract/atlas-examples.json（%.1f KB，%d 道，%s %s）'
+          % (len(ex_text.encode('utf-8')) / 1024, ex_payload['counts']['total'],
+             ex_payload['examples_version'],
+             '小学 %d / 初中 %d' % (ex_payload['counts']['p'], ex_payload['counts']['j'])))
     print('  ID 锁 → contract/ids.lock.json（%d 条）'
           % (len(lock['nodes']) + len(lock['terms']) + len(lock['formulas'])))
     return 0

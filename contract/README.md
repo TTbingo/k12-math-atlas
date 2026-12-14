@@ -3,14 +3,19 @@
 给 **k12-math-tutor** 之类的消费方用的只读知识底座。生成物由脚本产出，**不要手改**：
 
 ```bash
-python build/export_graph.py           # 写 graph.json + ids.lock.json
+python build/export_graph.py           # 写 graph.json + atlas-examples.json + ids.lock.json
 python build/export_graph.py --check   # CI：产物是否最新、有无删除已冻结 ID
 ```
 
 | 文件 | 用途 |
 |---|---|
 | `atlas-graph.json` | 自描述契约：216 节点 + 187 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
+| `atlas-examples.json` | 957 道小初例题（695 / 262），列序 `scene/context/question/answer/solution`；**高中例题未收录** |
 | `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式键，**只增不删** |
+
+例题为什么单独一个文件：382 KB，是主契约的 93%。合成一个文件，任何只要结构的调用都得背这个体积；分开后消费方按需取，且例题换了不影响 `graph_version`（它有独立的 `examples_version`）。
+
+**例题的授权与结构契约不同**，这条最容易被想当然：小学/初中例题由作者原创、随仓库 MIT，可以整段给；高中例题在第三方正文里，未收录、不得转载或改写，只能链过去。契约不给高中例题，不是遗漏。
 
 ## 三条规则
 
