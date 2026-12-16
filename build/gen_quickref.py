@@ -431,11 +431,25 @@ def backfill_extra_defs(terms):
     return filled, staged, tagged
 
 
+def check_senior_kw():
+    """高中 38 章每章至少 5 个手写 kw——缺了 core=0 会暴涨（曾 41 词）。"""
+    inv = json.load(io.open(os.path.join(DATA, 'inventory_senior.json'),
+                            encoding='utf-8'))
+    ch = [x for x in inv if x.get('kind') == 'chapter']
+    thin = ['%s(%d)' % (x['id'], len(x.get('kw') or [])) for x in ch
+            if len(x.get('kw') or []) < 5]
+    if len(ch) != 38 or thin:
+        raise SystemExit('!! 高中章 kw 缺失或不足 5 个（章数 %d）：%s'
+                         % (len(ch), '、'.join(thin) or '无'))
+    return len(ch)
+
+
 def load_inventory_kw():
     """读取各学段 inventory_*.json 里作者手写的关键词 kw，返回 {'<st>:<id>': [kw…]}。
 
     inventory 的 id 不带学段前缀（m1-01-01-…），k12.json 的键是 p:m1-01-01-…，
-    这里统一拼成 k12 口径；高中清单没有 kw 字段，缺就是空，不影响主排序。
+    这里统一拼成 k12 口径；高中 38 章的 kw 已补齐（每章 5–8 个），
+    缺字段或缺得过少由 check_senior_kw() 在生成时拦下。
     """
     kw_map = {}
     for st, fn in (('p', 'inventory_primary.json'),
@@ -524,8 +538,14 @@ def main(argv=None):
     if miss:
         raise SystemExit('!! defn_by 的学段键没并进 st，该学段搜不到：%s' % miss[:6])
     pj_nodes_by_w = {t['w']: set(t.get('a') or []) for t in t_pj}
+    senior_ch = check_senior_kw()
     with_core, core_links, total_links, screen = rank_term_articles(
         data['terms'], k12['items'], pj_nodes_by_w)
+    bare = [t['w'] for t in data['terms'] if not t.get('core')]
+    if len(bare) > 15:
+        raise SystemExit('!! core=0 术语 %d 条（上限 15）：%s\n'
+                         '   高中 38 章每章补 5–8 个 kw 后重跑本脚本，别让高频词被判成'
+                         '「只在正文顺带提及」。' % (len(bare), '、'.join(bare[:12])))
     path = os.path.join(DATA, 'quickref.json')
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）。
@@ -565,6 +585,8 @@ def main(argv=None):
           % (len(t_pj) + len(f_pj), merged,
              sum(1 for t in data['terms'] if t.get('en'))))
     print('  学段重标 %d 条' % fixed)
+    print('  高中 %d 章 kw 已覆盖；core=0（仅正文顺带提及）%d 词：%s'
+          % (senior_ch, len(bare), '、'.join(bare)))
     ratio = (100.0 * screen / total_links) if total_links else 0.0
     print('  关联排序：%d/%d 词有核心篇目，核心关联 %d/%d 条，'
           '首屏卡片 %d 张（%.0f%%）'

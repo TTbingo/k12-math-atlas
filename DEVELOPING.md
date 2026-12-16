@@ -193,7 +193,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | primary.html | 2511.0 KB | 2975.2 KB | +464.2 KB |
 | junior.html | 2054.8 KB | 2520.9 KB | +466.1 KB |
 | senior.html | 3199.6 KB | 3652.2 KB | +452.6 KB |
-| index.html | — | 641.2 KB | — |
+| index.html | — | 642.9 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
 
