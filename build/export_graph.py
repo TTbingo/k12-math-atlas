@@ -197,7 +197,12 @@ def build():
     nodes.sort(key=lambda x: x['ref'])
     node_ids = {n['ref'] for n in nodes}
 
-    bridges = [{'from': a, 'to': b, 'why': why} for a, b, why in k['bridges']]
+    bridges = []
+    for br in k['bridges']:
+        rel = br[3] if len(br) > 3 else 'prereq'
+        if rel not in ('prereq', 'bridge', 'extend', 'analogy'):
+            raise SystemExit('桥 rel 取值非法：%s' % (br[:2],))
+        bridges.append({'from': br[0], 'to': br[1], 'why': br[2], 'rel': rel})
     bridges.sort(key=lambda x: (x['from'], x['to']))
 
     terms = []

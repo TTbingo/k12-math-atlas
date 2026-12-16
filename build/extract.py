@@ -121,7 +121,8 @@ def main():
     if len(set(keys)) != len(keys):
         errs.append('items 有重复键')
     keyset = set(keys)
-    for a, b, r in k12['bridges']:
+    for br in k12['bridges']:
+        a, b = br[0], br[1]
         if a not in keyset or b not in keyset:
             errs.append('桥端点不存在：%s → %s' % (a, b))
             break

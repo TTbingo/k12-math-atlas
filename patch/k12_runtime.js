@@ -25,9 +25,9 @@
   (D.threads || []).forEach(function (t) { TM[t.id] = t; });
   (D.items || []).forEach(function (it) { IM[it.k] = it; });
   (D.bridges || []).forEach(function (b) {
-    var a = b[0], c = b[1], r = b[2];
-    (DN[a] = DN[a] || []).push({ k: c, r: r });
-    (UP[c] = UP[c] || []).push({ k: a, r: r });
+    var a = b[0], c = b[1], r = b[2], rel = b[3] || 'prereq';
+    (DN[a] = DN[a] || []).push({ k: c, r: r, rel: rel });
+    (UP[c] = UP[c] || []).push({ k: a, r: r, rel: rel });
   });
   Object.keys(UP).forEach(function (k) {
     UP[k].sort(function (x, y) { return (IM[x.k] ? IM[x.k].lv : 9) - (IM[y.k] ? IM[y.k].lv : 9); });
@@ -609,7 +609,9 @@
 
   function buildCard(it) {
     var th = TM[it.th];
-    var ups = UP[it.k] || [];
+    var allUps = UP[it.k] || [];
+    // "向下溯源"只展示 rel=prereq 的前置/衔接；延伸、类比、工具迁移只在来源页的"向上延伸"里出现
+    var ups = allUps.filter(function (x) { return x.rel === 'prereq'; });
     var dns = DN[it.k] || [];
     var reasonOf = Object.create(null);
     ups.concat(dns).forEach(function (x) { reasonOf[x.k] = x.r; });
@@ -643,8 +645,12 @@
         dns.map(function (x) { return chip(x, stageName); }).join('') + '</div>';
     }
     if (!ups.length && !dns.length) {
-      body += '<p class="k12-empty">本篇是' + esc(stageName(it.st)) + '阶段「' +
-        esc(th ? th.name : '') + '」第 ' + (it.lv + 1) + ' 级的独立专题，没有直接的跨学段对应章节。</p>';
+      if (allUps.length) {
+        body += '<p class="k12-empty">本篇暂无前置桥；与更低学段的联系较弱（延伸/类比），只在来源篇目的「向上延伸」里显示。</p>';
+      } else {
+        body += '<p class="k12-empty">本篇是' + esc(stageName(it.st)) + '阶段「' +
+          esc(th ? th.name : '') + '」第 ' + (it.lv + 1) + ' 级的独立专题，没有直接的跨学段对应章节。</p>';
+      }
     }
     var peak = peakTarget(it, dns);
     if (peak) {

@@ -70,11 +70,25 @@ def facts():
     # 桥分布：p-j / j-s / p-s
     bp = {'pj': 0, 'js': 0, 'ps': 0}
     norm = {'jp': 'pj', 'pj': 'pj', 'sj': 'js', 'js': 'js', 'sp': 'ps', 'ps': 'ps'}
-    for a, b, _ in k12['bridges']:
+    for br in k12['bridges']:
+        a, b = br[0], br[1]
         pair = ''.join(sorted([a[0], b[0]]))
         bp[norm[pair]] += 1
-    f['bridge'] = len(k12['bridges'])                     # 186
+    f['bridge'] = len(k12['bridges'])                     # 185
     f['b_pj'], f['b_js'], f['b_ps'] = bp['pj'], bp['js'], bp['ps']
+
+    # 跨学段覆盖口径：向下溯源只算 rel=prereq 入边，向上延伸算任一出边
+    pre_in, out = set(), set()
+    for br in k12['bridges']:
+        out.add(br[0])
+        if len(br) > 3 and br[3] == 'prereq':
+            pre_in.add(br[1])
+    it_stage = {x['k']: x['st'] for x in items}
+    for key, ks in (('down', pre_in), ('up', out),
+                    ('none', set(it_stage) - pre_in - out)):
+        f[key] = len(ks)
+        for st in 'pjs':
+            f[key + '_' + st] = sum(1 for k in ks if it_stage[k] == st)
 
     qr = load('quickref.json')
     f['term'] = len(qr['terms'])                          # 205
@@ -189,6 +203,44 @@ def check():
         for fn, got in bad:
             fails.append('%s 《%s》写 %d，真相源是 %d' % (fn, name, got, want))
 
+    # 覆盖口径与展示页：README / dist/showcase.html 的数字都要从 k12.json 现算核对
+    cov = (
+        ('README 向下溯源', 'README.md',
+         r'覆盖\s*(\d+)\s*篇（初中\s*(\d+)\s*\+\s*高中\s*(\d+)',
+         [f['down'], f['down_j'], f['down_s']]),
+        ('README 向上延伸', 'README.md',
+         r'覆盖\s*(\d+)\s*篇（小学\s*(\d+)\s*\+\s*初中\s*(\d+)',
+         [f['up'], f['up_p'], f['up_j']]),
+        ('README 两栏皆无', 'README.md',
+         r'两栏皆无\s*(\d+)\s*篇（小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)',
+         [f['none'], f['none_p'], f['none_j'], f['none_s']]),
+        ('展示页 向下覆盖', 'dist/showcase.html',
+         r'初中\s*(\d+)\s*篇、高中\s*(\d+)\s*章会列出', [f['down_j'], f['down_s']]),
+        ('展示页 向上覆盖', 'dist/showcase.html',
+         r'小学\s*(\d+)\s*篇、初中\s*(\d+)\s*篇都有这一块', [f['up_p'], f['up_j']]),
+        ('展示页 桥总数(标题)', 'dist/showcase.html',
+         r'(\d+)\s*条来龙去脉', [f['bridge']]),
+        ('展示页 桥总数(KPI)', 'dist/showcase.html',
+         r'kpi-num teal">(\d+)<', [f['bridge']]),
+        ('展示页 桥总数(页脚)', 'dist/showcase.html',
+         r'(\d+)\s*条跨学段关联', [f['bridge']]),
+    )
+    for name, fn, pat, wants in cov:
+        t = texts.get(fn)
+        if t is None:
+            t = copy_text(fn)
+        m = re.search(pat, t)
+        if not m:
+            fails.append('%s 《%s》缺少覆盖口径/桥数表述' % (fn, name))
+            continue
+        got = [int(x) for x in m.groups()]
+        if got != wants:
+            fails.append('%s 《%s》写 %s，真相源是 %s' % (fn, name, got, wants))
+        rows.append('  %-14s 真相=%-12s 文案=%s' % (name, wants, got))
+    sc = copy_text('dist/showcase.html')
+    if re.search(r'(?<![\d.])187(?![\d.])', sc):
+        fails.append('dist/showcase.html 仍残留旧桥总数 187')
+
     # 配图：真相源在冻结 src 内无法稳定重算，改查文案内部一致性（分项之和=总数，两处口径相同）
     img_pats = (
         ('README.md', r'配图\s*(\d+)\*\*[：:]\s*小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)'),
@@ -267,7 +319,7 @@ def check():
         for x in fails:
             print('   -', x)
         return 1
-    print('对账通过：%d 项数字全部一致，且无失实措辞。' % len(expectations(f)))
+    print('对账通过：%d 项数字全部一致，且无失实措辞。' % len(rows))
     return 0
 
 

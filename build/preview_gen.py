@@ -24,9 +24,11 @@ def load():
         THREADS[t['id']] = t
     for it in k12['items']:
         ITEMS[it['k']] = it
-    for a, b, r in k12['bridges']:
-        DN.setdefault(a, []).append({'k': b, 'r': r})
-        UP.setdefault(b, []).append({'k': a, 'r': r})
+    for br in k12['bridges']:
+        a, b, r = br[0], br[1], br[2]
+        rel = br[3] if len(br) > 3 else 'prereq'
+        DN.setdefault(a, []).append({'k': b, 'r': r, 'rel': rel})
+        UP.setdefault(b, []).append({'k': a, 'r': r, 'rel': rel})
     for m in (UP, DN):
         for k in m:
             m[k].sort(key=lambda x: ITEMS[x['k']]['lv'])
@@ -56,7 +58,9 @@ def peak_target(it, dns):
 def card(key):
     it = ITEMS[key]
     th = THREADS.get(it['th'])
-    ups, dns = UP.get(key, []), DN.get(key, [])
+    all_ups = UP.get(key, [])
+    ups = [x for x in all_ups if x.get('rel', 'prereq') == 'prereq']
+    dns = DN.get(key, [])
     cells = ''.join(
         '<div class="k12-band-cell%s"><em>%s</em><span>%s</span></div>'
         % (' is-now' if i == it['lv'] else (' is-past' if i < it['lv'] else ''),
@@ -79,7 +83,7 @@ def card(key):
     if dns:
         body += ('<div class="k12-cross-sec"><h4 class="k12-cross-h">向上延伸 · 它往哪里去</h4>'
                  + ''.join(chip(x) for x in dns) + '</div>')
-    if not ups and not dns:
+    if not ups and not dns and not all_ups:
         body += ('<p class="k12-empty">本篇是%s阶段「%s」第 %d 级的独立专题，没有直接的跨学段对应章节。</p>'
                  % (SM[it['st']], e(th['name'] if th else ''), it['lv'] + 1))
     pk = peak_target(it, dns)

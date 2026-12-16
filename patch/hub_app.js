@@ -17,8 +17,9 @@ var UP = Object.create(null), DN = Object.create(null);
 K12.threads.forEach(function (t) { TM[t.id] = t; });
 K12.items.forEach(function (it) { IM[it.k] = it; });
 K12.bridges.forEach(function (b) {
-  (DN[b[0]] = DN[b[0]] || []).push({ k: b[1], r: b[2] });
-  (UP[b[1]] = UP[b[1]] || []).push({ k: b[0], r: b[2] });
+  var rel = b[3] || 'prereq';
+  (DN[b[0]] = DN[b[0]] || []).push({ k: b[1], r: b[2], rel: rel });
+  (UP[b[1]] = UP[b[1]] || []).push({ k: b[0], r: b[2], rel: rel });
 });
 
 function esc(s) {
@@ -167,7 +168,8 @@ function openSnap(key) {
   if (!it) return;
   el('dr-title').textContent = '知识点快照';
   var sm = SM[it.st], th = TM[it.th];
-  var ups = UP[key] || [], dns = DN[key] || [];
+  var upsAll = UP[key] || [], dns = DN[key] || [];
+  var ups = upsAll.filter(function (x) { return x.rel === 'prereq'; });
   var html = '<div class="k12-dr-tags">' +
     '<span class="k12-dr-tag is-stage">' + esc(sm.name) + ' · ' + esc(it.v) + '</span>' +
     '<span class="k12-dr-tag">L' + (it.lv + 1) + ' · ' + esc(K12.levels[it.lv]) + '</span>' +

@@ -54,9 +54,14 @@ def load_k12():
         raise SystemExit('items 里有重复 id：%d 条 / %d 个唯一'
                          % (len(ids), len(set(ids))))
     keys = {it['k'] for it in k12['items']}
-    for a, b, _ in k12['bridges']:
+    for br in k12['bridges']:
+        if len(br) != 4:
+            raise SystemExit('桥结构异常（应为 [from, to, why, rel]）：%s' % (br,))
+        a, b, _, rel = br
         if a not in keys or b not in keys:
             raise SystemExit('桥端点不存在：%s → %s' % (a, b))
+        if rel not in ('prereq', 'bridge', 'extend', 'analogy'):
+            raise SystemExit('桥 rel 取值非法：%s → %s（%s）' % (a, b, rel))
     return k12
 
 

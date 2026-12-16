@@ -9,7 +9,7 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 
 | 文件 | 用途 |
 |---|---|
-| `atlas-graph.json` | 自描述契约：216 节点 + 187 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
+| `atlas-graph.json` | 自描述契约：216 节点 + 185 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
 | `atlas-examples.json` | 957 道小初例题（695 / 262），列序 `scene/context/question/answer/solution`；**高中例题未收录** |
 | `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式键，**只增不删** |
 
@@ -36,7 +36,7 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 | `axis` / `level` | 7 条纵贯轴之一；6 级坐标 0–5 |
 | `hasLab` | 是否带交互实验台 |
 
-**bridge**：`{from, to, why}`，`why` 是这条跨学段衔接的一句解释——**这就是「知识脉络」的现成素材**。
+**bridge**：`{from, to, why, rel}`，`why` 是这条跨学段衔接的一句解释——**这就是「知识脉络」的现成素材**。`rel` 区分关系类型：`prereq` = 前置/合理衔接（只有这类可当「前置/溯源」用）、`bridge` = 工具/技能/方法衔接、`extend` = 主题延伸、`analogy` = 类比/推广/特例；后三类是弱关联，不要当必备前置。
 
 **term**：`w` 词、`stages` 可查学段、`domain` 领域（数与运算/图形与几何…）、`category` 性质（核心概念/定理与不等式…）、`defn` 全貌定义、`use` 一句白话、`defnBy` 学段分义（可缺档，缺档回落 `defn`）、`tag` 超纲提示、`nodes` 关联篇目、`core` 核心篇目数、`firstChapter` 首次定义章。
 
