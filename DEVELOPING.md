@@ -190,8 +190,8 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.2 KB | 3223.8 KB | +704.6 KB |
-| junior.html | 2055.4 KB | 2761.8 KB | +706.4 KB |
+| primary.html | 2519.9 KB | 3224.5 KB | +704.6 KB |
+| junior.html | 2056.4 KB | 2762.7 KB | +706.4 KB |
 | senior.html | 3199.7 KB | 3892.9 KB | +693.2 KB |
 | index.html | — | 643.0 KB | — |
 
