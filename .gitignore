@@ -5,3 +5,6 @@ __pycache__/
 *.pyo
 .DS_Store
 assets/*.html
+# 过程性设计稿与评审截图（仅本地留存，不入库）
+assets/review/
+design-demos/
