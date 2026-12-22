@@ -1,0 +1,26 @@
+{
+  "p:m2-02-03-cuboid": {
+    "title": "3D 观察 · 长方体与展开图",
+    "models": ["cuboid", "netfold"]
+  },
+  "p:m2-02-05-cylinder-cone-and-surface": {
+    "title": "3D 观察 · 圆柱",
+    "models": ["cylinder"]
+  },
+  "p:m2-02-02-observe-object": {
+    "title": "3D 观察 · 观察物体",
+    "models": ["blockviews"]
+  },
+  "j:m2-01-06-geometric-figures": {
+    "title": "3D 观察 · 展开图折合",
+    "models": ["netfold"]
+  },
+  "j:m2-05-05-projection-views": {
+    "title": "3D 观察 · 三视图正交投影",
+    "models": ["orthoviews"]
+  },
+  "s:hs-23": {
+    "title": "3D 观察 · 异面直线与二面角",
+    "models": ["skew", "perp", "dihed"]
+  }
+}

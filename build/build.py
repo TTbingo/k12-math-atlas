@@ -24,6 +24,7 @@ STAGES = ('p', 'j', 's')
 SRC_FILE = {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'}
 OUT_FILE = {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'}
 STAGE_NAME = {'p': '小学', 'j': '初中', 's': '高中'}
+MODEL_IDS = ('cuboid', 'cylinder', 'skew', 'perp', 'dihed', 'blockviews', 'orthoviews', 'netfold')
 
 
 def read(*parts):
@@ -84,6 +85,18 @@ def load_extras(k12):
             if not str(a.get('u', '')).startswith('https://'):
                 raise SystemExit('资源链接不是 https：%s' % a)
     return mif, res
+
+
+def load_models(k12):
+    models = json.loads(read(DATA, 'models.json'))
+    keys = {it['k'] for it in k12['items']}
+    for k, cfg in models.items():
+        if k not in keys:
+            raise SystemExit('models.json 指向不存在的篇目：%s' % k)
+        ms = cfg.get('models') or []
+        if not ms or any(m not in MODEL_IDS for m in ms):
+            raise SystemExit('models.json 模型 id 非法：%s → %s' % (k, ms))
+    return models
 
 
 def build_corpus(k12):
@@ -150,7 +163,8 @@ def clean_segment(s):
 
 # ---------------------------------------------------------------- 站点注入
 
-def inject_site(html, stage, payload_js, css, js, shared, has_hub):
+def inject_site(html, stage, payload_js, css, js, shared, has_hub,
+                three_css='', three_b64='', three_js=''):
     j = js.replace('__STAGE__', stage)
     if '__STAGE__' in j or not re.search(r"var STAGE = '%s';" % stage, j):
         raise SystemExit('运行时 __STAGE__ 替换失败')
@@ -163,8 +177,10 @@ def inject_site(html, stage, payload_js, css, js, shared, has_hub):
         '<script id="k12-theme">(function(){try{var t=localStorage.getItem("k12_math_theme");'
         'if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}'
         'catch(e){}})();</script>\n')
+    extra_css = ('<style id="k12-3d-css">\n' + three_css + '\n</style>\n') if three_css else ''
     html = html.replace(
-        '</head>', theme_js + '<style id="k12-ui">\n' + css + '\n</style>\n</head>', 1)
+        '</head>', theme_js + '<style id="k12-ui">\n' + css + '\n</style>\n'
+        + extra_css + '</head>', 1)
 
     # ② 数据 + 运行时：</body> 之前（放在最后，宿主脚本已全部就绪）
     if html.count('</body>') != 1:
@@ -172,14 +188,23 @@ def inject_site(html, stage, payload_js, css, js, shared, has_hub):
     block = ('<script id="k12-data">window.K12=' + payload_js + ';</script>\n'
              '<script id="k12-qr-shared">\n' + shared + '\n</script>\n'
              '<script id="k12-runtime">\n' + j + '\n</script>\n')
+    if three_b64:
+        # 纯文本内嵌，首屏不解析；点开 3D 卡片时才解压执行
+        block += ('<script id="k12-three-b64" type="text/plain">'
+                  + three_b64 + '</script>\n'
+                  + '<script id="k12-3d">\n' + three_js + '\n</script>\n')
     html = html.replace('</body>', block + '</body>', 1)
     return html
 
 
-def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref):
+def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref,
+               models, three_b64, three_js, three_css):
     payload = dict(k12)
     payload['links'] = {s: OUT_FILE[s] for s in STAGES if s != stage} if has_hub else {}
     payload['stage'] = stage
+    own_models = {k: v for k, v in models.items() if k.startswith(stage + ':')}
+    if own_models:
+        payload['models'] = own_models
     # 每站只带自己学段的图解链接，体积才有意义（小学 68 / 初中 77）
     payload['mif'] = {stage: mif.get(stage, {})}
     # 资源附录只给小初（高中没有分年级外部题库）；高中站不打包这部分
@@ -188,7 +213,10 @@ def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref):
     # 公式与术语速查：149 词 + 391 行，独立抽屉共用，不进正文 DOM
     payload['qr'] = quickref
     src = read(SRC, SRC_FILE[stage])
-    out = inject_site(src, stage, dump(payload), css, js, shared, has_hub)
+    out = inject_site(src, stage, dump(payload), css, js, shared, has_hub,
+                      three_css if own_models else '',
+                      three_b64 if own_models else '',
+                      three_js if own_models else '')
     # res 的 sub 文案带口径占位符，随 payload 进了三站，这里一并落数
     return src, apply_counts(out, count_tokens(k12), OUT_FILE[stage])
 
@@ -374,6 +402,9 @@ def check_outputs(k12, corpus):
             ('速查入口存在', 'id="k12-qr-btn"' in html),
             ('速查公式排版完整', '.k12-dr-body .m-frac' in html),
             ('速查公式根号排版完整', '.k12-dr-body .m-sqrt' in html),
+            ('3D 卡片按需注入', ('"models":{' in html) == ('id="k12-3d"' in html)),
+            ('3D 离线资产按需注入', ('"models":{' in html) == ('id="k12-three-b64"' in html)),
+            ('3D 样式按需注入', ('"models":{' in html) == ('id="k12-3d-css"' in html)),
         ]
         bad = [n for n, ok in checks if not ok]
         for n, ok in checks:
@@ -489,6 +520,10 @@ def main(argv):
             print('   -', x)
         raise SystemExit('quickref 结构校验失败（先跑 gen_quickref.py）')
     mif, res = load_extras(k12)
+    models = load_models(k12)
+    three_css = read(PATCH, 'k12_3d.css')
+    three_b64 = read(PATCH, 'three_iife.b64').strip()
+    three_js = read(PATCH, 'k12_3d.min.js')
     css = read(PATCH, 'k12_ui.css')
     js = apply_counts(read(PATCH, 'k12_runtime.js'), count_tokens(k12),
                       'k12_runtime.js')
@@ -500,7 +535,8 @@ def main(argv):
     targets = [only] if only else list(STAGES)
     print('构建 K-12 整合包')
     for st in targets:
-        src, out = build_site(st, k12, css, js, shared, has_hub, mif, res, quickref)
+        src, out = build_site(st, k12, css, js, shared, has_hub, mif, res,
+                              quickref, models, three_b64, three_js, three_css)
         p = write(OUT_FILE[st], out)
         print('  %-14s %6.1f → %6.1f KB  (+%.1f KB)'
               % (OUT_FILE[st],

@@ -766,6 +766,7 @@
       loc.host.insertBefore(refCard, card.nextSibling);
     }
     renderBack();
+    if (window.K12Render3D) { try { window.K12Render3D(it.k); } catch (e) {} }
   }
 
   // 详情卡里「展开后关联篇目」的跳转：与抽屉 [data-go] 共用一套逻辑

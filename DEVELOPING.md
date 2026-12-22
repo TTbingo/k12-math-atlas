@@ -78,7 +78,7 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 数据自检：items 216 条、corpus 216 条、每条桥的两端都存在于 items
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README 与 `assets/gen.py` 的 23 项对外数字逐一回 `build/data` / `src` 真相源核对；配图分项和=690；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README 与 `assets/gen.py` 的 23 项对外数字逐一回 `build/data` / `src` 真相源核对；配图分项和=696；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -171,7 +171,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 跨学段桥 | **185** | 小学→初中 84 / 初中→高中 91 / 小学→高中 10 |
 | 互动实验台 | **90** | 小学 30（站内称「教具」）/ 初中 30 / 高中 30，各站 `LAB_META` 或 `SENIOR_LABS` 逐条计数 |
 | 分级例题 | **1583** | 小学 695 / 初中 262 / 高中 626 |
-| 内嵌配图 | **692** | 小学 116 / 初中 84（本站自绘）+ 高中 492（原作者素材）；勿称「原创 692」 |
+| 内嵌配图 | **696** | 小学 120 / 初中 84（本站自绘）+ 高中 492（原作者素材）；勿称「原创 696」 |
 | 外部图解与测验 | **145** | Math is Fun，小学 68 / 初中 77（高中无挂载） |
 | 术语速查 | **205** 条 | 1130 条有效关联覆盖 194 篇，38 条附英文名与首次定义章节；来源为高中词表 149 + 小初表 59，3 条重名合并。**学段按证据重标后**（`refine_stages()`，证据＝附录 B／篇目标题命中／`defn_by` 学段键）：小学可查 67 / 初中 82 / 高中 119 |
 | 公式速查 | **435** 行 | 高中附录 A 表体 391 行 + 小学 23 + 初中 21；高中行内 `math-inl` 另有 1017 个 |
@@ -180,7 +180,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 口径说明：
 
 - **例题**：小初取 `POINTS[].ex` 数组条数；高中取正文 `<strong>例 N</strong>` 标记数（仅 38 章正文，导读与附录不计）。
-- **配图**：小初取 `POINTS[].md` 槽位数（即每篇实际渲染出的图，本站自绘）；高中取正文 `<figure>` 数，与 `META.chapters[].svgs` 合计一致（492），属「踏雪寻牛 · 多练网」原作者素材。690 是**内嵌配图**总数，不是原创总数——版权声明见 README 末节。
+- **配图**：小初取 `POINTS[].md` 槽位数（即每篇实际渲染出的图，本站自绘）；高中取正文 `<figure>` 数，与 `META.chapters[].svgs` 合计一致（492），属「踏雪寻牛 · 多练网」原作者素材。696 是**内嵌配图**总数，不是原创总数——版权声明见 README 末节。
 - **初中 84 而非站内标题的 87**：`MEDIA_SVGS` 共有 87 张，其中 `map-algebra` / `map-geometry` / `map-statistics` 三张是知识地图，未挂到任何篇目，故实际挂载 84 张。
 - **高中 38 章而非站内标题的 50 篇**：高中站含 38 章正文 + 7 篇导读 + 3 篇附录 + 2 篇说明，共 50 个页面；中枢与展示页统一用「38 章」表示核心知识点。
 - **跨学段覆盖**：向下溯源（只计 `rel=prereq`）69 篇（初中 39 / 高中 30）、向上延伸（任一出边）169 篇（小学 88 / 初中 81）、本轴最高落点 182/216 篇；两栏皆无 17 篇（小学 7 / 初中 2 / 高中 8）。任何「每篇都有」的表述都不成立，写文案前先跑一遍统计。
@@ -190,10 +190,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2511.0 KB | 2975.2 KB | +464.2 KB |
-| junior.html | 2054.8 KB | 2520.9 KB | +466.1 KB |
-| senior.html | 3199.6 KB | 3652.2 KB | +452.6 KB |
-| index.html | — | 642.9 KB | — |
+| primary.html | 2519.2 KB | 3202.0 KB | +682.8 KB |
+| junior.html | 2054.8 KB | 2739.4 KB | +684.6 KB |
+| senior.html | 3199.7 KB | 3870.7 KB | +671.0 KB |
+| index.html | — | 643.0 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
 
@@ -213,7 +213,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 篇数 216（95/83/38） | `k12.json` → `items` 按 `st` 计数 | README、showcase、`assets/gen.py`、`hub_shell.html`、`hub_app.js`、`k12_runtime.js`、`resources.json` | 模板写 `__N_ALL__`/`__N_P__`/`__N_J__`/`__N_S__` 由 `build.py` 注入；`check_copy.py` 禁模板里出现 215/216/94 字面量 |
 | 跨学段桥 185（84/91/10，rel 四类） | `k12.json` → `bridges` 四元组 `[from,to,why,rel]` | 同上 | `__N_BRIDGE__` + check_copy 三项 |
 | 例题 1583（695/262/626） | 小初 `POINTS[].ex`、高中 `<strong>例 N</strong>` | README、`assets/gen.py` | check_copy 对账 |
-| 内嵌配图 692（116/84/492） | 小初 `POINTS[].md` 槽位、高中 `<figure>` | README、`assets/gen.py` | 冻结 src 内是压缩数据，Python 侧取不到，降级为「分项和 = 总数」双向一致 |
+| 内嵌配图 696（120/84/492） | 小初 `POINTS[].md` 槽位、高中 `<figure>` | README、`assets/gen.py` | 冻结 src 内是压缩数据，Python 侧取不到，降级为「分项和 = 总数」双向一致 |
 | 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
 | 术语定义 205 / 205 | `glossary_pj.json` 的 `plain` + `glossary_extra.json` 的 `defn` | 抽屉「是什么 / 怎么用」、搜索命中 | `gen_quickref.py` 缺一条即非零退出；`check_quickref()` 断言 defn ≥20 字、`cat` 只取五类 |
 | 学段分义 14 / 拓展标签 5 | `glossary_extra.json` 的 `defn_by` / `tag` | 抽屉「是什么（本学段）」+ 折叠演化、徽章 | `gen_quickref.py` 键只准 p/j/s、每档 ≥20 字、无兜底 defn 即中止；`check_quickref()` 复核同一组约束 |

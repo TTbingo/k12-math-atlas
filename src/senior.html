@@ -2335,9 +2335,9 @@ function buildLabSpatialPos(el) {
     });
     if (mode === 'skew') {
       ctx.strokeStyle = c.rose; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(...V[0]); ctx.lineTo(...V[7]); ctx.stroke();
-      ctx.strokeStyle = c.blue; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(...V[1]); ctx.lineTo(...V[6]); ctx.stroke();
-      ctx.setLineDash([4,4]); ctx.strokeStyle = c.emerald; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(...V[0]); ctx.lineTo(...V[5]); ctx.stroke(); ctx.setLineDash([]);
-      ro.innerHTML = '<strong>异面直线求夹角</strong>：将蓝色直线平移至与红线共面（绿虚线），转化成平面内相交直线的锐角或直角（范围 (0°, 90°]）。';
+      ctx.strokeStyle = c.blue; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(...V[5]); ctx.lineTo(...V[2]); ctx.stroke();
+      ctx.setLineDash([4,4]); ctx.strokeStyle = c.emerald; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(...P(-1,0,0)); ctx.lineTo(...P(1,0,0)); ctx.stroke(); ctx.setLineDash([]);
+      ro.innerHTML = '<strong>异面直线 AD₁ 与 B₁C</strong>：红线 AD₁、蓝线 B₁C 不共面；绿虚线 MN 为公垂线（M、N 分别为两线中点）。方向 (0,1,1) 与 (0,-1,1) 点积为 0，所成角 <strong>90°</strong>。';
     } else if (mode === 'perp') {
       ctx.fillStyle = c.dark ? 'rgba(59,130,246,0.22)' : 'rgba(59,130,246,0.16)';
       ctx.beginPath(); ctx.moveTo(...V[0]); ctx.lineTo(...V[1]); ctx.lineTo(...V[2]); ctx.lineTo(...V[3]); ctx.closePath(); ctx.fill();
