@@ -99,6 +99,21 @@
     m.lookAt(b[0], b[1], b[2]);
     return m;
   }
+  function arrow(a, b, color, radius) {
+    var g = new THREE.Group();
+    g.add(rod(a, b, color, radius || 0.035));
+    var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    var len = Math.hypot(dx, dy, dz);
+    if (len < 0.15) return g;
+    var hl = Math.min(0.3, len * 0.22), hr = (radius || 0.035) * 3.2;
+    var geo = new THREE.CylinderGeometry(0, hr, hl, 12);
+    geo.rotateX(Math.PI / 2);
+    var tip = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: color, roughness: 0.5 }));
+    tip.position.set(b[0] - dx / len * hl / 2, b[1] - dy / len * hl / 2, b[2] - dz / len * hl / 2);
+    tip.lookAt(b[0] + dx, b[1] + dy, b[2] + dz);
+    g.add(tip);
+    return g;
+  }
   function quad(pts, color, opacity) {
     var v = [];
     pts.forEach(function (p) { v.push(p[0], p[1], p[2]); });
@@ -128,6 +143,85 @@
     eg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     g.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: c.edge })));
     return g;
+  }
+  // 任意凸多边形的半透明填充（三角扇），用于截面与截交曲线
+  function polyMesh(pts, color, opacity) {
+    var v = [], idx = [];
+    pts.forEach(function (p) { v.push(p[0], p[1], p[2]); });
+    for (var i = 1; i < pts.length - 1; i++) idx.push(0, i, i + 1);
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    g.setIndex(idx);
+    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+      color: color, transparent: true, opacity: opacity,
+      side: THREE.DoubleSide, depthWrite: false, roughness: 0.7
+    }));
+  }
+  function pathLines(pts, color, closed) {
+    var v = [], n = closed ? pts.length : pts.length - 1;
+    for (var i = 0; i < n; i++) {
+      var a = pts[i], b = pts[(i + 1) % pts.length];
+      v.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: color }));
+  }
+  function dot(p, color, size) {
+    var m = new THREE.Mesh(new THREE.SphereGeometry(size || 0.075, 12, 8),
+      new THREE.MeshStandardMaterial({ color: color, roughness: 0.45 }));
+    m.position.set(p[0], p[1], p[2]);
+    return m;
+  }
+  function shell(r, color, opacity) {
+    return new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), new THREE.MeshStandardMaterial({
+      color: color, transparent: true, opacity: opacity,
+      side: THREE.DoubleSide, depthWrite: false, roughness: 0.5
+    }));
+  }
+  // 平面 n·x = d 截多面体棱集，返回按平面内极角排序的截面顶点与面积
+  function sectionPoly(verts, edges, n, d, u, v) {
+    var hits = [], i;
+    for (i = 0; i < edges.length; i++) {
+      var a = verts[edges[i][0]], b = verts[edges[i][1]];
+      var fa = n[0] * a[0] + n[1] * a[1] + n[2] * a[2] - d;
+      var fb = n[0] * b[0] + n[1] * b[1] + n[2] * b[2] - d;
+      if (fa * fb > 0 || Math.abs(fa - fb) < 1e-8) continue;
+      var t = fa / (fa - fb);
+      if (t < -1e-6 || t > 1 + 1e-6) continue;
+      var p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      var dup = false;
+      hits.forEach(function (q) {
+        if (Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < 1e-5) dup = true;
+      });
+      if (!dup) hits.push(p);
+    }
+    if (hits.length < 3) return { pts: [], area: 0 };
+    var ctr = [0, 0, 0];
+    hits.forEach(function (p) { ctr[0] += p[0] / hits.length; ctr[1] += p[1] / hits.length; ctr[2] += p[2] / hits.length; });
+    hits.sort(function (p, q) {
+      var ap = Math.atan2((p[0] - ctr[0]) * v[0] + (p[1] - ctr[1]) * v[1] + (p[2] - ctr[2]) * v[2],
+        (p[0] - ctr[0]) * u[0] + (p[1] - ctr[1]) * u[1] + (p[2] - ctr[2]) * u[2]);
+      var aq = Math.atan2((q[0] - ctr[0]) * v[0] + (q[1] - ctr[1]) * v[1] + (q[2] - ctr[2]) * v[2],
+        (q[0] - ctr[0]) * u[0] + (q[1] - ctr[1]) * u[1] + (q[2] - ctr[2]) * u[2]);
+      return ap - aq;
+    });
+    var cross = [0, 0, 0], j;
+    for (i = 0; i < hits.length; i++) {
+      var p1 = hits[i], p2 = hits[(i + 1) % hits.length];
+      cross[0] += p1[1] * p2[2] - p1[2] * p2[1];
+      cross[1] += p1[2] * p2[0] - p1[0] * p2[2];
+      cross[2] += p1[0] * p2[1] - p1[1] * p2[0];
+    }
+    return { pts: hits, area: 0.5 * Math.hypot(cross[0], cross[1], cross[2]), ctr: ctr };
+  }
+  function planePatch(ctr, u, v, color, size) {
+    var s = size || 2.4;
+    var q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (ab) {
+      var a = ab[0] * s, b = ab[1] * s;
+      return [ctr[0] + u[0] * a + v[0] * b, ctr[1] + u[1] * a + v[1] * b, ctr[2] + u[2] * a + v[2] * b];
+    });
+    return polyMesh(q, color, 0.14);
   }
 
   // 3×3 高度网格：r=0 为前排（+z，正对观察者），c=0 为左列（-x），与教材第一角投影一致
@@ -604,8 +698,544 @@
         g.add(rod(CUBE.A, CUBE.D1, c.amber, 0.035));
         return g;
       }
+    },
+    circumsphere: {
+      name: '外接球与内切球',
+      spatial: true,
+      params: [],
+      presets: [
+        { name: '正方体外接球' },
+        { name: '正方体内切球' },
+        { name: '正四面体外接球' }
+      ],
+      read: function () {
+        var idx = active ? (active.presetIdx || 0) : 0;
+        if (idx === 1) {
+          return '<b>正方体内切球</b>：球心 O 仍是体对角线中点（到六个面等距），切点是各面中心，' +
+            '半径 r = <b>a/2 = 1</b>（这里 a = 2）。球心到面的距离 = 半径，就是「切」的判定。';
+        }
+        if (idx === 2) {
+          return '<b>正四面体外接球（补形法）</b>：把正四面体补成棱长 2 的正方体，' +
+            '四个顶点交错落在正方体顶点上，球心 O 仍是体对角线中点，R = <b>√3</b>；' +
+            '棱长 2√2 时 R = √6/4 · a，内切球半径 r = √3/3。球心到四个顶点等距。';
+        }
+        return '<b>正方体外接球</b>：球心 O = <b>体对角线中点</b>（到 8 个顶点等距），' +
+          'R = 半条体对角线 = <b>√3/2 · a = √3</b>（这里 a = 2）。' +
+          '找外接球球心的关键：先找对称中心，再用轴截面直角三角形求半径。';
+      },
+      build: function () {
+        var c = pal(), g = cubeFrame(c, true), idx = active ? (active.presetIdx || 0) : 0;
+        var wire = active && active.display === 'wire';
+        var R = idx === 1 ? 1 : Math.sqrt(3);
+        g.add(shell(R, idx === 1 ? c.teal : c.blue, wire ? 0.12 : 0.26));
+        // 三个大圆勾出球的轮廓，线框模式下更清楚
+        var pts = [], N = 48, k;
+        if (wire) {
+          for (k = 0; k < N; k++) {
+            var a0 = k * Math.PI * 2 / N, a1 = (k + 1) * Math.PI * 2 / N;
+            pts.push(R * Math.cos(a0), R * Math.sin(a0), 0, R * Math.cos(a1), R * Math.sin(a1), 0);
+            pts.push(R * Math.cos(a0), 0, R * Math.sin(a0), R * Math.cos(a1), 0, R * Math.sin(a1));
+            pts.push(0, R * Math.cos(a0), R * Math.sin(a0), 0, R * Math.cos(a1), R * Math.sin(a1));
+          }
+          var eg = new THREE.BufferGeometry();
+          eg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+          g.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({
+            color: idx === 1 ? c.teal : c.blue, transparent: true, opacity: 0.75
+          })));
+        }
+        g.add(dot([0, 0, 0], c.rose, 0.11));
+        if (idx === 1) {
+          // 内切球：从球心到六个面中心画半径
+          [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function (d) {
+            g.add(rod([0, 0, 0], d, c.rose, 0.025));
+            g.add(dot(d, c.amber, 0.07));
+          });
+        } else if (idx === 2) {
+          // 正四面体：正方体的四个交错顶点 A、B₁、C、D₁
+          var ts = [CUBE.A, CUBE.B1, CUBE.C, CUBE.D1];
+          var te = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+          te.forEach(function (e) { g.add(rod(ts[e[0]], ts[e[1]], c.amber, 0.04)); });
+          ts.forEach(function (p) {
+            g.add(rod([0, 0, 0], p, c.rose, 0.025));
+            g.add(dot(p, c.rose, 0.09));
+          });
+        } else {
+          g.add(rod(CUBE.A, CUBE.C1, c.rose, 0.03));
+          g.add(dot(CUBE.A, c.rose, 0.08));
+          g.add(dot(CUBE.C1, c.rose, 0.08));
+        }
+        return g;
+      }
+    },
+    section: {
+      name: '截平面与截面',
+      spatial: true,
+      params: [
+        { k: 'pos', label: '截平面位置 d', min: -1.6, max: 1.6, step: 0.1, val: 0.2 },
+        { k: 'tilt', label: '截平面倾角 θ（0° 水平 → 90° 竖直）', min: 0, max: 90, step: 5, val: 30 }
+      ],
+      presets: [
+        { name: '正方体' },
+        { name: '正四面体' }
+      ],
+      read: function (p) {
+        var idx = active ? (active.presetIdx || 0) : 0;
+        var pl = secPlane(p), geo = secGeom(idx);
+        var s = sectionPoly(geo.verts, geo.edges, pl.n, pl.d, pl.u, pl.v);
+        var names = ['', '', '', '三角形', '四边形', '五边形', '六边形'];
+        var shape = names[s.pts.length] || (s.pts.length + ' 边形');
+        return '用平面 n·x = d 去截' + (idx ? '正四面体' : '正方体') +
+          '（d = <b>' + (p.pos || 0).toFixed(1) + '</b>，倾角 <b>' + (p.tilt || 0) +
+          '°</b>）：截面是 <b>' + (s.pts.length ? shape : '空（平面未与立体相交）') +
+          '</b>' + (s.area ? '，面积约 <b>' + s.area.toFixed(2) + '</b>' : '') +
+          '。拖动位置与倾角，观察截面边数如何从 3 变到 6——截平面每多切过一条棱，截面就多一条边。';
+      },
+      build: function (p) {
+        var c = pal(), idx = active ? (active.presetIdx || 0) : 0;
+        var pl = secPlane(p), geo = secGeom(idx), g = new THREE.Group();
+        if (idx === 0) {
+          g.add(cubeFrame(c, active && active.display === 'solid'));
+        } else {
+          geo.faces.forEach(function (f) {
+            g.add(polyMesh(f.map(function (i) { return geo.verts[i]; }), c.face, 0.16));
+          });
+          geo.edges.forEach(function (e) { g.add(rod(geo.verts[e[0]], geo.verts[e[1]], c.edge, 0.024)); });
+        }
+        var s = sectionPoly(geo.verts, geo.edges, pl.n, pl.d, pl.u, pl.v);
+        var ctr = s.ctr || [0, 0, 0];
+        g.add(planePatch(ctr, pl.u, pl.v, c.blue, 2.2));
+        if (s.pts.length >= 3) {
+          g.add(polyMesh(s.pts, c.rose, 0.6));
+          g.add(pathLines(s.pts, c.amber, true));
+          s.pts.forEach(function (pt) { g.add(dot(pt, c.amber, 0.07)); });
+        }
+        return g;
+      }
+    },
+    sectorcone: {
+      name: '扇形卷圆锥',
+      distOf: function (p) { return p.l * 1.8 + 1; },
+      params: [
+        { k: 'roll', label: '卷合进度（0% 扇形 → 100% 圆锥）', min: 0, max: 100, step: 5, val: 0 },
+        { k: 'r', label: '底面半径 r', min: 1, max: 3, step: 0.5, val: 2 },
+        { k: 'l', label: '母线 l（扇形半径）', min: 3.5, max: 6, step: 0.5, val: 4 }
+      ],
+      read: function (p) {
+        var r = Math.min(p.r, p.l - 0.5), l = p.l;
+        var h = Math.sqrt(l * l - r * r), deg = 360 * r / l;
+        var t = (p.roll || 0) / 100;
+        return '展开扇形圆心角 θ = 360r/l = <b>' + deg.toFixed(0) + '°</b>，半径是母线 <b>l = ' + l +
+          '</b>（不是底面半径 r），弧长 = 2πr = <b>' + (2 * r) + 'π</b> = 底面周长。' +
+          '高 h = √(l²−r²) ≈ <b>' + h.toFixed(2) + '</b>，侧面积 πrl = <b>' + (r * l) + 'π</b>。' +
+          (t >= 1 ? ' 卷到 100%：玫红弧边正好围成底面圆，两条橙色半径边缝合成一条母线。'
+            : ' 拖动卷合进度，看玫红弧边怎样一点一点闭合成底面圆。');
+      },
+      build: function (p) {
+        var r = Math.min(p.r, p.l - 0.5), l = p.l;
+        return sectorConeMesh(l, r, (p.roll || 0) / 100);
+      }
+    },
+    conevs: {
+      name: '柱锥 1/3 体积',
+      distOf: function (p) { return Math.max(p.r * 2, p.h) * 2.1 + 1; },
+      params: [
+        { k: 'r', label: '底面半径 r', min: 1, max: 3, step: 0.5, val: 2 },
+        { k: 'h', label: '高 h', min: 2, max: 6, step: 1, val: 4 },
+        { k: 'scoop', label: '舀了几勺圆锥（0 → 3 勺装满圆柱）', min: 0, max: 3, step: 0.5, val: 1 }
+      ],
+      read: function (p) {
+        var r = p.r, h = p.h, s = p.scoop || 0, V = r * r * h;
+        return '等底等高：V<sub>柱</sub> = πr²h = <b>' + V + 'π</b>，V<sub>锥</sub> = ⅓πr²h = <b>' +
+          (V / 3).toFixed(2).replace(/\.00$/, '') + 'π</b>。现舀 <b>' + s +
+          '</b> 勺（每勺 1 个圆锥）倒入圆柱：已装 <b>' + (s / 3).toFixed(2).replace(/\.00$/, '') +
+          '</b> 个圆柱，液面高 <b>' + (h * s / 3).toFixed(2).replace(/\.00$/, '') +
+          '</b>；<b>3 勺 = 1 个圆柱</b>（锥 : 柱 = 1 : 3）。';
+      },
+      build: function (p) {
+        var c = pal(), r = p.r, h = p.h, s = p.scoop || 0, g = new THREE.Group();
+        var cyl = new THREE.CylinderGeometry(r, r, h, 40);
+        g.add(new THREE.Mesh(cyl, new THREE.MeshStandardMaterial({
+          color: c.blue, transparent: true, opacity: 0.12,
+          side: THREE.DoubleSide, depthWrite: false
+        })));
+        g.add(new THREE.LineSegments(new THREE.EdgesGeometry(cyl, 25),
+          new THREE.LineBasicMaterial({ color: c.blue, transparent: true, opacity: 0.7 })));
+        // 等底等高圆锥：顶点在圆柱上底中心，底面与圆柱下底重合
+        var cone = new THREE.CylinderGeometry(0, r, h, 40);
+        g.add(new THREE.Mesh(cone, new THREE.MeshStandardMaterial({
+          color: c.amber, transparent: true, opacity: 0.24,
+          side: THREE.DoubleSide, depthWrite: false
+        })));
+        g.add(new THREE.LineSegments(new THREE.EdgesGeometry(cone, 25),
+          new THREE.LineBasicMaterial({ color: c.amber, transparent: true, opacity: 0.85 })));
+        g.add(rod([0, h / 2, 0], [0, -h / 2, 0], c.rose, 0.025));
+        // 舀入圆柱的液面：每勺体积 = ⅓πr²h，对应高 h/3
+        if (s > 0) {
+          var lh = Math.min(h, h * s / 3);
+          var water = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.985, r * 0.985, lh, 40),
+            new THREE.MeshStandardMaterial({
+              color: c.teal, transparent: true, opacity: 0.55,
+              side: THREE.DoubleSide, depthWrite: false
+            }));
+          water.position.set(0, -h / 2 + lh / 2, 0);
+          g.add(water);
+          var arr = [];
+          for (var i = 0; i < 32; i++) {
+            var a0 = i * Math.PI * 2 / 32, a1 = (i + 1) * Math.PI * 2 / 32;
+            arr.push(r * Math.cos(a0), -h / 2 + lh, r * Math.sin(a0),
+              r * Math.cos(a1), -h / 2 + lh, r * Math.sin(a1));
+          }
+          var rg = new THREE.BufferGeometry();
+          rg.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+          g.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: c.teal })));
+        }
+        return g;
+      }
+    },
+    vecbasis: {
+      name: '空间直角坐标系',
+      distOf: function () { return 8.5; },
+      params: [
+        { k: 'k', label: '向量倍数 k', min: 0.5, max: 2, step: 0.5, val: 1 }
+      ],
+      presets: [
+        { name: '正交基底与坐标' },
+        { name: '不共面三向量' },
+        { name: '数量积与夹角' }
+      ],
+      read: function (p) {
+        var idx = active ? (active.presetIdx || 0) : 0, k = p.k || 1;
+        if (idx === 2) {
+          var a = [2 * k, k, 0], b = [k, 0, 2 * k];
+          var dotab = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+          var na = Math.hypot(a[0], a[1], a[2]), nb = Math.hypot(b[0], b[1], b[2]);
+          var deg = Math.acos(Math.max(-1, Math.min(1, dotab / (na * nb)))) * 180 / Math.PI;
+          return 'a = (' + a.join(', ') + ')，b = (' + b.join(', ') + ')：' +
+            'a·b = <b>' + dotab.toFixed(2) + '</b>，|a| = ' + na.toFixed(2) +
+            '，|b| = ' + nb.toFixed(2) + '，夹角 ⟨a,b⟩ ≈ <b>' + deg.toFixed(1) +
+            '°</b>。数量积为 0 即两向量垂直——这是判断线线垂直的代数入口。';
+        }
+        if (idx === 1) {
+          var aa = [2 * k, 0, 0], bb = [0, 2 * k, 0], cc = [k, 0, 2 * k];
+          var pp = [aa[0] + bb[0] + cc[0], aa[1] + bb[1] + cc[1], aa[2] + bb[2] + cc[2]];
+          return 'a = (' + aa.join(',') + ')、b = (' + bb.join(',') + ')、c = (' + cc.join(',') +
+            ') 三向量<b>不共面</b>，可作空间一组基底；p = a + b + c = (' + pp.join(',') +
+            ')。三个不共面向量能唯一表示空间任一向量，系数就是沿三条「斜轴」走的步数。';
+        }
+        var q = [2 * k, k, 2 * k];
+        return '右手系 O-xyz：x 轴（红）、y 轴（绿）、z 轴（蓝）两两垂直。' +
+          '点 P = (' + q.join(', ') + ')，向量 OP = 终点坐标 − 起点坐标；' +
+          '|OP| = √(x²+y²+z²) ≈ <b>' + Math.hypot(q[0], q[1], q[2]).toFixed(2) +
+          '</b>。建系时务必选三条两两垂直的棱，写错一个分量后面全错。';
+      },
+      build: function (p) {
+        var c = pal(), k = p.k || 1, idx = active ? (active.presetIdx || 0) : 0, g = new THREE.Group();
+        var O = [0, 0, 0];
+        // 教材坐标 (x,y,z) → 场景世界坐标 [x,z,y]，使 z 轴竖直向上、y 轴指向左下
+        function W(v) { return [v[0], v[2], v[1]]; }
+        function addV(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+        g.add(arrow(O, W([3.2, 0, 0]), c.rose, 0.03));
+        g.add(arrow(O, W([0, 3.2, 0]), c.teal, 0.03));
+        g.add(arrow(O, W([0, 0, 3.2]), c.blue, 0.03));
+        g.add(dot(O, c.amber, 0.09));
+        var gp = [], i;
+        for (i = 1; i <= 3; i++) {
+          gp.push(i, 0, 0, i, 0, 3);
+          gp.push(0, 0, i, 3, 0, i);
+        }
+        var gg = new THREE.BufferGeometry();
+        gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+        g.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({
+          color: dark() ? 0x64748b : 0x94a3b8, transparent: true, opacity: 0.35
+        })));
+        if (idx === 2) {
+          var a = W([2 * k, k, 0]), b = W([k, 0, 2 * k]);
+          g.add(arrow(O, a, c.rose, 0.05));
+          g.add(arrow(O, b, c.blue, 0.05));
+          g.add(dot(a, c.rose, 0.08)); g.add(dot(b, c.blue, 0.08));
+        } else if (idx === 1) {
+          var v1 = [2 * k, 0, 0], v2 = [0, 2 * k, 0], v3 = [k, 0, 2 * k];
+          var p1 = W(v1), p2 = W(addV(v1, v2)), p3 = W(addV(addV(v1, v2), v3));
+          g.add(arrow(O, p1, c.rose, 0.045));
+          g.add(arrow(p1, p2, c.teal, 0.045));
+          g.add(arrow(p2, p3, c.blue, 0.045));
+          g.add(arrow(O, p3, c.amber, 0.038));
+          g.add(dot(p3, c.amber, 0.1));
+        } else {
+          var P = W([2 * k, k, 2 * k]);
+          var q1 = W([2 * k, 0, 0]), q2 = W([2 * k, k, 0]);
+          g.add(arrow(O, P, c.amber, 0.05));
+          g.add(rod(O, q1, c.rose, 0.022));
+          g.add(rod(q1, q2, c.teal, 0.022));
+          g.add(rod(q2, P, c.blue, 0.022));
+          g.add(dot(P, c.amber, 0.11));
+        }
+        return g;
+      }
+    },
+    vecapp: {
+      name: '法向量·线面角·距离',
+      distOf: function () { return 6.6; },
+      params: [
+        { k: 'h', label: '正方体高 h', min: 1, max: 3, step: 0.5, val: 2 }
+      ],
+      presets: [
+        { name: '线面角（用 sin）' },
+        { name: '点到平面距离' },
+        { name: '求平面法向量' }
+      ],
+      read: function (p) {
+        var h = p.h || 2, idx = active ? (active.presetIdx || 0) : 0;
+        var deg = Math.asin(h / Math.sqrt(h * h + 4)) * 180 / Math.PI;
+        if (idx === 1) {
+          return '以 A 为原点，AD、AB、AA₁ 为 x、y、z 轴（右手系）：D₁ = (2, 0, ' + h +
+            ')，底面法向量 n = (0, 0, 1)，d = |AD₁·n| / |n| = <b>' + h +
+            '</b> = 正方体高。D₁ 的投影是 D，垂线段 DD₁ 与法向量平行。';
+        }
+        if (idx === 2) {
+          return '平面 ABD₁ 内 AB = (0, 2, 0)、AD₁ = (2, 0, ' + h +
+            ')：设法向量 n = (x, y, z)，由 n·AB = 0、n·AD₁ = 0 解得 n ∝ <b>(' + h +
+            ', 0, −2)</b>。绿箭头即法向量，垂直于面内任意直线——检验：n·AB = 0，n·AD₁ = <b>0</b>。';
+        }
+        return '以 A 为原点，AD、AB、AA₁ 为 x、y、z 轴（右手系）：AD₁ 的方向向量 u = (2, 0, ' +
+          h + ')，底面法向量 n = (0, 0, 1)：sin θ = |u·n| / (|u||n|) = ' + h + ' / √(' +
+          (h * h + 4) + ') ≈ <b>' + (h / Math.sqrt(h * h + 4)).toFixed(3) +
+          '</b>，线面角 θ ≈ <b>' + deg.toFixed(1) +
+          '°</b>。注意线面角用 <b>sin</b>（不是 cos），θ ∈ [0°, 90°]。';
+      },
+      build: function (p) {
+        var c = pal(), h = p.h || 2, idx = active ? (active.presetIdx || 0) : 0, g = new THREE.Group();
+        var A = [-1, -1, -1], B = [1, -1, -1], D = [-1, -1, 1];
+        var A1 = [-1, -1 + h, -1], B1 = [1, -1 + h, -1], C1 = [1, -1 + h, 1], D1 = [-1, -1 + h, 1];
+        var vs = [A, B, [1, -1, 1], D, A1, B1, C1, D1];
+        var es = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        var pts = [];
+        es.forEach(function (e) { pts.push(vs[e[0]][0], vs[e[0]][1], vs[e[0]][2], vs[e[1]][0], vs[e[1]][1], vs[e[1]][2]); });
+        var eg = new THREE.BufferGeometry();
+        eg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        g.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: c.edge })));
+        g.add(quad([A, B, vs[2], D], c.blue, 0.18));
+        if (idx === 2) g.add(quad([A, B, D1], c.rose, 0.2));
+        // 法向量（绿）：底面 n=(0,1,0)，或平面 ABD₁ 的 n∝(0,-2,h)
+        var n = idx === 2 ? [0, -2, h] : [0, 1, 0];
+        var nl = Math.hypot(n[0], n[1], n[2]);
+        var nStart = idx === 2 ? A : [0, -1, 0];
+        var nEnd = idx === 2
+          ? [A[0] + n[0] / nl * 1.9, A[1] + n[1] / nl * 1.9, A[2] + n[2] / nl * 1.9]
+          : [0, -1 + 1.9, 0];
+        g.add(arrow(nStart, nEnd, c.teal, 0.045));
+        // 方向向量 AD₁（玫红）与底面投影 AD（橙）
+        g.add(arrow(A, D1, c.rose, 0.045));
+        g.add(rod(A, D, c.amber, 0.03));
+        if (idx === 1) g.add(rod(D, D1, c.teal, 0.042));
+        g.add(dot(D1, c.rose, 0.09));
+        if (idx === 0 || idx === 1) {
+          var th = Math.atan2(h, 2), arc = [], N = 20, rr = 0.65;
+          for (var i = 0; i <= N; i++) {
+            var a = th * i / N;
+            arc.push([A[0], A[1] + rr * Math.sin(a), A[2] + rr * Math.cos(a)]);
+          }
+          g.add(pathLines(arc, c.amber, false));
+        }
+        return g;
+      }
+    },
+    conicslice: {
+      name: '平面截双圆锥',
+      distOf: function () { return 10.5; },
+      params: [
+        { k: 'gamma', label: '截平面与圆锥轴的夹角 γ（α=35°）', min: 10, max: 90, step: 5, val: 55 }
+      ],
+      read: function (p) {
+        var g = p.gamma || 55, a = 35;
+        var kind = g === 90 ? '圆' : g > a ? '椭圆' : g === a ? '抛物线' : '双曲线';
+        var extra = g === 90 ? '（e = 0，椭圆的特例）'
+          : g > a ? '（0 < e < 1；γ 越接近 α 越扁，e 越大）'
+            : g === a ? '（e = 1；恰好平行于一条母线）'
+              : '（e > 1；γ 越小开口越大）';
+        return '圆锥半顶角 α = <b>35°</b>，截平面与轴夹角 γ = <b>' + g +
+          '°</b>：当 γ > α 得椭圆、γ = α 得抛物线、γ < α 得双曲线，' +
+          '所以这次截面是 <b>' + kind + '</b>' + extra +
+          '。三种圆锥曲线不是三套无关的定义，而是同一圆锥被不同角度平面切出的截线。';
+      },
+      build: function (p) {
+        var c = pal(), g = new THREE.Group(), alpha = 35 * Math.PI / 180;
+        var ta = Math.tan(alpha), H = 2.8, R = H * ta;
+        var col = dark() ? 0x64748b : 0x94a3b8;
+        // 双圆锥：上下共顶点
+        [1, -1].forEach(function (sgn) {
+          var cg = new THREE.CylinderGeometry(0, R, H, 40);
+          var m = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({
+            color: dark() ? 0x475569 : 0xcbd5e1, transparent: true, opacity: 0.22,
+            side: THREE.DoubleSide, depthWrite: false
+          }));
+          m.position.set(0, sgn * H / 2, 0);
+          g.add(m);
+          g.add(new THREE.LineSegments(new THREE.EdgesGeometry(cg, 25),
+            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.5 })));
+        });
+        var gamma = (p.gamma || 55) * Math.PI / 180, y0 = -1.7;
+        var k = 1 / Math.tan(gamma), A = 1 - k * k * ta * ta;
+        var B = -2 * y0 * k * ta * ta, C = y0 * y0 * ta * ta;
+        var curveColor = Math.abs(A) < 0.02 ? c.amber : A > 0 ? c.teal : c.rose;
+        var segs = conicPoints(A, B, C, k, y0);
+        // 截平面片：以曲线中心为中心
+        var ctr = [0, y0, 0];
+        if (segs.length && segs[0].length) {
+          var sm = segs[0][Math.floor(segs[0].length / 2)];
+          ctr = [sm[0], sm[1], sm[2]];
+        }
+        var u = [1 / Math.hypot(1, k), k / Math.hypot(1, k), 0], v = [0, 0, 1];
+        g.add(planePatch(ctr, u, v, c.blue, 3.4));
+        segs.forEach(function (seg) {
+          if (seg.length < 2) return;
+          g.add(pathLines(seg, curveColor, false));
+          for (var i = 0; i < seg.length - 1; i += 3) g.add(rod(seg[i], seg[i + 1], curveColor, 0.032));
+        });
+        return g;
+      }
     }
   };
+  // 解 A·X² + B·X + Z² = C，Y = y0 + k·X；返回若干段三维截线
+  function conicPoints(A, B, C, k, y0) {
+    var segs = [], lim = 3.2, i, t;
+    function pushPts(arr) {
+      var seg = [];
+      arr.forEach(function (xz) {
+        var X = xz[0], Z = xz[1], Y = y0 + k * X;
+        if (Math.abs(X) > lim || Math.abs(Y) > lim || Math.abs(Z) > lim) {
+          if (seg.length > 1) segs.push(seg);
+          seg = [];
+        } else seg.push([X, Y, Z]);
+      });
+      if (seg.length > 1) segs.push(seg);
+    }
+    if (Math.abs(A) < 0.02) {
+      if (Math.abs(B) < 1e-6) return segs;
+      var par = [];
+      for (i = -160; i <= 160; i++) {
+        var z = i * lim / 160;
+        par.push([(C - z * z) / B, z]);
+      }
+      pushPts(par);
+    } else if (A > 0) {
+      var xc = -B / (2 * A), r2 = C + B * B / (4 * A);
+      if (r2 <= 0) return segs;
+      var ax = Math.sqrt(r2 / A), az = Math.sqrt(r2), ell = [];
+      for (i = 0; i <= 160; i++) {
+        t = i * Math.PI * 2 / 160;
+        ell.push([xc + ax * Math.cos(t), az * Math.sin(t)]);
+      }
+      pushPts(ell);
+    } else {
+      var D = -A, xh = B / (2 * D), S = B * B / (4 * D) - C;
+      if (S > 0) {
+        [-1, 1].forEach(function (sgn) {
+          var br = [];
+          for (i = -160; i <= 160; i++) {
+            var z2 = i * lim / 160;
+            br.push([xh + sgn * Math.sqrt((S + z2 * z2) / D), z2]);
+          }
+          pushPts(br);
+        });
+      } else if (S < 0) {
+        [-1, 1].forEach(function (sgn) {
+          var br2 = [];
+          for (i = 0; i <= 160; i++) {
+            var x2 = xh + Math.sqrt(-S / D) + i * lim / 160;
+            br2.push([x2, sgn * Math.sqrt(D * (x2 - xh) * (x2 - xh) + S)]);
+          }
+          pushPts(br2);
+        });
+      }
+    }
+    return segs;
+  }
+  // 截平面法向带固定方位角 35°，使正方体截面能出现 3～6 边形
+  function secPlane(p) {
+    var th = (p.tilt || 0) * Math.PI / 180, ph = 35 * Math.PI / 180;
+    return {
+      n: [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)],
+      u: [-Math.sin(ph), 0, Math.cos(ph)],
+      v: [Math.cos(th) * Math.cos(ph), -Math.sin(th), Math.cos(th) * Math.sin(ph)],
+      d: p.pos || 0
+    };
+  }
+  function secGeom(idx) {
+    if (idx === 1) {
+      // 正方体四个交错顶点构成棱长 2√2 的正四面体
+      var ts = [CUBE.A, CUBE.B1, CUBE.C, CUBE.D1];
+      return { verts: ts, edges: [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],
+        faces: [[0,1,2],[0,1,3],[0,2,3],[1,2,3]] };
+    }
+    var vs = [CUBE.A, CUBE.B, CUBE.C, CUBE.D, CUBE.A1, CUBE.B1, CUBE.C1, CUBE.D1];
+    var es = [];
+    CUBE_EDGES.forEach(function (e) {
+      var map = { A:0, B:1, C:2, D:3, A1:4, B1:5, C1:6, D1:7 };
+      es.push([map[e[0]], map[e[1]]]);
+    });
+    return { verts: vs, edges: es, faces: [] };
+  }
+
+  // 扇形连续卷合成圆锥：ρ∈[0,l]，φ∈[-θ/2,θ/2]，θ=2πr/l
+  function sectorConeMesh(l, r, t) {
+    var g = new THREE.Group(), c = pal();
+    var M = 8, N = 40, th = 2 * Math.PI * r / l, h = Math.sqrt(l * l - r * r);
+    function pt(rho, phi) {
+      var psi = phi * l / r;
+      var f = [rho * Math.sin(phi), 0, -rho * Math.cos(phi)];
+      var k = [(rho * r / l) * Math.sin(psi), -rho * h / l, -(rho * r / l) * Math.cos(psi)];
+      return [f[0] + (k[0] - f[0]) * t, f[1] + (k[1] - f[1]) * t, f[2] + (k[2] - f[2]) * t];
+    }
+    var v = [], idx = [], i, j;
+    for (i = 0; i <= M; i++) for (j = 0; j <= N; j++) {
+      var q = pt(i * l / M, -th / 2 + j * th / N);
+      v.push(q[0], q[1], q[2]);
+    }
+    for (i = 0; i < M; i++) for (j = 0; j < N; j++) {
+      var a = i * (N + 1) + j, b = a + 1, d = a + N + 1, e = d + 1;
+      idx.push(a, b, d, b, e, d);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    geo.setIndex(idx);
+    g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      color: dark() ? 0x8a5a3c : 0xe8c3a4, transparent: true, opacity: 0.88,
+      roughness: 0.65, side: THREE.DoubleSide, depthWrite: false
+    })));
+    // 母线骨架
+    var ribs = [];
+    for (j = 0; j <= N; j += 4) {
+      var p0 = pt(0, -th / 2 + j * th / N), p1 = pt(l, -th / 2 + j * th / N);
+      ribs.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
+    }
+    var rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(ribs, 3));
+    g.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({
+      color: dark() ? 0x94a3b8 : 0x64748b, transparent: true, opacity: 0.65
+    })));
+    // 弧边 = 底面圆周（玫红）：卷合后长度不变，正好围成底面圆
+    var arc = [];
+    for (j = 0; j < 24; j++) {
+      var a0 = pt(l, -th / 2 + j * th / 24), a1 = pt(l, -th / 2 + (j + 1) * th / 24);
+      g.add(rod(a0, a1, c.rose, 0.032));
+    }
+    // 两条半径边（橙）：卷合后重合为一条母线
+    var eL = pt(l, -th / 2), eR = pt(l, th / 2), S = [0, 0, 0];
+    g.add(rod(S, eL, c.amber, 0.036));
+    g.add(rod(S, eR, c.amber, 0.036));
+    g.add(dot(S, c.amber, 0.09));
+    if (t > 0.75) {
+      var disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.02, 40),
+        new THREE.MeshStandardMaterial({
+          color: c.blue, transparent: true, opacity: (t - 0.75) * 1.6,
+          side: THREE.DoubleSide, depthWrite: false
+        }));
+      disc.position.set(0, -h, 0);
+      g.add(disc);
+    }
+    return g;
+  }
 
   function fitCameras() {
     if (!active) return;
@@ -672,7 +1302,7 @@
     active.raf = requestAnimationFrame(tick);
   }
 
-  function showModel(modelId, params) {
+  function showModel(modelId, params, keepView) {
     if (!active || !DEFS[modelId]) return;
     var def = DEFS[modelId];
     var p = {};
@@ -691,14 +1321,16 @@
     active.obj = def.build(p, active.grid);
     active.setFold = active.obj.userData && active.obj.userData.setFold || null;
     active.scene.add(active.obj);
-    active.dist = def.spatial ? 6.0 : def.ortho ? 7.2 : def.faceSelect ? 4.8
-      : (modelId === 'cuboid'
-        ? Math.max(p.a, p.b, p.h) : Math.max(p.r * 2, p.h)) * 2.3 + 2;
+    active.dist = def.distOf ? def.distOf(p) : def.spatial ? 6.0
+      : def.ortho ? 7.2 : def.faceSelect ? 4.8
+        : (modelId === 'cuboid'
+          ? Math.max(p.a, p.b, p.h) : Math.max(p.r * 2, p.h)) * 2.3 + 2;
     active.orthoSize = def.ortho ? 3.2 : active.dist * 0.65;
     fitCameras();
     active.controls.minDistance = active.dist * 0.35;
     active.controls.maxDistance = active.dist * 3;
-    setView('iso');
+    if (keepView) active.renderer.render(active.scene, active.camera);
+    else setView('iso');
     var ro = active.card.querySelector('.k12-3d-read');
     if (ro) ro.innerHTML = def.read(p, active.grid);
   }
@@ -963,7 +1595,7 @@
             active.setFold(active.params.fold / 100);
             var ro = card.querySelector('.k12-3d-read');
             if (ro) ro.innerHTML = DEFS[active.modelId].read(active.params, active.grid);
-          } else showModel(active.modelId, active.params);
+          } else showModel(active.modelId, active.params, true);
         });
       }).catch(function (err) {
         console.error('[K12 3D]', err);

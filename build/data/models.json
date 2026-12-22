@@ -22,5 +22,37 @@
   "s:hs-23": {
     "title": "3D 观察 · 异面直线与二面角",
     "models": ["skew", "perp", "dihed"]
+  },
+  "s:hs-22": {
+    "title": "3D 观察 · 外接球与截面",
+    "models": ["circumsphere", "section"]
+  },
+  "j:m2-04-05-arc-sector-cone": {
+    "title": "3D 观察 · 扇形卷成圆锥",
+    "models": ["sectorcone"]
+  },
+  "p:m2-02-06-cylinder-and-cone-volume": {
+    "title": "3D 观察 · 柱锥 1/3 体积",
+    "models": ["conevs"]
+  },
+  "s:hs-33": {
+    "title": "3D 观察 · 空间直角坐标系",
+    "models": ["vecbasis"]
+  },
+  "s:hs-34": {
+    "title": "3D 观察 · 法向量与线面角",
+    "models": ["vecapp"]
+  },
+  "s:hs-37": {
+    "title": "3D 观察 · 椭圆的圆锥截线",
+    "models": ["conicslice"]
+  },
+  "s:hs-38": {
+    "title": "3D 观察 · 双曲线的圆锥截线",
+    "models": ["conicslice"]
+  },
+  "s:hs-39": {
+    "title": "3D 观察 · 抛物线的圆锥截线",
+    "models": ["conicslice"]
   }
 }

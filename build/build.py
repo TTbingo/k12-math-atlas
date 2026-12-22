@@ -24,7 +24,9 @@ STAGES = ('p', 'j', 's')
 SRC_FILE = {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'}
 OUT_FILE = {'p': 'primary.html', 'j': 'junior.html', 's': 'senior.html'}
 STAGE_NAME = {'p': '小学', 'j': '初中', 's': '高中'}
-MODEL_IDS = ('cuboid', 'cylinder', 'skew', 'perp', 'dihed', 'blockviews', 'orthoviews', 'netfold')
+MODEL_IDS = ('cuboid', 'cylinder', 'skew', 'perp', 'dihed', 'blockviews', 'orthoviews', 'netfold',
+             'circumsphere', 'section', 'sectorcone', 'conevs', 'vecbasis', 'vecapp',
+             'conicslice')
 
 
 def read(*parts):
