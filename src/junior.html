@@ -2712,19 +2712,21 @@ function mountExtraJuniorLab(kind, m) {
     function draw() {
       const add = svgHelper('lab-svg');
       const cell = 38;
-      // Interactive Top grid (with height numbers)
+      // 统一口径：grid[r][c] 中 r=0 为前排、r=2 为后排，c=0 为左列；第一角投影下俯视图「上为后、下为前」，左视图从左到右「后→前」
       add('text', { x: 86, y: 24, 'text-anchor': 'middle', fill: 'var(--title)', 'font-size': 13, 'font-weight': 800 }).textContent = '俯视图（点击叠高）';
+      add('text', { x: 86, y: 35, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 10 }).textContent = '上为后 · 下为前';
       let total = 0;
-      for (let r = 0; r < 3; r++) {
+      for (let dr = 0; dr < 3; dr++) {
+        const r = 2 - dr; // 屏幕最上行是后排 r=2，最下行是前排 r=0
         for (let c = 0; c < 3; c++) {
           const h = grid[r][c]; total += h;
           const fill = h === 0 ? 'var(--surface-2)' : h === 1 ? '#93C5FD' : h === 2 ? '#3B82F6' : '#1D4ED8';
-          const rect = add('rect', { x: 28 + c * cell, y: 38 + r * cell, width: cell - 4, height: cell - 4, rx: 6, fill, stroke: 'var(--line-strong)', style: 'cursor:pointer' });
+          const rect = add('rect', { x: 28 + c * cell, y: 40 + dr * cell, width: cell - 4, height: cell - 4, rx: 6, fill, stroke: 'var(--line-strong)', style: 'cursor:pointer' });
           rect.addEventListener('click', () => { grid[r][c] = (grid[r][c] + 1) % 4; draw(); });
-          add('text', { x: 28 + c * cell + 17, y: 38 + r * cell + 23, 'text-anchor': 'middle', fill: h >= 2 ? '#fff' : 'var(--title)', 'font-size': 14, 'font-weight': 800, style: 'pointer-events:none' }).textContent = h;
+          add('text', { x: 28 + c * cell + 17, y: 40 + dr * cell + 23, 'text-anchor': 'middle', fill: h >= 2 ? '#fff' : 'var(--title)', 'font-size': 14, 'font-weight': 800, style: 'pointer-events:none' }).textContent = h;
         }
       }
-      // Front view (max per column)
+      // Front view (max per column, 左→右)
       const front = [0, 1, 2].map(c => Math.max(grid[0][c], grid[1][c], grid[2][c]));
       add('text', { x: 310, y: 24, 'text-anchor': 'middle', fill: '#059669', 'font-size': 13, 'font-weight': 800 }).textContent = '主视图（从前往后看）';
       front.forEach((h, c) => {
@@ -2732,15 +2734,16 @@ function mountExtraJuniorLab(kind, m) {
           add('rect', { x: 252 + c * cell, y: 152 - (k + 1) * cell, width: cell - 4, height: cell - 4, rx: 5, fill: '#10B981', stroke: '#047857', 'stroke-width': 1.5 });
         }
       });
-      // Left view (max per row)
-      const left = [0, 1, 2].map(r => Math.max(grid[r][0], grid[r][1], grid[r][2]));
+      // Left view (第一角投影：从左到右 = 后→前，即 r=2,1,0)
+      const left = [2, 1, 0].map(r => Math.max(grid[r][0], grid[r][1], grid[r][2]));
       add('text', { x: 525, y: 24, 'text-anchor': 'middle', fill: '#EA580C', 'font-size': 13, 'font-weight': 800 }).textContent = '左视图（从左往右看）';
+      add('text', { x: 525, y: 35, 'text-anchor': 'middle', fill: '#B45309', 'font-size': 10 }).textContent = '← 后　前 →';
       left.forEach((h, r) => {
         for (let k = 0; k < h; k++) {
           add('rect', { x: 468 + r * cell, y: 152 - (k + 1) * cell, width: cell - 4, height: cell - 4, rx: 5, fill: '#F59E0B', stroke: '#B45309', 'stroke-width': 1.5 });
         }
       });
-      document.getElementById('lab-out').innerHTML = `共 <strong>${total}</strong> 块小正方体。三视图口诀：<strong>主俯长对正、主左高平齐、俯左宽相等</strong>（主视图取每列最高，左视图取每行最高）！`;
+      document.getElementById('lab-out').innerHTML = `共 <strong>${total}</strong> 块小正方体。三视图口诀：<strong>主俯长对正、主左高平齐、俯左宽相等</strong>（主视图取每列最高，左视图从左到右按「后→前」取每行最高；俯视图上为后、下为前）！`;
     }
     m.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => {
       grid = PRESETS[+b.getAttribute('data-vp')].g.map(r => r.slice());

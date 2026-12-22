@@ -241,7 +241,7 @@
     }
     if (cMax < 0) return { total: 0, top: 0, front: [], left: [], cols: 0, rows: 0 };
     var front = [], left = [];
-    // 第一角投影：左视图从左到右 = 后→前；俯视图从上到下 = 后→前
+    // 第一角投影：左视图从左到右 = 后→前（rMax→rMin）；俯视图从上到下 = 后→前（rMax→rMin）
     for (var c2 = cMin; c2 <= cMax; c2++) {
       var mf = 0;
       for (var r2 = rMin; r2 <= rMax; r2++) if ((g[r2][c2] || 0) > mf) mf = g[r2][c2];
@@ -323,7 +323,7 @@
       for (var a = 0; a < pn.cols; a++) for (var b = 0; b < pn.rows; b++) {
         var show = false;
         if (pn.id === 'front') show = b < s.front[a];
-        else if (pn.id === 'top') show = (g[s.rMin + (pn.rows - 1 - b)][s.cMin + a] || 0) > 0;
+        else if (pn.id === 'top') show = (g[s.rMin + b][s.cMin + a] || 0) > 0;
         else show = b < s.left[a];
         var px = x0 + a * cell, py = y0 + (pn.rows - 1 - b) * cell;
         if (show) {
@@ -331,7 +331,7 @@
             '" height="' + (cell - 2) + '" rx="3" fill="' + fill[pn.id] +
             '" stroke="' + stroke[pn.id] + '" stroke-width="1"/>';
           if (pn.id === 'top') {
-            var hv = g[s.rMin + (pn.rows - 1 - b)][s.cMin + a] || 0;
+            var hv = g[s.rMin + b][s.cMin + a] || 0;
             if (hv > 1) out += '<text x="' + (px + (cell - 2) / 2) + '" y="' +
               (py + cell * 0.72) + '" text-anchor="middle" font-size="' +
               Math.max(9, cell * 0.5) + '" font-weight="800" fill="#fff">' + hv + '</text>';
@@ -576,7 +576,7 @@
       viewLabels: ['从前面看', '从左面看', '从上面看', '自由观察', '复位'],
       presets: [
         { name: '图 1 · 藏着 1 块', g: [[1, 1, 1], [0, 1, 0], [0, 0, 0]] },
-        { name: '后排叠高', g: [[1, 1, 1], [0, 2, 0], [0, 0, 0]] },
+        { name: '中排叠高', g: [[1, 1, 1], [0, 2, 0], [0, 0, 0]] },
         { name: '阶梯 L 型', g: [[2, 1, 0], [1, 1, 0], [1, 0, 0]] }
       ],
       read: function (p, g) {
