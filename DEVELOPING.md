@@ -280,6 +280,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
   桥不在锁里，`export_graph.py --check` 会以已提交契约为基线条目列出桥的新增/删除/改判清单；
 - 契约只导出结构、术语与公式，不含章节正文与配图；但术语释义、公式条目与结构
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
+- **字段类型快照（审查 A1）**：`contract/field-types.json` 记录契约各组字段的 `types` / `optional`；删字段、改类型、改可选性属破坏性变更，`SCHEMA` 未 +1 时 `export_graph.py` 拒绝写出、`--check` 判红；新增可选字段无需升版，重跑导出更新快照即可。
 - **契约版本语义（R12）**：`schema` 是整数主版本（当前 1），删字段 / 改语义 / 改列序等破坏性变更才 +1，新增可选字段不增；`graph_version` 是内容哈希、不表达兼容性，兼容性只看 `schema`。`contract/README.md` 必须写全契约 JSON 实际出现的每个字段——`check_copy.py` 逐键核对（少写一个即判红）、`schema` 主版本写错或三份文件不一致也判红；`export_graph.py --check` 时锁文件的 `schema`/`graph_version` 与当前不符同样拒绝。
 - **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（423.7 KB）的 90%，
   合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，

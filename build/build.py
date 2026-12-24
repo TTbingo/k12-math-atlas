@@ -406,7 +406,7 @@ def check_fresh(rendered):
     return fails
 
 
-def check_quickref(qr):
+def check_quickref(qr, node_keys=None):
     """速查数据靠结构自洽，不锁死条数。
 
     原先写死 205/435，往词表里加一条就得改构建脚本，违背单一真相源。
@@ -453,6 +453,17 @@ def check_quickref(qr):
     fid_dup = [k for k, n in Counter(x for x in fids if x).items() if n > 1]
     if fid_dup:
         fails.append('公式显式 id 重复：%s' % fid_dup[:5])
+    # 关联篇目存在性（审查 A2）：生成链 gen_quickref 只对部分来源严格校验，
+    # 这里在消费端统一兜底——术语 a 与公式 nodes 指向的键必须都在 k12 节点集合里
+    if node_keys is not None:
+        for t in terms:
+            bad = [n for n in (t.get('a') or []) if n not in node_keys]
+            if bad:
+                fails.append('术语「%s」关联了不存在的篇目：%s' % (t.get('w'), bad[:3]))
+        for i, f in enumerate(forms):
+            bad = [n for n in (f.get('nodes') or []) if n not in node_keys]
+            if bad:
+                fails.append('第 %d 行公式关联了不存在的篇目：%s' % (i + 1, bad[:3]))
     for t in terms:
         for key in ('defn', 'use'):
             v = t.get(key) or ''
@@ -850,7 +861,7 @@ def main(argv):
         fails, notes = check_outputs(k12, corpus)
         lab_fails, lab_note = check_lab_maps(k12)
         fails += lab_fails
-        fails += check_quickref(quickref)
+        fails += check_quickref(quickref, {'%s:%s' % (it['st'], it['id']) for it in k12['items']})
         draft_fails, draft_note = check_corpus_draft(k12)
         fails += draft_fails
         kw_fails, kw_note, _kw_miss = check_kw_coverage(k12)
@@ -875,7 +886,7 @@ def main(argv):
     k12 = load_k12()
     corpus, added = build_corpus(k12)
     aux, quickref, mif, res, models, assets = load_inputs(k12, corpus)
-    qr_fails = check_quickref(quickref)
+    qr_fails = check_quickref(quickref, {it['k'] for it in k12['items']})
     if qr_fails:
         for x in qr_fails[:12]:
             print('   -', x)

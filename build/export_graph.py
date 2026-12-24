@@ -51,6 +51,7 @@ OUT = os.path.join(ROOT, 'contract')
 GRAPH = os.path.join(OUT, 'atlas-graph.json')
 LOCK = os.path.join(OUT, 'ids.lock.json')
 EXAMPLES = os.path.join(OUT, 'atlas-examples.json')
+FIELD_TYPES = os.path.join(OUT, 'field-types.json')
 
 SCHEMA = 1  # 整数主版本：删字段/改语义/改列序等破坏性变更才 +1；未知版本消费方应拒绝
 
@@ -383,6 +384,101 @@ def diff_lock(prev, cur):
     return out
 
 
+def _json_type(v):
+    if isinstance(v, bool):
+        return 'bool'
+    if isinstance(v, int):
+        return 'int'
+    if isinstance(v, float):
+        return 'float'
+    if isinstance(v, str):
+        return 'str'
+    if isinstance(v, list):
+        return 'list'
+    if isinstance(v, dict):
+        return 'dict'
+    return 'null' if v is None else type(v).__name__
+
+
+def _shape_obj(objs):
+    """一组同构对象的字段形状：{字段: {types: [...], optional: bool}}（审查 A1）。"""
+    keys = set()
+    for o in objs:
+        keys |= set(o)
+    out = {}
+    for k in sorted(keys):
+        types = sorted({_json_type(o[k]) for o in objs if k in o})
+        out[k] = {'types': types, 'optional': any(k not in o for o in objs)}
+    return out
+
+
+def _shape_top(obj):
+    return {k: [_json_type(v)] for k, v in sorted(obj.items())}
+
+
+def field_snapshot(payload, ex_payload, lock):
+    """契约字段「名字 → 类型/是否可选」快照（审查 A1）。
+
+    只校验「字段有文档、三份 schema 一致」挡不住破坏性变更：改名/改类型后把
+    文档改一下，schema 仍是 1 也能过。这份快照随契约一起提交，导出与 --check
+    都会比对——删字段或改类型属于破坏性变更，必须先升 SCHEMA（见 field_diff）。
+    """
+    return {
+        'schema': SCHEMA,
+        'note': ('契约字段类型快照（仓库侧门禁，消费方可忽略）：由 export_graph.py 维护；'
+                 '删字段/改类型/改可选性属破坏性变更，须同步把 SCHEMA +1 并改 '
+                 'contract/README.md，否则导出与 --check 直接拒绝。新增可选字段不需升版。'),
+        'graph': {
+            'top': _shape_top(payload),
+            'nodes': _shape_obj(payload['nodes']),
+            'bridges': _shape_obj(payload['bridges']),
+            'terms': _shape_obj(payload['terms']),
+            'formulas': _shape_obj(payload['formulas']),
+            'threads': _shape_obj(payload['threads']),
+            'counts': _shape_top(payload['counts']),
+            'anchor': {k: ([_json_type(v)] if not isinstance(v, dict)
+                           else _shape_top(v))
+                       for k, v in sorted(payload['anchor'].items())},
+            'levels': [_json_type(x) for x in {_json_type(x) for x in payload['levels']}][:1],
+        },
+        'examples': {
+            'top': _shape_top(ex_payload),
+            'row': [_json_type(x) for x in {_json_type(x) for x in ex_payload['columns']}][:1],
+        },
+        'lock': {'top': _shape_top(lock)},
+    }
+
+
+def _flatten_snapshot(snap):
+    """把快照压成 {路径: 值} 便于比对；schema/note 不参与形状比较。"""
+    flat = {}
+
+    def walk(prefix, v):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                walk(prefix + '.' + k if prefix else k, x)
+        else:
+            flat[prefix] = v
+
+    for sect in ('graph', 'examples', 'lock'):
+        walk(sect, snap.get(sect) or {})
+    return flat
+
+
+def field_diff(prev_snap, cur_snap):
+    """返回 (breaking, added)：删字段/改类型/改可选性 → breaking；新字段 → added。"""
+    a, b = _flatten_snapshot(prev_snap or {}), _flatten_snapshot(cur_snap or {})
+    breaking, added = [], []
+    for k in sorted(set(a) | set(b)):
+        if k not in b:
+            breaking.append('删除字段 %s' % k)
+        elif k not in a:
+            added.append('新增字段 %s' % k)
+        elif a[k] != b[k]:
+            breaking.append('字段 %s 形状变化 %s → %s' % (k, a[k], b[k]))
+    return breaking, added
+
+
 def bridge_changes(old_graph, new_bridges):
     """对比旧契约与本次重算的桥，返回新增/删除/改判清单（审查 M3）。
 
@@ -434,6 +530,16 @@ def main(argv=None):
     lock_text = dumps(lock) + '\n'
     ex_payload = build_examples(ex, ver, {n['ref'] for n in payload['nodes']})
     ex_text = dumps(ex_payload) + '\n'
+    snap = field_snapshot(payload, ex_payload, lock)
+    snap_text = dumps(snap) + '\n'
+    old_snap_text = read(FIELD_TYPES)
+    prev_snap = None
+    if old_snap_text:
+        try:
+            prev_snap = json.loads(old_snap_text)
+        except ValueError:
+            raise SystemExit('!! contract/field-types.json 不是合法 JSON（被手改？）'
+                             '：删掉后重跑 python build/export_graph.py 重新生成')
 
     old_lock = read(LOCK)
     prev = json.loads(old_lock) if old_lock else None
@@ -468,6 +574,20 @@ def main(argv=None):
         if read(EXAMPLES) != ex_text:
             raise SystemExit('!! contract/atlas-examples.json 与重算结果不一致。'
                              '例题改动后重跑：python build/export_graph.py')
+        if not prev_snap:
+            raise SystemExit('!! 缺 contract/field-types.json，先跑一次 export_graph.py')
+        if prev_snap.get('schema') != SCHEMA:
+            raise SystemExit('!! field-types.json 的 schema=%r 与当前 SCHEMA=%r 不符：'
+                             '升/降 schema 后要重跑 export_graph.py 更新快照'
+                             % (prev_snap.get('schema'), SCHEMA))
+        if old_snap_text != snap_text:
+            breaking, added = field_diff(prev_snap, snap)
+            detail = breaking + added
+            raise SystemExit('!! 契约字段形状与 field-types.json 快照不一致：%s\n'
+                             '   新增可选字段：重跑 python build/export_graph.py 更新快照即可；\n'
+                             '   删字段 / 改类型 / 改可选性：属破坏性变更，须把 SCHEMA +1、'
+                             '改 contract/README.md 后再导出。'
+                             % ('；'.join(detail[:6]) or '（字节不一致）'))
         for field, label, gone, add in diff_lock(prev, lock):
             if gone:
                 raise SystemExit('!! 已冻结的%s消失 %d 个：%s。'
@@ -480,6 +600,21 @@ def main(argv=None):
         print('契约一致：%s（%d 节点 / %d 术语 / %d 公式，ID 无删除）'
               % (ver, len(lock['nodes']), len(lock['terms']), len(lock['formulas'])))
         return 0
+
+    # 字段形状守卫（审查 A1）：删字段/改类型/改可选性是破坏性变更，schema 未升就拒绝写出；
+    # 新增可选字段允许不升版，只更新快照。不能靠「重跑一次导出」把破坏性变更静默洗白。
+    if prev_snap:
+        breaking, added = field_diff(prev_snap, snap)
+        if breaking and prev_snap.get('schema') == SCHEMA:
+            raise SystemExit('!! 契约字段形状有破坏性变更，但 schema 仍是 %d（拒绝写出）：\n   - %s\n'
+                             '   请把 SCHEMA +1（build/export_graph.py 顶部），同步改 '
+                             'contract/README.md 后再导出；新增可选字段无需升版。'
+                             % (SCHEMA, '\n   - '.join(breaking[:8])))
+        if breaking:
+            print('  ! schema %s → %d，已确认以下破坏性变更：%s'
+                  % (prev_snap.get('schema'), SCHEMA, '；'.join(breaking[:6])))
+        elif added:
+            print('  + 新增字段（不升 schema）：%s' % '；'.join(added[:8]))
 
     # 导出期守卫：删 id 是破坏性动作，必须显式确认，不能靠「跑一次导出」静默完成。
     # （否则 --check 永远在看到新锁之后才跑，gone 恒为空，冻结名存实亡。）
@@ -498,6 +633,7 @@ def main(argv=None):
     write(GRAPH, text)
     write(LOCK, lock_text)
     write(EXAMPLES, ex_text)
+    write(FIELD_TYPES, snap_text)
     print('契约已导出 → contract/atlas-graph.json（%.1f KB）'
           % (len(text.encode('utf-8')) / 1024))
     print('  graph_version %s：%d 节点 / %d 桥 / %d 术语 / %d 公式 / %d 轴 / %d 级'
@@ -510,6 +646,7 @@ def main(argv=None):
              '小学 %d / 初中 %d' % (ex_payload['counts']['p'], ex_payload['counts']['j'])))
     print('  ID 锁 → contract/ids.lock.json（%d 条）'
           % (len(lock['nodes']) + len(lock['terms']) + len(lock['formulas'])))
+    print('  字段类型快照 → contract/field-types.json（schema=%d）' % SCHEMA)
     return 0
 
 

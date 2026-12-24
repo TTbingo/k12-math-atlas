@@ -11,6 +11,7 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 |---|---|
 | `atlas-graph.json` | 自描述契约：216 节点 + 185 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
 | `atlas-examples.json` | 957 道小初例题（695 / 262），列序 `scene/context/question/answer/solution`；**高中例题未收录** |
+| `field-types.json` | 仓库侧字段类型快照（`schema` + 各组字段的 `types` / `optional`）：导出与 `--check` 据此拦截未升 `schema` 的破坏性变更；消费方可忽略 |
 | `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式 id，**只增不删**；公式锁键用源数据显式 id（高中 `hs-f-NNN`、小初 `pj-NNN`，与顺序无关，插入/删除同名公式不会让其他键漂移）；导出时断言 216/205/435 条一一对应 |
 
 例题为什么单独一个文件：383.0 KB，是主契约（423.7 KB）的 90%。合成一个文件，任何只要结构的调用都得背这个体积；分开后消费方按需取，且例题换了不影响 `graph_version`（它有独立的 `examples_version`）。
@@ -20,7 +21,7 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 ## 四条规则
 
 1. **确定性**：键排序、无时间戳、`newline=''` 写入。同一份 `build/data` 必须得到同样的字节，否则每次导出都产生 diff，`graph_version` pin 就没意义。
-2. **`schema` 是整数主版本**：`atlas-graph.json`、`atlas-examples.json`、`ids.lock.json` 三份文件顶层都带 `schema`（当前 `1`）。只有**破坏性变更**才 +1——删字段、改字段名、改字段类型或语义、调整例题列序；**新增可选字段不递增**。消费方读到不认识的 `schema` **必须拒绝解析并报错**（如 `if (doc.schema !== 1) throw`），不要按旧结构硬读。
+2. **`schema` 是整数主版本**：`atlas-graph.json`、`atlas-examples.json`、`ids.lock.json` 三份文件顶层都带 `schema`（当前 `1`）。只有**破坏性变更**才 +1——删字段、改字段名、改字段类型或语义、调整例题列序；**新增可选字段不递增**。字段形状由 `field-types.json` 快照把守：删字段 / 改类型 / 改可选性时若 `SCHEMA` 未 +1，导出脚本直接拒绝写出、`--check` 也判红。消费方读到不认识的 `schema` **必须拒绝解析并报错**（如 `if (doc.schema !== 1) throw`），不要按旧结构硬读。
 3. **`graph_version` 是内容哈希，不表达兼容性**：全部内容的 SHA-256 前 16 位（不含版本字段本身）。任何一处字节变化都会换值；**不要拿它比较大小、排新旧或判断兼容**——结构兼容性只看 `schema`。它的用途是让消费方把「我用的是哪一版图谱」写进快照元信息、做精确匹配。`atlas-examples.json` 另有自己的 `examples_version`（同一算法、不含自身），所以例题增删不改主契约的 `graph_version`。
 4. **ID 只增不删**：删 id 等于打断别人已发布的深链与映射表。`--check` 发现已冻结 ID 消失时退出 1；新增 ID 必须跑一次不带 `--check` 的导出并提交锁文件。
 
