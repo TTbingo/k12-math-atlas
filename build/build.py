@@ -448,6 +448,119 @@ def check_quickref(qr):
     return fails
 
 
+def _js_block(text, name, opener):
+    """取 `const NAME = {` / `= [` 之后到配对括号为止的文本；找不到返回 None。"""
+    m = re.search(r'const\s+' + name + r'\s*=\s*' + re.escape(opener), text)
+    if not m:
+        return None
+    closer = '}' if opener == '{' else ']'
+    i = m.end() - 1
+    depth, j = 0, i
+    instr, esc, q = False, False, ''
+    while j < len(text):
+        c = text[j]
+        if instr:
+            if esc:
+                esc = False
+            elif c == '\\':
+                esc = True
+            elif c == q:
+                instr = False
+        elif c in '"\'':
+            instr, q = True, c
+        elif c == opener:
+            depth += 1
+        elif c == closer:
+            depth -= 1
+            if depth == 0:
+                return text[i:j + 1]
+        j += 1
+    return None
+
+
+def check_lab_maps(k12):
+    """k12.json 的 `lab` 布尔标记与源页实验台引用逐篇对齐（R13）。
+
+    语义：`lab=1` 只表示「这篇/章挂了实验台引用」，不是「有几套」：
+    - 小学/初中：源页 `POINTS[].lab` 是 `LAB_META` 的键（空串 = 无），
+      非空值必须都是真实 LAB_META 键，每个 LAB_META 键也至少被一篇引用；
+    - 高中：源页 `SENIOR_LABS` + `EXTRA_14_LABS` 的 `chapters` 覆盖到哪章，哪章 lab=1。
+    实验台「90 套」按 LAB_META 键 / 实验 id 计数，与「195 篇含实验台」是两个口径。
+    返回 (fails, note)；note 是给 --check 输出看的一行口径摘要。
+    """
+    fails = []
+    items = {it['k']: it for it in k12['items']}
+    n_lab = 0
+    n_sets = 0
+    for st, name in (('p', 'primary'), ('j', 'junior')):
+        html = read(SRC, name + '.html')
+        pts_raw = _js_block(html, 'POINTS', '[')
+        try:
+            pts = json.loads(pts_raw) if pts_raw else None
+        except ValueError:
+            pts = None
+        if not isinstance(pts, list):
+            fails.append('%s.html 解析不到 POINTS（实验台映射无法核对）' % name)
+            continue
+        meta = _js_block(html, 'LAB_META', '{')
+        if meta is None:
+            fails.append('%s.html 找不到 LAB_META（实验台映射无法核对）' % name)
+            continue
+        keys = set(re.findall(r'^\s{2}([A-Za-z_][A-Za-z0-9_]*)\s*:', meta, re.M))
+        if not keys:
+            fails.append('%s.html 的 LAB_META 解析到 0 个实验台键' % name)
+        used = set()
+        for p in pts:
+            src_lab = (p.get('lab') or '').strip()
+            if src_lab:
+                used.add(src_lab)
+            key = st + ':' + p['id']
+            it = items.get(key)
+            if it is None:
+                fails.append('%s.html 的 POINTS 有 k12 里不存在的篇目：%s' % (name, key))
+                continue
+            if bool(src_lab) != bool(it.get('lab')):
+                fails.append('%s 的 lab 与源页不一致：k12=%s，%s.html POINTS.lab=%r'
+                             % (key, it.get('lab'), name, src_lab))
+        unknown = sorted(used - keys)
+        if unknown:
+            fails.append('%s.html 的 POINTS.lab 指向不存在的实验台：%s' % (name, unknown[:5]))
+        orphan = sorted(keys - used)
+        if orphan:
+            fails.append('%s.html 的 LAB_META 有未被任何篇目引用的实验台：%s'
+                         % (name, orphan[:5]))
+        n_sets += len(keys)
+
+    senior = read(SRC, 'senior.html')
+    covered = set()
+    n_s_sets = 0
+    for nm in ('SENIOR_LABS', 'EXTRA_14_LABS'):
+        seg = _js_block(senior, nm, '[')
+        if seg is None:
+            fails.append('senior.html 找不到 %s（实验台映射无法核对）' % nm)
+            continue
+        for blk in re.findall(r'\{[^{}]*\}', seg):
+            n_s_sets += 1
+            cm = re.search(r'chapters\s*:\s*\[([^\]]*)\]', blk)
+            if not cm:
+                fails.append('senior.html %s 有一项实验台缺 chapters' % nm)
+                continue
+            covered |= set(re.findall(r"['\"]([^'\"]+)['\"]", cm.group(1)))
+    s_items = {it['id']: it for it in k12['items'] if it['st'] == 's'}
+    for cid, it in s_items.items():
+        want = cid in covered
+        if bool(it.get('lab')) != want:
+            fails.append('s:%s 的 lab 与源页实验台 chapters 覆盖不一致：k12=%s，覆盖=%s'
+                         % (cid, it.get('lab'), want))
+    for cid in sorted(covered - set(s_items)):
+        fails.append('senior.html 实验台 chapters 指向不存在的章：%s' % cid)
+    n_sets += n_s_sets
+    n_lab = sum(1 for it in k12['items'] if it.get('lab'))
+    note = ('实验台映射：lab=1 共 %d 篇/章（引用小初 %d 套 + 高中 %d 套 = %d 套）；'
+            'lab 是引用标记不是套数' % (n_lab, n_sets - n_s_sets, n_s_sets, n_sets))
+    return fails, note
+
+
 def check_outputs(k12, corpus):
     fails, notes = [], []
 
@@ -506,6 +619,24 @@ def check_outputs(k12, corpus):
             dm = re.search(r'var ' + name + r' = (.*?);\n', h, re.S)
             if not dm or '<' in dm.group(1):
                 fails.append('index.html 内联数据 %s 含裸 <（dump 转义失效）' % name)
+        # 检索语料一致性（R13）：产物内嵌的 CORPUS 必须等于 build_corpus() 由底稿 +
+        # 各篇 kw + terms.json 重建的结果。改了 inventory kw / terms.json 忘重建 dist，
+        # 或 corpus.json 被误改，--check 在这里就能拦住（不再等 CI 全量构建后的 diff）
+        cm = re.search(r'var CORPUS = (.*?);\n', h, re.S)
+        if not cm:
+            fails.append('index.html 找不到内嵌语料 CORPUS 行')
+        else:
+            try:
+                embedded = json.loads(cm.group(1))
+            except ValueError:
+                fails.append('index.html 内嵌语料 CORPUS 不是合法 JSON')
+            else:
+                if embedded != corpus:
+                    diff = [k for k in set(embedded) | set(corpus)
+                            if embedded.get(k) != corpus.get(k)]
+                    fails.append('index.html 内嵌语料与 build_corpus() 重建不一致（%d 条差异，'
+                                 '如 %s；改了 inventory kw / terms.json 或 corpus.json 后'
+                                 '要重建 dist）' % (len(diff), sorted(diff)[:3]))
         notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
 
     # 数据自检：语料与知识点必须一一对应（<st>:<id>），不锁死条数
@@ -570,13 +701,17 @@ def main(argv):
 
     if check_only:
         k12 = load_k12()
-        # 语料直接读静态 corpus.json，不在这里调用 build_corpus() 重算：
-        # --check 只核对现有产物，不写文件。corpus 的新鲜度由 CI 的全量构建
-        # + 末尾 `git diff --exit-code -- dist/` 兜底（重算后的语料会内嵌进 dist）。
-        corpus = json.loads(read(DATA, 'corpus.json'))
+        # 检索语料不能直接读静态 corpus.json 当产物语料：corpus.json 是原始底稿，
+        # 产物内嵌的是 build_corpus() 在底稿上并入各篇 kw 与 terms.json 词条的派生
+        # 结果（幂等、确定性）。--check 与构建走同一个函数重建，只读不写；再与
+        # dist/index.html 内嵌的 CORPUS 逐字比对（见 check_outputs），
+        # 改了 inventory kw / terms.json 忘了重建 dist 会在这里判红（R13）。
+        corpus, _ = build_corpus(k12)
         fails, notes = check_outputs(k12, corpus)
+        lab_fails, lab_note = check_lab_maps(k12)
+        fails += lab_fails
         fails += check_quickref(json.loads(read(DATA, 'quickref.json')))
-        for n in notes:
+        for n in notes + [lab_note]:
             print('  ' + n)
         copy_fails = check_copy()
         size_fails = check_sizes()
@@ -637,6 +772,9 @@ def main(argv):
         import gen_sizes
         gen_sizes.write()
         fails, notes = check_outputs(k12, corpus)
+        lab_fails, lab_note = check_lab_maps(k12)
+        fails += lab_fails
+        notes.append(lab_note)
         total, hit, miss = check_kw_coverage(k12, corpus)
         print('校验：')
         for n in notes:

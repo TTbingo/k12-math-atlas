@@ -11,15 +11,24 @@
 每次都是靠 check_copy 事后抓出来再回头改文档。
 2026-12-14 复盘后改成「标记块 + 生成」：块内手改无效，构建时自动重写。
 
+R13 起再加一段「内嵌块体积」：四份产物里几个大头（3D 内核 b64、3D min 运行时、
+速查数据 qr、三站 k12-data、中枢内联脚本）逐个量出来并设上限。超过上限就退出 1，
+等于给 R18「三站重复携带资产」立一个触发线——真要超了，就该评估
+「在线版外置 / 离线版内联」双产物，而不是默默把单文件撑大。
+
 口径
 ----
 - 三站基线取 src/*.html 字节数，产物取 dist/*.html，增量 = 产物 − 基线
 - index.html 由模板与全站数据现拼，没有独立壳基线，基线列留「—」
-- 叙述里的条数从 build/data 现算，不再手写
+- 叙事里的条数从 build/data 现算，不再手写
+- 内嵌块体积从 dist/*.html 实测（不是拿源数据文件大小估）：
+  三站带 id 的 script/style 块按标签量；quickref 在三站嵌在 k12-data 的
+  payload.qr 里（按定长序列化复算，等于内嵌字节），在 index 里是 `var QR =` 行
 """
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,9 +44,78 @@ END = '<!-- AUTO:sizes:end -->'
 SRC_FILE = {'primary.html': 'primary.html', 'junior.html': 'junior.html',
             'senior.html': 'senior.html'}
 
+# 内嵌块体积上限（KB，R13）：触发即停，评估 R18 双产物方案。
+# 取值 = 当前实测 + 约 8~20% 余量，向上取整到 10；只准涨在「先说清楚」的前提下。
+LIMITS = {
+    'three_b64': 200.0,   # 3D 内核压缩后 base64，三站各一份（实测约 186 KB）
+    'three_min': 60.0,    # 3D 内核 min 运行时代码，三站各一份（实测约 50 KB）
+    'quickref': 270.0,    # 速查数据 qr，四份产物各一份（实测约 244 KB）
+    'k12_data': 460.0,    # 三站 K12 数据块（含本学段快照、图解与 qr；实测约 422 KB）
+    'index_js': 690.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR；实测约 635 KB）
+}
+
+SCRIPT_RE = re.compile(r'<(script|style)\b([^>]*)>(.*?)</\1>', re.S)
+VAR_RE = re.compile(r'var (K12|CORPUS|AUX|RES|QR) = (.*?);\n', re.S)
+
 
 def kb(path):
     return os.path.getsize(path) / 1024.0
+
+
+def dump(obj):
+    """与 build.dump() 同算法：紧凑 JSON + `<` 写成 \\u003c（R11）。"""
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+
+
+def chunks():
+    """量四份产物里的内嵌块体积（KB）；全部从 dist 实测。"""
+    site = {}
+    for name in ('primary.html', 'junior.html', 'senior.html'):
+        text = io.open(os.path.join(DIST, name), encoding='utf-8').read()
+        blk = {}
+        for m in SCRIPT_RE.finditer(text):
+            idm = re.search(r'id="([^"]+)"', m.group(2))
+            if idm:
+                blk[idm.group(1)] = len(m.group(3).encode('utf-8')) / 1024.0
+        dm = re.search(r'<script id="k12-data">window\.K12=(.*);</script>', text, re.S)
+        qr = None
+        if dm:
+            try:
+                qr = json.loads(dm.group(1)).get('qr')
+            except ValueError:
+                qr = None
+        blk['quickref'] = len(dump(qr).encode('utf-8')) / 1024.0 if qr is not None else 0.0
+        site[name] = blk
+
+    itext = io.open(os.path.join(DIST, 'index.html'), encoding='utf-8').read()
+    scripts = []
+    for m in SCRIPT_RE.finditer(itext):
+        if m.group(1) == 'script':
+            scripts.append(len(m.group(3).encode('utf-8')) / 1024.0)
+    vars_ = {}
+    for m in VAR_RE.finditer(itext):
+        vars_[m.group(1)] = len(m.group(2).encode('utf-8')) / 1024.0
+
+    return {
+        'three_b64': max(site[n].get('k12-three-b64', 0.0) for n in site),
+        'three_min': max(site[n].get('k12-3d', 0.0) for n in site),
+        'quickref': max([site[n]['quickref'] for n in site] + [vars_.get('QR', 0.0)]),
+        'k12_data': max(site[n].get('k12-data', 0.0) for n in site),
+        'k12_data_file': max(site, key=lambda n: site[n].get('k12-data', 0.0)),
+        'index_js': max(scripts) if scripts else 0.0,
+        'index_vars': vars_,
+    }
+
+
+def limit_fails(c=None):
+    """逐个比对上限；返回超限说明列表（空 = 全在内）。"""
+    c = c or chunks()
+    fails = []
+    for key in ('three_b64', 'three_min', 'quickref', 'k12_data', 'index_js'):
+        if c[key] > LIMITS[key]:
+            fails.append('%s 实测 %.1f KB 超过上限 %.0f KB'
+                         % (key, c[key], LIMITS[key]))
+    return fails
 
 
 def facts():
@@ -72,7 +150,32 @@ def render():
         '中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。'
         % (f['n'], f['bridge'], f['axis'], f['formula'], f['term'], f['qr_kb'])
     )
-    return body + note
+
+    c = chunks()
+    v = c['index_vars']
+    chunk_rows = [
+        '内嵌块体积（R13 上限；超限即停，重新评估 R18「在线版外置 / 离线版内联」）：',
+        '',
+        '| 内嵌块 | 出现位置 | 实测 | 上限 |',
+        '|---|---|---|---|',
+        '| 3D 内核 base64（`k12-three-b64`） | 三站各 1 份 | %.1f KB | %.0f KB |'
+        % (c['three_b64'], LIMITS['three_b64']),
+        '| 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | %.1f KB | %.0f KB |'
+        % (c['three_min'], LIMITS['three_min']),
+        '| 速查数据（`qr` / `QR`） | 四份各 1 份 | %.1f KB | %.0f KB |'
+        % (c['quickref'], LIMITS['quickref']),
+        '| 三站 K12 数据块（`k12-data`） | 三站，最大 %s | %.1f KB | %.0f KB |'
+        % (c['k12_data_file'], c['k12_data'], LIMITS['k12_data']),
+        '| 中枢内联脚本（`index.html`） | 中枢 1 份 | %.1f KB | %.0f KB |'
+        % (c['index_js'], LIMITS['index_js']),
+    ]
+    chunk_note = (
+        '\n\n中枢内联脚本含 K12 %.1f / CORPUS %.1f / AUX %.1f / RES %.1f / QR %.1f KB 与 app 逻辑；'
+        '三站 `k12-data` 含本学段 K12 快照、图解与 %.1f KB 的 `qr`（同一份速查数据四端各嵌一次）。'
+        % (v.get('K12', 0.0), v.get('CORPUS', 0.0), v.get('AUX', 0.0),
+           v.get('RES', 0.0), v.get('QR', 0.0), c['quickref'])
+    )
+    return body + note + '\n\n' + '\n'.join(chunk_rows) + chunk_note
 
 
 def replace_block(text, body):
@@ -93,6 +196,13 @@ def current(doc_text):
 
 
 def check():
+    # 先看上限：超限比「块内文字没跟上」更严重，单独报出来（R13）
+    bad = limit_fails()
+    if bad:
+        print('!! 内嵌块体积超上限（R13，需评估 R18 在线版外置 / 离线版内联）：')
+        for b in bad:
+            print('   -', b)
+        return 1
     doc = io.open(DOC, encoding='utf-8').read()
     have = current(doc)
     want = render()
@@ -106,7 +216,7 @@ def check():
                 print('   现在：%s' % a)
                 print('   应为：%s' % b)
         return 1
-    print('体积块与实际文件一致')
+    print('体积块与实际文件一致，内嵌块均未超上限')
     return 0
 
 

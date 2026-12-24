@@ -37,7 +37,7 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 | `stage` / `grade` | `p`/`j`/`s`；`一上`、`八下` 这类教材册次 |
 | `title` / `short` / `essence` | 标题 / 短标题 / 一句话本质（`essence` 适合直接进提示词） |
 | `axis` / `level` | 7 条纵贯轴之一；6 级坐标 0–5 |
-| `hasLab` | 是否带交互实验台 |
+| `hasLab` | 该篇/章是否挂了交互实验台引用（`k12.json` 的 `lab=1` 布尔化：小初看源页 `POINTS[].lab` 指针非空，高中看实验台 `chapters` 是否覆盖该章）；是引用标记，不是实验套数 |
 
 **bridge**：`from` / `to`（两端节点的 `ref`）、`why`（这条跨学段衔接的一句解释——**这就是「知识脉络」的现成素材**）、`rel`（关系类型）：`prereq` = 前置/合理衔接（只有这类可当「前置/溯源」用）、`bridge` = 工具/技能/方法衔接、`extend` = 主题延伸、`analogy` = 类比/推广/特例；后三类是弱关联，不要当必备前置。
 

@@ -32,7 +32,7 @@ build/
   preview_gen.py    组件实测页（三档宽度 + 明暗，非交付物）
   data/
     k12.json           {levels, threads, items, bridges} 单一真相源
-    corpus.json        检索语料（216 条，分块 ≤800 字）
+    corpus.json        检索语料底稿（216 条，分块 ≤800 字）；构建时由 build_corpus() 并入各篇 kw 与 terms.json 词条后才是产物内嵌语料（幂等，可复算）
     senior_aux.json    高中导读/附录 12 条（中枢速查用）
     terms.json         术语补丁 149 词 / 1055 条有效关联（197 篇含 11 条导读附录悬空）
     glossary_pj.json   小学/初中整理表：44 公式 + 59 术语（外部整理稿，nodes 已逐条核对）
@@ -76,7 +76,9 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 外部图解：payload 内必须带 `mif`；`mif.json` 的每个键都落在本学段 216 篇之内，链接必须 https
 - 宿主完好：`const POINTS =` / `const META =` 仍在、`"bridges":[` 仍在
 - 数据入口不变量（`load_k12()`，构建与 `--check` 共用）：节点 `k` 唯一且 `k=st:id`、`lv` 落在本学段域（p 0/1、j 2/3、s 4/5）、`th` 指向真实主题轴、`t/v/s/e` 非空字符串；桥两端存在、`rel` 在四类枚举内、方向学段严格递增（p<j<s，故无环）、无自环、无重复对、`why` 非空。错误一次列全（最多 20 条摘要）再退出 1
-- 数据自检：items 216 条、corpus 216 条
+- 数据自检：items 216 条、corpus 216 条；**检索语料由 `build_corpus()` 重建并与产物比对（R13）**：`corpus.json` 是底稿，产物内嵌的语料是底稿并入 216 篇 `kw`（+1692 词）与 `terms.json` 补丁后的派生结果，`--check` 与构建走同一个函数重建，再与 `dist/index.html` 内嵌 `CORPUS` 逐字比对（改 inventory kw / terms.json 忘了重建 dist 即判红）
+- 实验台映射（`check_lab_maps()`，R13）：`k12.json` 的 `lab` 是 0/1 引用标记（不是套数）——小初逐篇等于源页 `POINTS[].lab` 非空（非空值须 ∈ `LAB_META` 键、每个键至少被一篇引用无孤儿），高中逐章等于 30 套实验台 `chapters` 的覆盖（38/38）；当前 lab=1 共 195 篇/章（小学 74 + 初中 83 + 高中 38），对应 90 套实验台
+- 注入块体积上限（`gen_sizes.py`，R13）：从四份 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 690 KB），超限退出 1，触发即评估 R18「在线版外置 / 离线版内联」
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
 - 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 59 项；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
@@ -171,6 +173,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 纵贯主线 | **7** | 铺在 6 级坐标（L1–L6）上 |
 | 跨学段桥 | **185** | 小学→初中 84 / 初中→高中 91 / 小学→高中 10 |
 | 互动实验台 | **90** | 小学 30（站内称「教具」）/ 初中 30 / 高中 30，各站 `LAB_META` 或 `SENIOR_LABS` 逐条计数 |
+| 含实验台引用 | **195** 篇/章 | `k12.json` `lab=1`：小学 74（源页 `POINTS[].lab` 非空）+ 初中 83 + 高中 38（实验台 `chapters` 全覆盖）；是「挂了实验台引用」的布尔标记，不是「有几套」 |
 | 分级例题 | **1583** | 小学 695 / 初中 262 / 高中 626 |
 | 内嵌配图 | **696** | 小学 120 / 初中 84（本站自绘）+ 高中 492（原作者素材）；勿称「原创 696」 |
 | 外部图解与测验 | **145** | Math is Fun，小学 68 / 初中 77（高中无挂载） |
@@ -199,6 +202,18 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
 
 中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
+
+内嵌块体积（R13 上限；超限即停，重新评估 R18「在线版外置 / 离线版内联」）：
+
+| 内嵌块 | 出现位置 | 实测 | 上限 |
+|---|---|---|---|
+| 3D 内核 base64（`k12-three-b64`） | 三站各 1 份 | 186.1 KB | 200 KB |
+| 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
+| 速查数据（`qr` / `QR`） | 四份各 1 份 | 243.9 KB | 270 KB |
+| 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 422.1 KB | 460 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 634.8 KB | 690 KB |
+
+中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 243.9 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 243.9 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 <!-- AUTO:sizes:end -->
 
 ## 对外事实登记（复述点清单）
@@ -220,6 +235,8 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 学段分义 14 / 拓展标签 5 | `glossary_extra.json` 的 `defn_by` / `tag` | 抽屉「是什么（本学段）」+ 折叠演化、徽章 | `gen_quickref.py` 键只准 p/j/s、每档 ≥20 字、无兜底 defn 即中止；`check_quickref()` 复核同一组约束 |
 | 关联核心篇目 `core`（按词算，不写死总数） | `quickref.json` 的 `terms[].core`，由 `rank_term_articles()` 现算 | 抽屉首屏卡片、「核心相关 N 篇」与「展开其余 N 篇」 | `gen_quickref.py` 首屏占比 >45% 即中止；`check_quickref()` 断言 core 是整数、≤ 关联数、关联无重复、占比 ≤45% |
 | 实验台 90（30/30/30） | 小初 `LAB_META`、高中 `SENIOR_LABS` | README、`assets/gen.py`、`hub_shell.html` 胶囊 | check_copy「中枢实验台胶囊」 |
+| 含实验台引用 195（74/83/38） | `k12.json` `lab`（源页 `POINTS[].lab` 非空 / 高中 `chapters` 覆盖） | 抽屉与结果卡「含实验台」标签 | `build.py` `check_lab_maps()` 逐篇回源比对 + `LAB_META` 无悬空无孤儿；与「90 套」不同口径 |
+| 注入块体积上限 | 四份 dist 实测（`gen_sizes.chunks()`） | DEVELOPING 体积块的新表 | `gen_sizes.py` 生成；超限退出 1（触发即评估 R18 双产物） |
 | 四份体积 | `src/*.html` 与 `dist/*.html` 实际字节 | `DEVELOPING.md` 体积块 | `build/gen_sizes.py` 生成，块内手改无效 |
 
 三条硬规则：
@@ -232,7 +249,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 59 项数字对账 + 体积块一致性
+python build/build.py --check      # 结构 + 59 项数字对账 + 体积块/注入块上限一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
 python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
@@ -282,5 +299,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **册次不重写数据，只在渲染层归一**：小学 `v` 有 30 种写法（`四上` 与 `二下 / 四上` 混排），中枢用正则统一解析成 `{年级, 上/下}` 再筛，`k12.json` 一个字节不动，三站原有册次显示不受影响。
 - **中枢 7×6 主线默认折叠**：首页「7 条纵贯主线 · 6 级坐标」收在 `details#thread-fold` 里，点标题展开；带 `#axis=<轴>` 的链接进来时 `readHash()` 自动 `open`，否则直达链接会落在收起的内容上。只动模板与展示，不改数据。
 - **最高落点降为次级入口**：`.k12-peak` 由青绿底主按钮改为虚线描边 + 正文色，排在「向下溯源 / 向上延伸」之后；展示页坐标措辞只说「排在第几级、前后各几级」，不判断超前/落后——L1–L6 是学段坐标，不是学生进度。
+- **检索语料是底稿 + 派生（R13）**：`build/data/corpus.json` 是原始底稿，产物内嵌语料是 `build_corpus()` 在底稿上并入各篇 `kw` 与 `terms.json` 词条的派生结果（幂等、确定性）；`--check` 与构建走同一个函数重建，再与 `dist/index.html` 内嵌的 `CORPUS` 逐字比对，不再把静态 `corpus.json` 当成产物语料。
+- **`lab=1` 是引用标记不是套数（R13）**：`k12.json` 的 `lab` 由源页布尔化而来（小初 `POINTS[].lab` 非空且 ∈ `LAB_META`，高中实验台 `chapters` 覆盖该章），`check_lab_maps()` 逐篇回源比对并查 `LAB_META` 无孤儿；全站 90 套实验台与 195 篇/章「含实验台」是两个口径。三站重复携带的内嵌块（3D b64 / min / quickref / k12-data / 中枢脚本）体积在 `gen_sizes.py` 实测并设上限，超限退 1，触发即评估 R18 双产物。
 - **内联 JSON 转义与同义词查表（R11）**：`build.py` 的 `dump()` 把 `<` 写成 `\u003c`，数据里万一出现 `</script>` 或 `<!--` 不会提前闭合脚本（JS / `JSON.parse` 解码后与原字符等价）。`shared_qr.js` 的 `MAP` 改为 `Object.create(null)` 无原型对象，`pick()` 与中枢 `synonymOf()` 都走 `hasOwnProperty`，搜 `constructor` / `toString` 不再命中原型链抛错。中枢搜索在进页时预计算 `SIDX`（标题/概念/关键词小写各一份），输入时不再对全库重算；长句兜底拆词先去重、最多取 8 个词。
 - **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 仍由本地脚本推，避免自动化与手工发布抢同一个分支。
