@@ -411,10 +411,17 @@ function openQuickRef() {
     'placeholder="搜术语 / 公式 / 条件" autocomplete="off" aria-label="搜索公式与术语">' +
     '<div class="qr-content"></div>';
   el('dr-body').querySelector('.qr-content').innerHTML = qrList();
-  el('dr-qsearch').addEventListener('input', function (e) {
-    qrState.q = e.target.value;
+  var qs = el('dr-qsearch'), qComposing = false;
+  function applyQ() {
+    qrState.q = qs.value;
     qrState.view = 'list';
     el('dr-body').querySelector('.qr-content').innerHTML = qrList();
+  }
+  qs.addEventListener('compositionstart', function () { qComposing = true; });
+  qs.addEventListener('compositionend', function () { qComposing = false; applyQ(); });
+  qs.addEventListener('input', function (e) {
+    if (qComposing || e.isComposing) return;
+    applyQ();
   });
   el('dr-foot').innerHTML = '<p class="k12-dr-note">共 ' + QR.terms.length + ' 条术语 · ' +
     QR.formulas.length + ' 行公式 · 默认全部，可按学段筛选</p>';
@@ -554,7 +561,22 @@ function runSearch(q) {
     activeSrIdx = -1; setSrOpen(true);
     return;
   }
-  var top = hits.slice(0, 30);
+  srState = { hits: hits, aux: auxHits, query: q, all: false };
+  renderSearchResults();
+  activeSrIdx = -1; setSrOpen(true);
+}
+
+// 搜索结果渲染（审查 M2）：宽词命中常超过 30 条，先显示前 30 条并给出
+// 「显示全部」，否则同学分里学段靠后的篇目（多为高中）永远被截掉
+var SR_LIMIT = 30;
+var srState = { hits: [], aux: [], query: '', all: false };
+function renderSearchResults() {
+  var hits = srState.hits, auxHits = srState.aux, q = srState.query;
+  var top = srState.all ? hits : hits.slice(0, SR_LIMIT);
+  var moreHtml = (!srState.all && hits.length > SR_LIMIT)
+    ? '<button class="sr-more" type="button" id="sr-more">显示全部 ' + hits.length +
+      ' 条（已显示前 ' + SR_LIMIT + ' 条）</button>'
+    : '';
   var auxHtml = auxHits.map(function (a) {
     return '<a class="sr-item" href="senior.html#open=' + encodeURIComponent(a.id) +
       '" data-stage-link="senior.html"><span><span class="sr-t">' + esc(a.t) + '</span>' +
@@ -570,15 +592,29 @@ function runSearch(q) {
         '<span class="sr-s">' + h.snip + '</span></span>' +
         '<span class="sr-badge ' + sm.cls + '">' + sm.name + ' · ' + esc(h.it.v) + '</span>' +
         '</button>';
-    }).join('') + auxHtml;
+    }).join('') + auxHtml + moreHtml;
   sRes.querySelectorAll('[data-snap]').forEach(function (b) {
     b.addEventListener('click', function () { openSnap(b.getAttribute('data-snap')); });
   });
-  activeSrIdx = -1; setSrOpen(true);
+  var more = el('sr-more');
+  if (more) more.addEventListener('click', function () {
+    srState.all = true;
+    renderSearchResults();
+  });
 }
 
-var searchTimer = null;
-sIn.addEventListener('input', function () {
+var searchTimer = null, searchComposing = false;
+// 中文输入法组合态不触发搜索（审查 M2）：拼音未上屏时 input 会抖动，
+// 等 compositionend 再把最终文本送去搜
+sIn.addEventListener('compositionstart', function () { searchComposing = true; });
+sIn.addEventListener('compositionend', function () {
+  searchComposing = false;
+  clearTimeout(searchTimer);
+  var v = sIn.value.trim();
+  searchTimer = setTimeout(function () { runSearch(v); syncHash(); }, 90);
+});
+sIn.addEventListener('input', function (e) {
+  if (searchComposing || e.isComposing) return;
   clearTimeout(searchTimer);
   var v = sIn.value.trim();
   searchTimer = setTimeout(function () { runSearch(v); syncHash(); }, 90);

@@ -4787,10 +4787,19 @@ document.addEventListener('DOMContentLoaded', () => {
     drBody.innerHTML = '<input id="qr-search" class="qr-search" type="search" ' +
       'placeholder="搜术语 / 公式 / 条件" autocomplete="off" aria-label="搜索公式与术语">' +
       '<div class="qr-content"></div>';
-    drBody.querySelector('#qr-search').addEventListener('input', function (e) {
-      qrState.q = e.target.value;
+    var qs = drBody.querySelector('#qr-search');
+    var qComposing = false;
+    function applyQ() {
+      qrState.q = qs.value;
       qrState.view = 'list';
       drBody.querySelector('.qr-content').innerHTML = qrList();
+    }
+    // 中文输入法组合态不触发搜索（审查 M2），等上屏后再筛
+    qs.addEventListener('compositionstart', function () { qComposing = true; });
+    qs.addEventListener('compositionend', function () { qComposing = false; applyQ(); });
+    qs.addEventListener('input', function (e) {
+      if (qComposing || e.isComposing) return;
+      applyQ();
     });
     if (qrBound) return;
     qrBound = true;
