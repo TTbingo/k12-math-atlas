@@ -84,8 +84,8 @@ def card(key):
         body += ('<div class="k12-cross-sec"><h4 class="k12-cross-h">向上延伸 · 它往哪里去</h4>'
                  + ''.join(chip(x) for x in dns) + '</div>')
     if not ups and not dns and not all_ups:
-        body += ('<p class="k12-empty">本篇是%s阶段「%s」第 %d 级的独立专题，没有直接的跨学段对应章节。</p>'
-                 % (SM[it['st']], e(th['name'] if th else ''), it['lv'] + 1))
+        body += ('<p class="k12-empty">%s起点在本学段，暂无跨学段前置记录。</p>'
+                 % ('本章' if it['st'] == 's' else '本篇'))
     pk = peak_target(it, dns)
     if pk:
         body += ('<button class="k12-peak" type="button"><em>本轴最高落点</em>'

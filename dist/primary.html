@@ -4621,8 +4621,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (allUps.length) {
         body += '<p class="k12-empty">本篇暂无前置桥；与更低学段的联系较弱（延伸/类比），只在来源篇目的「向上延伸」里显示。</p>';
       } else {
-        body += '<p class="k12-empty">本篇是' + esc(stageName(it.st)) + '阶段「' +
-          esc(th ? th.name : '') + '」第 ' + (it.lv + 1) + ' 级的独立专题，没有直接的跨学段对应章节。</p>';
+        // 零入边（连弱入边都没有）：不写「联系较弱」，也不断言「独立专题」，
+        // 只陈述「起点在本学段、暂无记录」，避免把没收录说成没有联系
+        body += '<p class="k12-empty">' + (it.st === 's' ? '本章' : '本篇') +
+          '起点在本学段，暂无跨学段前置记录。</p>';
       }
     }
     var peak = peakTarget(it, dns);
