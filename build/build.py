@@ -561,6 +561,9 @@ def main(argv):
 
     if check_only:
         k12 = load_k12()
+        # 语料直接读静态 corpus.json，不在这里调用 build_corpus() 重算：
+        # --check 只核对现有产物，不写文件。corpus 的新鲜度由 CI 的全量构建
+        # + 末尾 `git diff --exit-code -- dist/` 兜底（重算后的语料会内嵌进 dist）。
         corpus = json.loads(read(DATA, 'corpus.json'))
         fails, notes = check_outputs(k12, corpus)
         fails += check_quickref(json.loads(read(DATA, 'quickref.json')))

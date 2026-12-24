@@ -48,7 +48,7 @@ dist/
   senior.html      高中站
   showcase.html    项目展示页（手写，不走构建）
 .github/workflows/
-  check.yml        CI：全量构建 + 结构校验 + 文案对账 + LaTeX 残留拦截
+  check.yml        CI：全量构建 + 结构校验 + 文案对账 + LaTeX 残留拦截 + 产物新鲜度（git diff --exit-code）
 ```
 
 `_preview.html` 固定输出到 `.tmp/`，不进 `dist/`、不会被发布。
