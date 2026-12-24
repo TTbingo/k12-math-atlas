@@ -47,24 +47,89 @@ def dump(obj):
 # ---------------------------------------------------------------- 数据层
 
 def load_k12():
+    """读 k12.json 并校验数据不变量；返回原 dict。
+
+    条数不写死：加一篇就改一次脚本，违背单一真相源。这里只查结构自洽：
+    节点 k 唯一、k=st:id、lv 落在本学段域（p 0/1、j 2/3、s 4/5）、
+    th 指向真实主题轴、t/v/s/e 是非空字符串；桥两端存在、rel 是枚举值、
+    方向学段严格递增（p<j<s，因此无环）、无自环、无重复对、why 非空。
+    数据坏在入口就一次性列全报出，不让脏数据进 dist / 契约。
+    """
     k12 = json.loads(read(DATA, 'k12.json'))
     need = {'levels', 'threads', 'items', 'bridges'}
     if set(k12) != need:
         raise SystemExit('k12.json 顶层键异常：%s' % sorted(k12))
-    # 条数不写死：加一篇就改一次脚本，违背单一真相源。这里只查结构自洽。
-    ids = [it['id'] for it in k12['items']]
-    if len(set(ids)) != len(ids):
-        raise SystemExit('items 里有重复 id：%d 条 / %d 个唯一'
-                         % (len(ids), len(set(ids))))
-    keys = {it['k'] for it in k12['items']}
+    for f in ('levels', 'threads', 'items', 'bridges'):
+        if not isinstance(k12[f], list):
+            raise SystemExit('k12.json 的 %s 应为数组：%s' % (f, type(k12[f]).__name__))
+
+    errs = []
+    th_ids = {t.get('id') for t in k12['threads'] if isinstance(t, dict)}
+    if len(th_ids) != len(k12['threads']) or None in th_ids:
+        errs.append('threads 里有缺 id 或重复 id 的条目')
+
+    lv_domain = {'p': {0, 1}, 'j': {2, 3}, 's': {4, 5}}
+    rank = {'p': 0, 'j': 1, 's': 2}
+    keys = set()
+    seen_ids = {}
+    stage_of = {}
+    for it in k12['items']:
+        k, st, nid = it.get('k'), it.get('st'), it.get('id')
+        if not all(isinstance(x, str) and x for x in (k, st, nid)):
+            errs.append('节点缺 k/st/id：%r' % (k,))
+            continue
+        if st not in STAGES:
+            errs.append('节点 %s 的 st 非法：%r' % (k, st))
+            continue
+        if k in keys:
+            errs.append('节点 k 重复：%s' % k)
+        keys.add(k)
+        if k != st + ':' + nid:
+            errs.append('节点 k 与 st:id 不一致：%s ≠ %s:%s' % (k, st, nid))
+        if nid in seen_ids:
+            errs.append('节点 id 重复：%s（%s 与 %s）' % (nid, seen_ids[nid], k))
+        seen_ids[nid] = k
+        lv = it.get('lv')
+        if type(lv) is not int or lv not in lv_domain[st]:
+            errs.append('节点 %s 的 lv 越界：%r（%s 只允许 %s）'
+                        % (k, lv, st, sorted(lv_domain[st])))
+        if it.get('th') not in th_ids:
+            errs.append('节点 %s 的 th 不存在：%r' % (k, it.get('th')))
+        for f in ('t', 'v', 's', 'e'):
+            v = it.get(f)
+            if not isinstance(v, str) or not v.strip():
+                errs.append('节点 %s 的 %s 为空或非字符串' % (k, f))
+        stage_of[k] = st
+
+    rels = ('prereq', 'bridge', 'extend', 'analogy')
+    pairs = set()
     for br in k12['bridges']:
-        if len(br) != 4:
-            raise SystemExit('桥结构异常（应为 [from, to, why, rel]）：%s' % (br,))
-        a, b, _, rel = br
+        if not isinstance(br, list) or len(br) != 4:
+            errs.append('桥结构异常（应为 [from, to, why, rel]）：%s' % (br,))
+            continue
+        a, b, why, rel = br
         if a not in keys or b not in keys:
-            raise SystemExit('桥端点不存在：%s → %s' % (a, b))
-        if rel not in ('prereq', 'bridge', 'extend', 'analogy'):
-            raise SystemExit('桥 rel 取值非法：%s → %s（%s）' % (a, b, rel))
+            errs.append('桥端点不存在：%s → %s' % (a, b))
+            continue
+        if a == b:
+            errs.append('桥自环：%s' % a)
+        elif rank[stage_of[a]] >= rank[stage_of[b]]:
+            errs.append('桥方向未跨学段递增：%s(%s) → %s(%s)'
+                        % (a, stage_of[a], b, stage_of[b]))
+        if rel not in rels:
+            errs.append('桥 rel 取值非法：%s → %s（%s）' % (a, b, rel))
+        if not isinstance(why, str) or not why.strip():
+            errs.append('桥 why 为空：%s → %s' % (a, b))
+        if (a, b) in pairs:
+            errs.append('桥重复对：%s → %s' % (a, b))
+        pairs.add((a, b))
+
+    if errs:
+        lines = ['k12.json 数据不变量校验失败（%d 项）：' % len(errs)]
+        lines += ['  - ' + e for e in errs[:20]]
+        if len(errs) > 20:
+            lines.append('  … 另 %d 项' % (len(errs) - 20))
+        raise SystemExit('\n'.join(lines))
     return k12
 
 

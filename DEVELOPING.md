@@ -75,7 +75,8 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 注入完整性：`k12-ui` 样式、`window.K12` 数据、`k12-runtime` 运行时、学段占位已替换、无占位残留
 - 外部图解：payload 内必须带 `mif`；`mif.json` 的每个键都落在本学段 216 篇之内，链接必须 https
 - 宿主完好：`const POINTS =` / `const META =` 仍在、`"bridges":[` 仍在
-- 数据自检：items 216 条、corpus 216 条、每条桥的两端都存在于 items
+- 数据入口不变量（`load_k12()`，构建与 `--check` 共用）：节点 `k` 唯一且 `k=st:id`、`lv` 落在本学段域（p 0/1、j 2/3、s 4/5）、`th` 指向真实主题轴、`t/v/s/e` 非空字符串；桥两端存在、`rel` 在四类枚举内、方向学段严格递增（p<j<s，故无环）、无自环、无重复对、`why` 非空。错误一次列全（最多 20 条摘要）再退出 1
+- 数据自检：items 216 条、corpus 216 条
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
 - 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 57 项）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
