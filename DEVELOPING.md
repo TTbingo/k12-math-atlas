@@ -76,14 +76,25 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 外部图解：payload 内必须带 `mif`；`mif.json` 的每个键都落在本学段 216 篇之内，链接必须 https
 - 宿主完好：`const POINTS =` / `const META =` 仍在、`"bridges":[` 仍在
 - 数据入口不变量（`load_k12()`，构建与 `--check` 共用）：节点 `k` 唯一且 `k=st:id`、`lv` 落在本学段域（p 0/1、j 2/3、s 4/5）、`th` 指向真实主题轴、`t/v/s/e` 非空字符串；桥两端存在、`rel` 在四类枚举内、方向学段严格递增（p<j<s，故无环）、无自环、无重复对、`why` 非空。错误一次列全（最多 20 条摘要）再退出 1
+- 产物新鲜度（`check_fresh()`，加固 3 / 审查 H1）：`--check` 复用 `build_site()` / `build_hub()` 在内存里重建三站与中枢（不写盘），与 `dist/` 四页逐字节比对；数据 / 桥 / 速查 / CSS / 运行时 / 3D / 注入脚本任何一处陈旧即判红（`showcase.html` 是手写页，不参与）
 - 数据自检：items 216 条、corpus 216 条；**检索语料由 `build_corpus()` 重建并与产物比对（R13）**：`corpus.json` 是底稿，产物内嵌的语料是底稿并入 216 篇 `kw`（+1692 词）与 `terms.json` 补丁后的派生结果，`--check` 与构建走同一个函数重建，再与 `dist/index.html` 内嵌 `CORPUS` 逐字比对（改 inventory kw / terms.json 忘了重建 dist 即判红）
 - 实验台映射（`check_lab_maps()`，R13）：`k12.json` 的 `lab` 是 0/1 引用标记（不是套数）——小初逐篇等于源页 `POINTS[].lab` 非空（非空值须 ∈ `LAB_META` 键、每个键至少被一篇引用无孤儿），高中逐章等于 30 套实验台 `chapters` 的覆盖（38/38）；当前 lab=1 共 195 篇/章（小学 74 + 初中 83 + 高中 38），对应 90 套实验台
-- 注入块体积上限（`gen_sizes.py`，R13）：从四份 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 690 KB），超限退出 1，触发即评估 R18「在线版外置 / 离线版内联」
-- 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
+- 内嵌块与整页体积上限（`gen_sizes.py`，R13/M4）：从四份 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 690 KB）；另给五个产物设整页上限（3500 / 2950 / 4200 / 730 / 32 KB，审查 M4）。应存在的块缺失或解析失败直接判红（不再静默记 0 放行），超限退出 1，内嵌块超限触发即评估 R18「在线版外置 / 离线版内联」
+- 关键词覆盖与底稿回源（审查 M1）：覆盖率量「补词前」底稿 `corpus.json`（当前 1794 个手工 kw 命中 703 = 39.2%，下限 35%）——`build_corpus()` 已并入全部 kw 的派生语料恒为 100%，不再当门禁；另查底稿键与 216 篇一一对应、每篇非空、底稿段落在对应 `src` 正文里能找到的比例 ≥ 85%（当前 88.1%，差的是分数/根式被抽成扁平数字的片段）。两项都在 `--check` 与全量构建执行
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 61 项；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 66 项：另含桥 `rel` 分布 134/24/19/8 与本轴最高落点 182/34、README 离线体积与 DEVELOPING 体积表；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
+
+发布统一走脚本（加固 1 / 审查 H1），任一步失败即停：
+
+```bash
+python build/release.py             # 构建 → 全部门禁 → 校验干净且 HEAD 已推 origin/main → 推 gh-pages → verify_live --only gh
+python build/release.py --dry-run   # 只跑本地构建与全部门禁，不碰远端
+python build/release.py --no-wait   # 线上核验只查一次，不等待 Pages 部署
+```
+
+脚本会拒绝：工作区不干净、不在 `main`、构建后 `dist/` 或 `DEVELOPING.md` 出现未提交变化、任一 `--check` 失败、HEAD 未推送到 `origin/main`、`gh-pages` 出现五页 `.nojekyll` 之外的文件、线上 md5 不一致。手动推送只作兜底（脚本不可用时）：
 
 `gh-pages` 用独立目录推送，不经 `main` 分支，也不碰工作区：
 
@@ -259,9 +270,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 61 项数字对账 + 体积块/注入块上限一致性
-python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
-python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
+python build/build.py --check      # 结构 + 66 项对账 + 体积块/内嵌块/整页上限 + 底稿回源 + 内存重建新鲜度
+python build/gen_quickref.py --check  # 速查数据与公式 id 映射是否与词表同步（幂等）
+python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除、字段类型快照是否一致
+python build/release.py --dry-run  # 发布前本地全门禁（等同上面几条 + patch/*.js 语法）
 python build/verify_live.py        # 发布后：双端五页 md5 比对
 ```
 
@@ -317,4 +329,8 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **`lab=1` 是引用标记不是套数（R13）**：`k12.json` 的 `lab` 由源页布尔化而来（小初 `POINTS[].lab` 非空且 ∈ `LAB_META`，高中实验台 `chapters` 覆盖该章），`check_lab_maps()` 逐篇回源比对并查 `LAB_META` 无孤儿；全站 90 套实验台与 195 篇/章「含实验台」是两个口径。三站重复携带的内嵌块（3D b64 / min / quickref / k12-data / 中枢脚本）体积在 `gen_sizes.py` 实测并设上限，超限退 1，触发即评估 R18 双产物。
 - **内联 JSON 转义与同义词查表（R11）**：`build.py` 的 `dump()` 把 `<` 写成 `\u003c`，数据里万一出现 `</script>` 或 `<!--` 不会提前闭合脚本（JS / `JSON.parse` 解码后与原字符等价）。`shared_qr.js` 的 `MAP` 改为 `Object.create(null)` 无原型对象，`pick()` 与中枢 `synonymOf()` 都走 `hasOwnProperty`，搜 `constructor` / `toString` 不再命中原型链抛错。中枢搜索在进页时预计算 `SIDX`（标题/概念/关键词小写各一份），输入时不再对全库重算；长句兜底拆词先去重、最多取 8 个词。
 - **术语分学段审计（R14）**：小学档查到的释义一律小学口径——`st` 含 `p` 的词只要带 `defn_by` 就必须有 `p` 档（否则直接看初/高中定义），`check_copy.py` 逐词判红；小学可见定义（`defn_by.p` 或回落的 `defn`）不得出现 `圆周角 / 刚体 / 非负度量 / 直四棱柱 / 旋转体 / 平面直角坐标系 / 矩阵 / ⌈ / 有理数 / 无理数 / 全等 / 集合 / 有限可加` 这些初高中专有词；`use` 不得回退到审计前的冲突说法（长方体「六个面都是长方形」、极值「不一定是全局最高或最低」、无限不循环「也就是无理数」）。审计同时修了两条事实错误：扇形图定义把「周角（360°）」误写成「圆周角」，角的分类把钝角写成 `90°~180°`（含端点）。
-- **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 仍由本地脚本推，避免自动化与手工发布抢同一个分支。
+- **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 由本地 `release.py` 脚本推（它先跑完全部门禁再推），避免自动化与手工发布抢同一个分支。
+- **搜索同义词与原词并搜（审查 H2）**：`hub_app.js` 的 `runSearch()` 把原词与同义词一起搜，取更高命中级别（标题 > 概念 > 关键词），摘要高亮用实际命中的那个词；同义词只增加召回、不替换原词——此前只搜同义词，「斜率」会丢掉只写斜率的高中导数/直线方程等篇目。三站速查抽屉本来就是「原词 OR 同义词」，不受影响。
+- **搜索截断与输入法组合态（审查 M2）**：命中超过 30 条先显示前 30 条并给「显示全部 N 条」，展开后不过滤；搜索框（中枢主搜索、中枢速查、三站速查）监听 `compositionstart` / `compositionend`，拼音未上屏时不触发搜索。
+- **公式显式 id（审查 M3）**：高中附录 A 的 391 条公式由 `build/data/formula_ids.json` 分配 `hs-f-NNN`（小初沿用 `pj-NNN`），契约 formula 对象带可选 `id`；锁键直接用显式 id，插入/删除同名公式或改条件错别字都不换键（重排按内容签名复用、改字按同章同节配对保留、新增才取新序号）。
+- **移动端兼容性（审查 M6，待真机验证）**：目前没有 iOS Safari / 低端 Android WebView 的真机记录。代码侧已有防护：`k12_3d.js` 检测 WebGL2、不可用则 `degrade()` 并监听 `webglcontextlost`；`localStorage` 读写与全屏均有 try/catch 降级；3D 离线内核点击才解压。上线前建议在真机各过一遍：首屏加载耗时与内存、搜索输入法组合态、3D 打开与退出、暗色模式、打印、全屏、断网离线打开；有失败用例再补降级。

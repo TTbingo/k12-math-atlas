@@ -9,7 +9,7 @@
 顺序与硬约束：
 1. 工作区在 main 且干净（有未提交改动直接退出）；
 2. 全量构建 `build.py`（不允许 --only，五页一起重建）；
-3. 跑全部门禁：build --check（含 61 项对账、注入块上限、内存重建新鲜度）、
+3. 跑全部门禁：build --check（含 66 项对账、注入块/整页上限、底稿回源、内存重建新鲜度）、
    gen_quickref --check、export_graph --check、gen_sizes --check、patch/*.js 语法；
 4. 构建后工作区仍须干净（dist / DEVELOPING / contract 必须已随源提交）；
 5. HEAD 必须已推送到 origin/main（未推送先 `git push origin main`）；
@@ -77,7 +77,7 @@ def run_build_and_checks():
     py = sys.executable
     steps = [
         ('全量构建（五页一起，不允许 --only）', [py, 'build/build.py']),
-        ('产物校验（结构 + 61 项对账 + 注入块上限 + 内存重建新鲜度）', [py, 'build/build.py', '--check']),
+        ('产物校验（结构 + 66 项对账 + 体积上限 + 底稿回源 + 内存重建新鲜度）', [py, 'build/build.py', '--check']),
         ('速查数据同步', [py, 'build/gen_quickref.py', '--check']),
         ('契约与例题最新、ID 无删除', [py, 'build/export_graph.py', '--check']),
         ('体积块与内嵌块上限', [py, 'build/gen_sizes.py', '--check']),

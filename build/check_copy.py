@@ -607,6 +607,22 @@ def check():
             fails.append('DEVELOPING.md 体积表 %s 写 %s KB，产物实际 %.1f KB'
                          % (rel, m.group(1), real))
 
+    # README 离线体积同样回 dist 实际（容差 0.3 KB）：此前只对账 DEVELOPING 表，
+    # README 的「当前体积」在 R10–R14 后一直停在旧值没人发现（审查 M5 延伸）
+    rm = copy_text('README.md')
+    for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html'):
+        p = os.path.join(DIST, rel)
+        if not os.path.exists(p):
+            continue
+        real = len(io.open(p, 'rb').read()) / 1024.0
+        ms = list(re.finditer(r'`' + re.escape(rel) + r'`\s*(\d+(?:\.\d+)?)\s*KB', rm))
+        if not ms:
+            fails.append('README.md 缺少离线体积 `%s` 表述（零匹配）' % rel)
+        for m in ms:
+            if abs(float(m.group(1)) - real) > 0.3:
+                fails.append('README.md 离线体积 `%s` 写 %s KB，产物实际 %.1f KB'
+                             % (rel, m.group(1), real))
+
     # 契约文档体积：contract/README.md 的 KB 与比例必须等实际文件（容差 0.3 KB）
     crm = copy_text('contract/README.md')
     cdir = os.path.join(ROOT, 'contract')
