@@ -321,6 +321,20 @@ def check():
     if re.search(r'(?<![\d.])187(?![\d.])', sc):
         fails.append('dist/showcase.html 仍残留旧桥总数 187')
 
+    # R10：展示页坐标只描述位置，不得出现「算早/算晚」的超前落后判断；
+    # 中枢 7×6 主线默认折叠（details#thread-fold 不带 open），否则首页又铺满一屏。
+    for bad in ('算早', '算晚'):
+        if bad in sc:
+            fails.append('dist/showcase.html 出现越界措辞「%s」（L1–L6 只是学段坐标，不能判断超前/落后）' % bad)
+    hub_shell = texts.get('patch/hub_shell.html') or ''
+    mf = re.search(r'<details\b[^>]*\bid="thread-fold"[^>]*>', hub_shell)
+    if not mf:
+        fails.append('patch/hub_shell.html 缺少 7×6 主线折叠容器 details#thread-fold')
+    elif re.search(r'\sopen(?=[\s>=])', mf.group(0)):
+        fails.append('patch/hub_shell.html 的 details#thread-fold 带了 open，7×6 矩阵应默认折叠')
+    else:
+        rows.append('  %-14s 展示页无「算早/算晚」；中枢 7×6 默认折叠' % '文案红线')
+
     # 手机版结构图的桥汇总行（gen.py 的 bridges 条）：84 / 91 / 10 / 全站 185 一次校全
     gm = texts.get('assets/gen.py') or ''
     mb = re.search(r'class="bridges">(\d+) 条桥 · (\d+) 条桥 · (\d+) 条长桥 · 全站 (\d+) 条<', gm)

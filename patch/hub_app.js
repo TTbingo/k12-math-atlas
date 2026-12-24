@@ -596,7 +596,12 @@ function readHash() {
     if (!raw) return;
     var p = new URLSearchParams(raw);
     var ax = p.get('axis');
-    if (ax && TM[ax]) activeThread = ax;
+    if (ax && TM[ax]) {
+      activeThread = ax;
+      // 7×6 主线默认折叠；带 #axis= 的直达链接进来时自动展开，否则看不到目标轴
+      var fold = el('thread-fold');
+      if (fold && fold.tagName === 'DETAILS') fold.open = true;
+    }
     var qv = p.get('q');
     if (qv != null && qv !== sIn.value) {
       sIn.value = qv;

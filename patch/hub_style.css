@@ -197,6 +197,23 @@ button { font-family: var(--font); }
 }
 .aux a:hover { background: var(--s-soft); color: var(--s); }
 
+/* ---- 7 轴：默认折叠，点标题展开；带 #axis= 的链接会自动展开 ---- */
+.th-fold { margin: 30px 0 13px; }
+.th-fold > .th-sum { margin: 0; cursor: pointer; list-style: none; }
+.th-sum::-webkit-details-marker { display: none; }
+.th-sum h2::after {
+  content: "▸"; display: inline-block; margin-left: 6px;
+  font-size: 14px; color: var(--accent); vertical-align: 1px;
+}
+.th-fold[open] > .th-sum { margin-bottom: 13px; }
+.th-fold[open] > .th-sum h2::after { content: "▾"; }
+.th-sum:hover h2 { color: var(--accent); }
+.th-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.th-fold-tip {
+  display: inline-block; margin-right: 6px; font-weight: 700; color: var(--accent);
+}
+.th-fold[open] .th-fold-tip { display: none; }
+
 /* ---- 7 轴 ---- */
 .th-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .th-tab {

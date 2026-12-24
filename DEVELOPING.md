@@ -79,7 +79,7 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 数据自检：items 216 条、corpus 216 条
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 57 项）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 58 项；另含文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -191,10 +191,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3225.2 KB | +705.3 KB |
-| junior.html | 2018.3 KB | 2725.4 KB | +707.1 KB |
-| senior.html | 3199.7 KB | 3893.6 KB | +693.9 KB |
-| index.html | — | 643.3 KB | — |
+| primary.html | 2519.9 KB | 3225.3 KB | +705.4 KB |
+| junior.html | 2018.3 KB | 2725.5 KB | +707.2 KB |
+| senior.html | 3199.7 KB | 3893.7 KB | +694.0 KB |
+| index.html | — | 644.4 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
 
@@ -232,7 +232,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 57 项数字对账 + 体积块一致性
+python build/build.py --check      # 结构 + 58 项数字对账 + 体积块一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
 python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
@@ -279,4 +279,6 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **复制链接用 `file://` 也能用的兜底**：优先 `navigator.clipboard`，非安全上下文退回 `textarea + execCommand`，失败就把链接直接显给用户，不做静默失败。分享链接的基址固定为 GitHub Pages（`SHARE_BASE`），不用 `location.href`：`workbuddy.host` 子页有 sharecode cookie 门禁，用当前地址拼出的链接发给别人会 403，`file://` 下更会复制出本地路径。
 - **同义词只有一份**：`patch/shared_qr.js` 注入四端（中枢 `__SHARED__`，三站 `k12-qr-shared`），新增词条改这一处即可。原先中枢独有、三站缺失，属于两套抽屉的功能漂移。
 - **册次不重写数据，只在渲染层归一**：小学 `v` 有 30 种写法（`四上` 与 `二下 / 四上` 混排），中枢用正则统一解析成 `{年级, 上/下}` 再筛，`k12.json` 一个字节不动，三站原有册次显示不受影响。
+- **中枢 7×6 主线默认折叠**：首页「7 条纵贯主线 · 6 级坐标」收在 `details#thread-fold` 里，点标题展开；带 `#axis=<轴>` 的链接进来时 `readHash()` 自动 `open`，否则直达链接会落在收起的内容上。只动模板与展示，不改数据。
+- **最高落点降为次级入口**：`.k12-peak` 由青绿底主按钮改为虚线描边 + 正文色，排在「向下溯源 / 向上延伸」之后；展示页坐标措辞只说「排在第几级、前后各几级」，不判断超前/落后——L1–L6 是学段坐标，不是学生进度。
 - **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 仍由本地脚本推，避免自动化与手工发布抢同一个分支。
