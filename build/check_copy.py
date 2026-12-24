@@ -5,9 +5,14 @@
     python build/build.py --check        已挂接，构建校验时自动跑
 
 口径：每个对外数字都能回到 build/data/*.json 或 src/*.html 的真相源。
-本脚本从真相源现算一遍，再扫 README.md、assets/gen.py 与 patch/hub_shell.html
-里的对外表述；只要对不上就报错退出 1。这样审计 P0（「原创配图 690」）与 P1
-（体积表过时）这类漂移，下次一跑就能被拦住。
+本脚本从真相源现算一遍，再扫 README.md、assets/gen.py、patch/hub_shell.html、
+源页封皮（src/*.html）与展示页（dist/showcase.html）里的对外表述；只要对不上
+就报错退出 1。这样审计 P0（「原创配图 690」）与 P1（体积表过时）这类漂移，
+下次一跑就能被拦住。
+
+规则本身也受校验：每条对账规则在对应文件里必须**至少匹配一次**（零匹配 = 文案
+被改写或规则过期，直接判红），且用 finditer **校验全部匹配**，避免「改了一处
+措辞、规则静默失效」或「只校验第一处、后面的写错没拦住」（2026-12-24 R4）。
 
 中枢首页与资源附录的篇数一律由 build.py 按 k12.json 注入
 （__N_ALL__ / __N_P__ / __N_J__ / __N_S__ / __N_BRIDGE__），模板里出现
@@ -16,6 +21,7 @@
 
 不联网、不改文件，只读。
 """
+import hashlib
 import io
 import json
 import os
@@ -57,12 +63,53 @@ def grab_balanced(text, pattern, opener, closer):
     return text[m.end():i - 1]
 
 
+def grab_js_const(text, name):
+    """解析 `const NAME = {...}` / `= [...]` 为 Python 值（识别字符串，括号不误判）。"""
+    m = re.search(r'const\s+' + re.escape(name) + r'\s*=\s*([\[{])', text)
+    if not m:
+        return None
+    opener = m.group(1)
+    closer = '}' if opener == '{' else ']'
+    i = m.end() - 1
+    j, depth = i, 0
+    in_str, esc, quote = False, False, None
+    while j < len(text):
+        c = text[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == '\\':
+                esc = True
+            elif c == quote:
+                in_str = False
+        else:
+            if c in '"\'':
+                in_str, quote = True, c
+            elif c == opener:
+                depth += 1
+            elif c == closer:
+                depth -= 1
+                if depth == 0:
+                    return json.loads(text[i:j + 1])
+        j += 1
+    return None
+
+
+def senior_bodies():
+    """解压 src/senior.html 的 BODIES_GZ_B64（高中 50 篇正文，含 38 章 + 12 导读/附录）。"""
+    import sys
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import gen_quickref
+    return gen_quickref.senior_bodies()
+
+
 # ---------------------------------------------------------------- 真相源
 def facts():
     f = {}
     k12 = load('k12.json')
     items = k12['items']
-    f['n'] = len(items)                                   # 215
+    f['n'] = len(items)                                   # 216
     for st in ('p', 'j', 's'):
         f['n_' + st] = sum(1 for x in items if x['st'] == st)
     f['axis'] = len(k12['threads'])                       # 7
@@ -96,7 +143,7 @@ def facts():
     f['term_link'] = sum(len(t.get('a', [])) for t in qr['terms'])   # 1130
     f['term_en'] = sum(1 for t in qr['terms'] if t.get('en'))        # 38
     f['term_cover'] = len({a for t in qr['terms'] for a in t.get('a', [])})  # 194
-    # 每站默认可见数（st 数组含该学段），供文案核对；高中=149/391
+    # 每站默认可见数（st 数组含该学段），供文案核对；高中术语 119 / 公式 391
     for st in 'pjs':
         f['term_' + st] = sum(1 for t in qr['terms'] if st in t.get('st', []))
         f['formula_' + st] = sum(1 for x in qr['formulas'] if st in x.get('st', []))
@@ -121,8 +168,6 @@ def facts():
     f['mif'] = f['mif_p'] + f['mif_j']                    # 145
     f['res'] = len(load('resources.json')['cards'])       # 4
 
-    # 配图：120/84/492 来自冻结 src 内的压缩配图数据，无法在 Python 侧稳定重算。
-    # 故不设真相源断言，改由文案内部一致性保证（READ_ME/信息图的分项之和=总数），见 check()。
     senior = src_text('senior.html')
 
     # 实验台：小初 LAB_META 顶层键，高中 SENIOR_LABS + EXTRA_14_LABS 的 id
@@ -137,22 +182,48 @@ def facts():
     labs['s'] = len(ids)
     f['lab_p'], f['lab_j'], f['lab_s'] = labs['p'], labs['j'], labs['s']
     f['lab'] = labs['p'] + labs['j'] + labs['s']          # 90
+
+    # 配图与例题真相源（R4 起由「内部一致性」升级为「回源断言」）：
+    #   配图 小初 = src 的 MEDIA_SVGS 键数（与 POINTS[].md[].f 互查无缺无孤）；
+    #        高中 = 解压正文 50 篇的 <figure> 数（492，其中 38 章 485）
+    #   例题 小初 = POINTS[].ex 条数（695 / 262）；
+    #        高中 = 38 章正文 <strong>例 N</strong> 数（626）
+    prim = src_text('primary.html')
+    juni = src_text('junior.html')
+    prim_pts, prim_ms = grab_js_const(prim, 'POINTS'), grab_js_const(prim, 'MEDIA_SVGS')
+    juni_pts, juni_ms = grab_js_const(juni, 'POINTS'), grab_js_const(juni, 'MEDIA_SVGS')
+    prim_pts, prim_ms = prim_pts or [], prim_ms or {}
+    juni_pts, juni_ms = juni_pts or [], juni_ms or {}
+    f['_media'] = {'primary.html': (prim_pts, prim_ms), 'junior.html': (juni_pts, juni_ms)}
+    f['img_p'], f['img_j'] = len(prim_ms), len(juni_ms)   # 120 / 84
+    bodies = senior_bodies()
+    f['img_s'] = sum(len(re.findall(r'<figure\b', v)) for v in bodies.values())  # 492
+    f['img'] = f['img_p'] + f['img_j'] + f['img_s']       # 696
+    f['ex_p'] = sum(len(p.get('ex') or []) for p in prim_pts)   # 695
+    f['ex_j'] = sum(len(p.get('ex') or []) for p in juni_pts)   # 262
+    sids = {x['id'] for x in items if x['st'] == 's'}     # 38 章（不含 12 篇导读/附录）
+    f['ex_s'] = sum(len(re.findall(r'<strong>\s*例\s*\d+', v))
+                    for k, v in bodies.items() if k in sids)    # 626
+    f['ex'] = f['ex_p'] + f['ex_j'] + f['ex_s']           # 1583
+    # 高中站内 50 个页面 = 38 章正文 + 12 篇导读/附录（导读、附录不计入分母）
+    f['n_s_pages'] = f['n_s'] + len(load('senior_aux.json'))   # 50
     return f
 
 
 # ---------------------------------------------------------------- 对账项
-# (名称, 真相值, [(文件, 期望出现的表述)]) —— 表述用正则，数字写成 (\d+) 由脚本比对
+# (名称, 真相值, [(文件, 期望出现的表述)]) —— 表述用正则，数字写成 (\d+) 由脚本比对。
+# 规则：每条 (文件, 正则) 必须至少匹配一次，且 finditer 的每个匹配都必须等于真相值。
 def expectations(f):
     rd, gen = 'README.md', 'assets/gen.py'
     E = []
     E.append(('核心知识点总数', f['n'], [(rd, r'知识点\s*(\d+)'), (gen, r'\("(\d+)",\s*"个",\s*"核心知识点"')]))
-    E.append(('小学篇数', f['n_p'], [(rd, r'小学\s*(\d+)\s*/\s*初中'), (gen, r'\("小学",\s*(\d+),'), (gen, r'>小学 (\d+)<')]))
-    E.append(('初中篇数', f['n_j'], [(rd, r'初中\s*(\d+)\s*/\s*高中'), (gen, r'\("初中",\s*(\d+),'), (gen, r'>初中 (\d+)<')]))
-    E.append(('高中章数', f['n_s'], [(rd, r'高中\s*(\d+)\s*章'), (gen, r'\("高中",\s*(\d+),'), (gen, r'>高中 (\d+)<')]))
+    E.append(('小学篇数', f['n_p'], [(rd, r'\*\*知识点\s*\d+\*\*：小学\s*(\d+)\s*/\s*初中'), (gen, r'\("小学",\s*(\d+),')]))
+    E.append(('初中篇数', f['n_j'], [(rd, r'\*\*知识点\s*\d+\*\*：小学\s*\d+\s*/\s*初中\s*(\d+)\s*/\s*高中'), (gen, r'\("初中",\s*(\d+),')]))
+    E.append(('高中章数', f['n_s'], [(rd, r'高中\s*(\d+)\s*章(?=[，,（])'), (rd, r'高中是\s*(\d+)\s*章'), (gen, r'\("高中",\s*(\d+),')]))
     E.append(('跨学段桥总数', f['bridge'], [(rd, r'(\d+)\s*条跨学段桥'), (gen, r'(\d+) 条跨学段桥|全站共\s*<b[^>]*>(\d+)</b>'), (gen, r'\("(\d+)",\s*"条",\s*"跨学段桥"')]))
-    E.append(('桥 p→j', f['b_pj'], [(rd, r'小学→初中\s*(\d+)\s*条'), (gen, r'<div class="lbl">(\d+) 条桥</div>', 0)]))
-    E.append(('桥 j→s', f['b_js'], [(rd, r'初中→高中\s*(\d+)\s*条'), (gen, r'<div class="lbl">(\d+) 条桥</div>', 1)]))
-    E.append(('桥 p→s', f['b_ps'], [(rd, r'小学→高中\s*(\d+)\s*条'), (gen, r'另有\s*<b[^>]*>(\d+) 条</b>')]))
+    E.append(('桥 p→j', f['b_pj'], [(rd, r'小学→初中\s*(\d+)\s*条'), (gen, r'<div class="lbl">(\d+) 条桥</div>\s*</div>\s*<div class="stage s2">')]))
+    E.append(('桥 j→s', f['b_js'], [(rd, r'初中→高中\s*(\d+)\s*条'), (gen, r'<div class="lbl">(\d+) 条桥</div>\s*</div>\s*<div class="stage s3">')]))
+    E.append(('桥 p→s', f['b_ps'], [(rd, r'小学直连高中\s*(\d+)\s*条'), (gen, r'另有\s*<b[^>]*>(\d+) 条</b>')]))
     E.append(('纵贯主线数', f['axis'], [(rd, r'(\d+)\s*条纵贯主线'), (gen, r'(\d+) 条主线铺在')]))
     E.append(('坐标级数', f['level'], [(rd, r'(\d+)\s*级坐标'), (gen, r'(\d+) 级坐标')]))
     E.append(('术语数', f['term'], [(rd, r'术语\s*(\d+)\s*条'), (gen, r'\("(\d+)",\s*"条",\s*"术语速查"')]))
@@ -164,18 +235,23 @@ def expectations(f):
     E.append(('外部图解 小学', f['mif_p'], [(rd, r'小学\s*(\d+)\s*/\s*初中\s*77')]))
     E.append(('外部图解 初中', f['mif_j'], [(rd, r'小学\s*68\s*/\s*初中\s*(\d+)')]))
     E.append(('资源入口数', f['res'], [(rd, r'资源入口\s*(\d+)\s*个'), (gen, r'\("(\d+)",\s*"个",\s*"权威资源入口"')]))
-    E.append(('实验台总数', f['lab'], [(rd, r'(\d+)\s*套实验台'), (gen, r'\("(\d+)",\s*"套",\s*"互动实验台"')]))
+    E.append(('实验台总数', f['lab'], [
+        (rd, r'\*\*④\s*(\d+)\s*套实验台：真能动手\*\*'),
+        (rd, r'\|\s*(\d+)\s*套实验台\s*\|'),
+        (rd, r'alt="[^"]*?(\d+)\s*套实验台'),
+        (gen, r'\("(\d+)",\s*"套",\s*"互动实验台"'),
+    ]))
     E.append(('实验台 小学', f['lab_p'], [(rd, r'小学\s*(\d+)\s*套教具')]))
     E.append(('实验台 初中', f['lab_j'], [(rd, r'初中\s*(\d+)\s*套')]))
     E.append(('实验台 高中', f['lab_s'], [(rd, r'高中\s*(\d+)\s*套')]))
-    # 速查分学段（README「小学 65 术语 / 23 公式，初中 77 / 21，高中 118 / 391」）
+    # 速查分学段（README「小学 67 术语 / 23 公式，初中 82 / 21，高中 119 / 391」）
     E.append(('速查 小学术语', f['term_p'], [(rd, r'小学\s*(\d+)\s*术语\s*/')]))
     E.append(('速查 小学公式', f['formula_p'], [(rd, r'小学\s*\d+\s*术语\s*/\s*(\d+)\s*公式')]))
     E.append(('速查 初中术语', f['term_j'], [(rd, r'初中\s*(\d+)\s*/\s*\d+，高中')]))
     E.append(('速查 初中公式', f['formula_j'], [(rd, r'初中\s*\d+\s*/\s*(\d+)，高中')]))
     E.append(('速查 高中术语', f['term_s'], [(rd, r'高中\s*(\d+)\s*/\s*\d+。')]))
     E.append(('速查 高中公式', f['formula_s'], [(rd, r'高中\s*\d+\s*/\s*(\d+)。')]))
-    # 中枢首页里的实验台胶囊仍是字面量（不随篇数变），一并纳入对账
+    # 中级首页里的实验台胶囊仍是字面量（不随篇数变），一并纳入对账
     E.append(('中枢实验台胶囊', f['lab'], [('patch/hub_shell.html', r'<b>(\d+)</b>\s*套实验台')]))
     return E
 
@@ -187,21 +263,24 @@ def check():
     fails, rows = [], []
     for name, want, pats in expectations(f):
         seen = []
-        for spec in pats:
-            fn, pat = spec[0], spec[1]
-            nth = spec[2] if len(spec) > 2 else 0
+        for fn, pat in pats:
             ms = list(re.finditer(pat, texts.get(fn, '')))
-            if nth >= len(ms):
-                continue  # 某文件没写这个数字不算错，写了才校验
-            m = ms[nth]
-            got = next((g for g in m.groups() if g is not None), None)
-            if got is not None:
-                seen.append((fn, int(got)))
-        bad = [(fn, got) for fn, got in seen if got != want]
+            if not ms:
+                fails.append('%s 《%s》对账规则零匹配（文案被改写或规则过期）：%s'
+                             % (fn, name, pat))
+                continue
+            for m in ms:
+                got = next((g for g in m.groups() if g is not None), None)
+                if got is None:
+                    fails.append('%s 《%s》正则捕获组为空：%s' % (fn, name, pat))
+                    continue
+                val = int(got)
+                if (fn, val) not in seen:
+                    seen.append((fn, val))
+                if val != want:
+                    fails.append('%s 《%s》写 %d，真相源是 %d' % (fn, name, val, want))
         rows.append('  %-14s 真相=%-5s 文案=%s' % (
-            name, want, ','.join('%s:%d' % x for x in seen) or '未出现'))
-        for fn, got in bad:
-            fails.append('%s 《%s》写 %d，真相源是 %d' % (fn, name, got, want))
+            name, want, ','.join('%s:%d' % x for x in seen) or '未匹配'))
 
     # 覆盖口径与展示页：README / dist/showcase.html 的数字都要从 k12.json 现算核对
     cov = (
@@ -229,36 +308,159 @@ def check():
         t = texts.get(fn)
         if t is None:
             t = copy_text(fn)
-        m = re.search(pat, t)
-        if not m:
-            fails.append('%s 《%s》缺少覆盖口径/桥数表述' % (fn, name))
+        ms = list(re.finditer(pat, t))
+        if not ms:
+            fails.append('%s 《%s》缺少覆盖口径/桥数表述（零匹配）' % (fn, name))
             continue
-        got = [int(x) for x in m.groups()]
-        if got != wants:
-            fails.append('%s 《%s》写 %s，真相源是 %s' % (fn, name, got, wants))
-        rows.append('  %-14s 真相=%-12s 文案=%s' % (name, wants, got))
+        for m in ms:
+            got = [int(x) for x in m.groups()]
+            if got != wants:
+                fails.append('%s 《%s》写 %s，真相源是 %s' % (fn, name, got, wants))
+        rows.append('  %-14s 真相=%-12s 文案=%s' % (name, wants, [int(x) for x in ms[0].groups()]))
     sc = copy_text('dist/showcase.html')
     if re.search(r'(?<![\d.])187(?![\d.])', sc):
         fails.append('dist/showcase.html 仍残留旧桥总数 187')
 
-    # 配图：真相源在冻结 src 内无法稳定重算，改查文案内部一致性（分项之和=总数，两处口径相同）
+    # 手机版结构图的桥汇总行（gen.py 的 bridges 条）：84 / 91 / 10 / 全站 185 一次校全
+    gm = texts.get('assets/gen.py') or ''
+    mb = re.search(r'class="bridges">(\d+) 条桥 · (\d+) 条桥 · (\d+) 条长桥 · 全站 (\d+) 条<', gm)
+    want_b = [f['b_pj'], f['b_js'], f['b_ps'], f['bridge']]
+    if not mb:
+        fails.append('assets/gen.py 缺少手机版桥汇总行（84 条桥 · 91 条桥 · 10 条长桥 · 全站 185 条）')
+    else:
+        got_b = [int(x) for x in mb.groups()]
+        if got_b != want_b:
+            fails.append('assets/gen.py 手机版桥汇总写 %s，真相源是 %s' % (got_b, want_b))
+        rows.append('  %-14s 真相=%-12s 文案=%s' % ('手机版桥汇总', want_b, got_b))
+
+    # 配图：真相源 = src 的 MEDIA_SVGS 键数（小初）+ 正文 <figure> 数（高中）
     img_pats = (
-        ('README.md', r'配图\s*(\d+)\*\*[：:]\s*小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)'),
-        ('assets/gen.py', r'\("(\d+)",\s*"张",\s*"配图",\s*"(\d+)\s*/\s*(\d+)\s*/\s*(\d+)'),
+        ('README.md', r'配图\s*(\d+)\*\*[：:]\s*小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)',
+         r'配图\s*\d+\*\*：小学\s*\d+\s*/\s*初中\s*\d+\s*/\s*高中\s*\d+'),
+        ('assets/gen.py', r'\("(\d+)",\s*"张",\s*"配图",\s*"(\d+)\s*/\s*(\d+)\s*/\s*(\d+)',
+         r'\("\d+",\s*"张",\s*"配图",\s*"\d+\s*/\s*\d+\s*/\s*\d+'),
     )
-    img_totals = {}
-    for fn, pat in img_pats:
-        m = re.search(pat, texts.get(fn, ''))
-        if m:
+    want_img = [f['img'], f['img_p'], f['img_j'], f['img_s']]
+    for fn, pat, _dup in img_pats:
+        ms = list(re.finditer(pat, texts.get(fn, '')))
+        if not ms:
+            fails.append('%s 缺少配图总数/分项表述（零匹配）：%s' % (fn, pat))
+            continue
+        for m in ms:
             g = [int(x) for x in m.groups()]
-            total, parts = g[0], g[1:4]
-            if sum(parts) != total:
-                fails.append('%s 配图分项 %s 之和 ≠ 总数 %d' % (fn, parts, total))
-            img_totals[fn] = (total, parts)
-            rows.append('  %-14s %s 分项 %s 和=%d' % ('内嵌配图一致性', fn, parts, total))
-    if len(img_totals) == 2 and len({v[0] for v in img_totals.values()}) != 1:
-        fails.append('两处配图口径不一致：%s'
-                     % '；'.join('%s=%d' % (k, v[0]) for k, v in img_totals.items()))
+            if sum(g[1:4]) != g[0]:
+                fails.append('%s 配图分项 %s 之和 ≠ 总数 %d' % (fn, g[1:4], g[0]))
+            if g != want_img:
+                fails.append('%s 配图口径写 %s，真相源是 %s' % (fn, g, want_img))
+        rows.append('  %-14s 真相=%-12s 文案=%s' % ('内嵌配图', want_img, [int(x) for x in ms[0].groups()]))
+
+    # 例题：小初 POINTS[].ex 条数 + 高中 38 章 <strong>例 N> 数；README 两处 + gen 墙口径
+    want_ex = [f['ex'], f['ex_p'], f['ex_j'], f['ex_s']]
+    ex_pats = (
+        ('README.md', r'例题\s*(\d+)\*\*：小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)'),
+        ('README.md', r'这里写的\s*(\d+)\s*是三站合计（小学\s*(\d+)\s*/\s*初中\s*(\d+)\s*/\s*高中\s*(\d+)）'),
+        ('assets/gen.py', r'\("(\d+)",\s*"道",\s*"分级例题",\s*"(\d+)\s*/\s*(\d+)\s*/\s*(\d+)'),
+    )
+    for fn, pat in ex_pats:
+        ms = list(re.finditer(pat, texts.get(fn, '')))
+        if not ms:
+            fails.append('%s 缺少例题总数/分项表述（零匹配）：%s' % (fn, pat))
+            continue
+        for m in ms:
+            g = [int(x) for x in m.groups()]
+            if g != want_ex:
+                fails.append('%s 例题口径写 %s，真相源是 %s' % (fn, g, want_ex))
+        rows.append('  %-14s 真相=%-12s 文案=%s' % ('分级例题', want_ex, [int(x) for x in ms[0].groups()]))
+
+    # 源页封皮（R4）：title / brand-badge / cmd-sub 的篇数、原图、实验台必须等真相源
+    cover_specs = (
+        ('src/primary.html', '小学封皮标题',
+         r'<title>[^<]*（(\d+)\s*篇\s*·\s*(\d+)\s*原图\s*·\s*(\d+)\s*套互动教具）</title>',
+         [f['n_p'], f['img_p'], f['lab_p']]),
+        ('src/primary.html', '小学封皮徽章',
+         r'class="brand-badge">(\d+)篇·(\d+)图·(\d+)教具<',
+         [f['n_p'], f['img_p'], f['lab_p']]),
+        ('src/primary.html', '小学封皮副标题',
+         r'(\d+)\s*篇审核正文\s*·\s*(\d+)\s*张原图\s*·\s*(\d+)\s*套互动教具',
+         [f['n_p'], f['img_p'], f['lab_p']]),
+        ('src/junior.html', '初中封皮标题',
+         r'<title>[^<]*（(\d+)\s*篇\s*·\s*(\d+)\s*原图\s*·\s*(\d+)\s*套互动教具）</title>',
+         [f['n_j'], f['img_j'], f['lab_j']]),
+        ('src/junior.html', '初中封皮徽章',
+         r'class="brand-badge">(\d+)篇·(\d+)图·(\d+)教具<',
+         [f['n_j'], f['img_j'], f['lab_j']]),
+        ('src/junior.html', '初中封皮副标题',
+         r'(\d+)\s*篇全量正文\s*·\s*(\d+)\s*张原图\s*·\s*(\d+)\s*套互动实验台',
+         [f['n_j'], f['img_j'], f['lab_j']]),
+        ('src/senior.html', '高中封皮标题',
+         r'<title>[^<]*（(\d+)\s*篇\s*·\s*(\d+)\s*原图\s*·\s*(\d+)\s*套互动实验台）</title>',
+         [f['n_s_pages'], f['img_s'], f['lab_s']]),
+        ('src/senior.html', '高中封皮徽章',
+         r'class="brand-badge">(\d+)篇 · (\d+)原图 · (\d+)教具<',
+         [f['n_s_pages'], f['img_s'], f['lab_s']]),
+    )
+    cover_cache = {}
+    for rel, name, pat, wants in cover_specs:
+        t = cover_cache.get(rel)
+        if t is None:
+            t = cover_cache[rel] = copy_text(rel)
+        ms = list(re.finditer(pat, t))
+        if not ms:
+            fails.append('%s 《%s》封皮表述零匹配（文案被改写或规则过期）：%s' % (rel, name, pat))
+            continue
+        for m in ms:
+            got = [int(x) for x in m.groups()]
+            if got != wants:
+                fails.append('%s 《%s》写 %s，真相源是 %s' % (rel, name, got, wants))
+        rows.append('  %-14s 真相=%-12s 文案=%s' % (name, wants, [int(x) for x in ms[0].groups()]))
+
+    # 配图引用一致性：POINTS[].md[].f ↔ MEDIA_SVGS，无缺图、无孤儿
+    for rel, (pts, ms) in f['_media'].items():
+        refs = [m.get('f') for p in pts for m in (p.get('md') or []) if m.get('f')]
+        missing = sorted(set(refs) - set(ms))
+        orphan = sorted(set(ms) - set(refs))
+        if missing:
+            fails.append('%s POINTS.md 引用了不存在的配图：%s' % (rel, missing[:5]))
+        if orphan:
+            fails.append('%s MEDIA_SVGS 有 %d 张无篇目引用的孤儿配图：%s'
+                         % (rel, len(orphan), orphan[:5]))
+        rows.append('  %-14s %d 个键 / %d 处引用（缺图 %d，孤儿 %d）'
+                    % (rel + ' 配图', len(ms), len(refs), len(missing), len(orphan)))
+
+    # 展示墙（dist/showcase.html 手写）：8 张卡的数字与分项全部对齐真相源；
+    # 2026-12-24 R3/R4：术语/公式卡只允许全站口径（裸 149 / 391 判红）。
+    wall_pat = (r'<div class="wall-i"><div class="wall-n">([^<]+)</div>'
+                r'<div class="wall-l">([^<]+)</div><div class="wall-d">([^<]+)</div></div>')
+    cards = list(re.finditer(wall_pat, sc))
+    wall_specs = (
+        ('篇知识卡', f['n'], [f['n_p'], f['n_j'], f['n_s']]),
+        ('道分级例题', f['ex'], [f['ex_p'], f['ex_j'], f['ex_s']]),
+        ('张配图', f['img'], [f['img_p'], f['img_j'], f['img_s']]),
+        ('套互动实验台', f['lab'], [f['lab_p'], f['lab_j'], f['lab_s']]),
+        ('个外部图解与测验', f['mif'], None),
+        ('条术语', f['term'], [f['term_p'], f['term_j'], f['term_s']]),
+        ('行公式', f['formula'], [f['formula_s'], f['formula_p'], f['formula_j']]),
+        ('个权威资源入口', f['res'], None),
+    )
+    if len(cards) != len(wall_specs):
+        fails.append('dist/showcase.html 展示墙卡片数 %d ≠ %d（改版后请同步墙卡规则）'
+                     % (len(cards), len(wall_specs)))
+    else:
+        for i, (c, spec) in enumerate(zip(cards, wall_specs)):
+            n, label, detail = c.group(1), c.group(2), c.group(3)
+            want_label, want_n, want_parts = spec
+            if label != want_label:
+                fails.append('展示墙第 %d 张卡标签「%s」≠「%s」' % (i + 1, label, want_label))
+            if n != str(want_n):
+                fails.append('展示墙《%s》数字写 %s，真相源是 %d' % (want_label, n, want_n))
+            if want_parts is not None:
+                got_parts = [int(x) for x in re.findall(r'\d+', detail)][:3]
+                if got_parts != want_parts:
+                    fails.append('展示墙《%s》分项写 %s，真相源是 %s'
+                                 % (want_label, got_parts, want_parts))
+        rows.append('  %-14s 8 张墙卡 数字/分项 全部对齐真相源' % '展示墙')
+    if re.search(r'<div class="wall-n">(?:149|391)</div>', sc):
+        fails.append('dist/showcase.html 展示墙仍有未带学段限定的旧口径 149 / 391')
 
     # P0：失实措辞不得出现（排除「勿称/不是/不可称」这类否定式正确表述）
     for fn in ('README.md', 'DEVELOPING.md', 'assets/gen.py'):
@@ -300,19 +502,77 @@ def check():
     if idx and not re.search(r'%d\s*篇' % f['n'], idx):
         fails.append('dist/index.html 找不到新总数「%d 篇」' % f['n'])
 
-    # P1：体积表对照 dist 实际 KB（容差 0.3 KB）
+    # P1：体积表对照 dist 实际 KB（容差 0.3 KB）；表格行缺失也判红，不静默跳过
+    doc = copy_text('DEVELOPING.md')
     for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html'):
         p = os.path.join(DIST, rel)
         if not os.path.exists(p):
+            fails.append('dist/%s 缺失，先跑 python build/build.py' % rel)
             continue
         real = len(io.open(p, 'rb').read()) / 1024
-        doc = copy_text('DEVELOPING.md')
         m = re.search(r'\|\s*' + re.escape(rel) + r'\s*\|[^|]*\|\s*([\d.]+)\s*KB', doc)
-        if m and abs(float(m.group(1)) - real) > 0.3:
+        if not m:
+            fails.append('DEVELOPING.md 体积表缺少 %s 行（零匹配）' % rel)
+        elif abs(float(m.group(1)) - real) > 0.3:
             fails.append('DEVELOPING.md 体积表 %s 写 %s KB，产物实际 %.1f KB'
                          % (rel, m.group(1), real))
 
-    print('对外文案数字对账（真相源 → README / 信息图脚本）')
+    # 契约文档体积：contract/README.md 的 KB 与比例必须等实际文件（容差 0.3 KB）
+    crm = copy_text('contract/README.md')
+    cdir = os.path.join(ROOT, 'contract')
+    gkb = os.path.getsize(os.path.join(cdir, 'atlas-graph.json')) / 1024.0
+    ekb = os.path.getsize(os.path.join(cdir, 'atlas-examples.json')) / 1024.0
+    ck_specs = (
+        ('主契约体积（消费方义务）', r'(\d+(?:\.\d+)?)\s*KB 全塞进对话', gkb),
+        ('主契约体积（例题说明）', r'主契约（(\d+(?:\.\d+)?)\s*KB）的', gkb),
+        ('例题文件体积', r'例题为什么单独一个文件：(\d+(?:\.\d+)?)\s*KB', ekb),
+    )
+    for label, pat, real in ck_specs:
+        ms = list(re.finditer(pat, crm))
+        if not ms:
+            fails.append('contract/README.md 缺少%s表述（零匹配）：%s' % (label, pat))
+            continue
+        for m in ms:
+            if abs(float(m.group(1)) - real) > 0.3:
+                fails.append('contract/README.md %s 写 %s KB，实际 %.1f KB'
+                             % (label, m.group(1), real))
+    mpct = re.search(r'例题为什么单独一个文件：[^。]*的\s*(\d+)%', crm)
+    real_pct = round(ekb / gkb * 100)
+    if not mpct:
+        fails.append('contract/README.md 缺少例题占主契约百分比表述（零匹配）')
+    elif int(mpct.group(1)) != real_pct:
+        fails.append('contract/README.md 例题占主契约写 %s%%，实际 %d%%'
+                     % (mpct.group(1), real_pct))
+    rows.append('  %-14s 主契约 %.1f KB / 例题 %.1f KB / %d%%'
+                % ('契约文档体积', gkb, ekb, real_pct))
+
+    # 信息图哈希：gen.py 与 5 张 PNG 由 assets/gen.manifest.json 绑定；
+    # 改了 gen.py 忘重生成、或 PNG 被单独替换，都会在这里红。
+    mp = os.path.join(ROOT, 'assets', 'gen.manifest.json')
+    if not os.path.exists(mp):
+        fails.append('assets/gen.manifest.json 缺失：跑 python assets/gen.py 重新生成')
+    else:
+        man = json.load(io.open(mp, encoding='utf-8'))
+        gen_sha = hashlib.sha256(
+            io.open(os.path.join(ROOT, 'assets', 'gen.py'), 'rb').read()).hexdigest()
+        if man.get('gen_sha256') != gen_sha:
+            fails.append('assets/gen.py 已改动但信息图未重新生成（gen.manifest.json 哈希不符）：'
+                         '跑 python assets/gen.py')
+        pngs = man.get('png') or {}
+        bad_png = []
+        for name in sorted(pngs):
+            p = os.path.join(ROOT, 'assets', name)
+            if not os.path.exists(p):
+                bad_png.append(name + '(缺失)')
+                continue
+            if hashlib.sha256(io.open(p, 'rb').read()).hexdigest() != pngs[name]:
+                bad_png.append(name)
+        if bad_png:
+            fails.append('assets 信息图与 gen.manifest.json 哈希不符：%s（跑 python assets/gen.py）'
+                         % ', '.join(bad_png))
+        rows.append('  %-14s gen.py + %d 张 PNG 哈希与 manifest 一致' % ('信息图哈希', len(pngs)))
+
+    print('对外文案数字对账（真相源 → README / 信息图 / 源页封皮 / 展示墙）')
     print('\n'.join(rows))
     if fails:
         print('!! 对账失败 %d 项：' % len(fails))

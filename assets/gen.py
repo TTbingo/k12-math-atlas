@@ -4,6 +4,8 @@
 用法：python assets/gen.py
 产物：assets/hero.png / structure.png / capabilities.png / numbers.png
 """
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -490,6 +492,27 @@ def shoot(name, w, h, css, body):
     return True
 
 
+def write_manifest():
+    """写 assets/gen.manifest.json：把 5 张 PNG 与 gen.py 自身绑定成 sha256。
+
+    build/check_copy.py 会校验：改了 gen.py 没重跑、或 PNG 被单独替换，都对不上。
+    清单不含时间戳，同样输入重复生成得到同样内容（确定性）。
+    """
+    with open(os.path.abspath(__file__), 'rb') as fh:
+        gen_sha = hashlib.sha256(fh.read()).hexdigest()
+    png = {}
+    for _n, _w, _h, _c, _b in PAGES:
+        p = os.path.join(HERE, _n + '.png')
+        with open(p, 'rb') as fh:
+            png[_n + '.png'] = hashlib.sha256(fh.read()).hexdigest()
+    out = os.path.join(HERE, 'gen.manifest.json')
+    with open(out, 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump({'gen_sha256': gen_sha, 'png': png}, fh,
+                  ensure_ascii=False, indent=2, sort_keys=True)
+        fh.write('\n')
+    print('manifest', out)
+
+
 if __name__ == "__main__":
     # 先删旧图，避免尺寸变化时仍读旧文件
     for _n, _w, _h, _c, _b in PAGES:
@@ -497,4 +520,6 @@ if __name__ == "__main__":
         if os.path.exists(_p):
             os.remove(_p)
     ok = all(shoot(*p) for p in PAGES)
+    if ok:
+        write_manifest()
     sys.exit(0 if ok else 1)

@@ -78,7 +78,7 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 数据自检：items 216 条、corpus 216 条、每条桥的两端都存在于 items
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README 与 `assets/gen.py` 的 23 项对外数字逐一回 `build/data` / `src` 真相源核对；配图分项和=696；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 57 项）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -97,7 +97,7 @@ git add -A && git commit -m "发布" && git push -f origin gh-pages
 
 `.nojekyll` 必须带。Pages 构建约 25 秒，验证用 `curl -o /dev/null -w "%{http_code} %{size_download}"`，体积应与本地 `dist/` 完全一致。
 
-README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2x）。共 5 张：`hero` / `structure` / `structure-mobile`（手机简化版，README 折叠块引用）/ `capabilities` / `numbers`。
+README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2x）。共 5 张：`hero` / `structure` / `structure-mobile`（手机简化版，README 折叠块引用）/ `capabilities` / `numbers`。生成成功后写 `assets/gen.manifest.json`（`gen.py` 与 5 张 PNG 的 sha256），`check_copy.py` 据此校验「改了脚本没重生成 / PNG 被单独替换」。
 
 ## 对宿主站的改动（2 处注入点，业务逻辑零改动）
 
@@ -213,7 +213,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 篇数 216（95/83/38） | `k12.json` → `items` 按 `st` 计数 | README、showcase、`assets/gen.py`、`hub_shell.html`、`hub_app.js`、`k12_runtime.js`、`resources.json` | 模板写 `__N_ALL__`/`__N_P__`/`__N_J__`/`__N_S__` 由 `build.py` 注入；`check_copy.py` 禁模板里出现 215/216/94 字面量 |
 | 跨学段桥 185（84/91/10，rel 四类） | `k12.json` → `bridges` 四元组 `[from,to,why,rel]` | 同上 | `__N_BRIDGE__` + check_copy 三项 |
 | 例题 1583（695/262/626） | 小初 `POINTS[].ex`、高中 `<strong>例 N</strong>` | README、`assets/gen.py` | check_copy 对账 |
-| 内嵌配图 696（120/84/492） | 小初 `POINTS[].md` 槽位、高中 `<figure>` | README、`assets/gen.py` | 冻结 src 内是压缩数据，Python 侧取不到，降级为「分项和 = 总数」双向一致 |
+| 内嵌配图 696（120/84/492） | 小初 `MEDIA_SVGS` 键与 `POINTS[].md` 引用、高中 `<figure>` | README、`assets/gen.py`、showcase 墙 | check_copy 回源现算，并查「无缺图 / 无孤儿配图」 |
 | 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
 | 术语定义 205 / 205 | `glossary_pj.json` 的 `plain` + `glossary_extra.json` 的 `defn` | 抽屉「是什么 / 怎么用」、搜索命中 | `gen_quickref.py` 缺一条即非零退出；`check_quickref()` 断言 defn ≥20 字、`cat` 只取五类 |
 | 学段分义 14 / 拓展标签 5 | `glossary_extra.json` 的 `defn_by` / `tag` | 抽屉「是什么（本学段）」+ 折叠演化、徽章 | `gen_quickref.py` 键只准 p/j/s、每档 ≥20 字、无兜底 defn 即中止；`check_quickref()` 复核同一组约束 |
@@ -231,7 +231,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 30 项数字对账 + 体积块一致性
+python build/build.py --check      # 结构 + 57 项数字对账 + 体积块一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
 python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
@@ -245,7 +245,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
   （删 id 会把别人已发布的深链和映射表打断，改名要留 alias）；
 - 契约只导出结构、术语与公式，不含章节正文与配图；但术语释义、公式条目与结构
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
-- **例题单独一份**（`atlas-examples.json`，957 道小初）：382 KB，是主契约的 93%，
+- **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（414.4 KB）的 92%，
   合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，
   例题增删不改 `graph_version`。**高中例题不导出**——它们在第三方正文里，
   只能链过去，`--check` 会同时比对这份文件。
