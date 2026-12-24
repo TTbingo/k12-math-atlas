@@ -11,7 +11,7 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 |---|---|
 | `atlas-graph.json` | 自描述契约：216 节点 + 185 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
 | `atlas-examples.json` | 957 道小初例题（695 / 262），列序 `scene/context/question/answer/solution`；**高中例题未收录** |
-| `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式键，**只增不删** |
+| `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式键，**只增不删**；键唯一，公式同节重名时第 2 条起加 `#2`/`#3` 后缀（导出时断言 216/205/435 条一一对应） |
 
 例题为什么单独一个文件：383.0 KB，是主契约（414.4 KB）的 92%。合成一个文件，任何只要结构的调用都得背这个体积；分开后消费方按需取，且例题换了不影响 `graph_version`（它有独立的 `examples_version`）。
 

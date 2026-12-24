@@ -20,6 +20,9 @@
    守卫在两处：导出时（`gone` 且无 `--allow-drop` → 拒绝写入），以及 `--check`
    时（`gone` → 退出 1）。只守 `--check` 是无效的——导出时锁已被重写，`gone`
    恒为空，冻结就名存实亡。
+   锁键必须唯一：公式键同节重名时第 2 条起加 `#2`/`#3`（见 `formula_lock_keys`），
+   导出前由 `assert_lock_unique` 断言键不重复且条数对得上；`diff_lock` 用
+   `Counter` 比多重集，旧锁带重复时删掉一条也能检出。
 
 用法
 ----
@@ -27,6 +30,7 @@
     python build/export_graph.py --check       # 只校验：产物是否最新、有无删 id
     python build/export_graph.py --allow-drop  # 真的要从锁里删 id 时的显式确认
 """
+from collections import Counter
 import hashlib
 import html
 import io
@@ -175,6 +179,49 @@ def build_examples(ex, ver, refs):
     return payload
 
 
+def _formula_base_key(f):
+    """公式锁键的基键：章|节|名称或条件前 40 字。"""
+    return '%s|%s|%s' % ((f.get('chapter') or {}).get('key', ''),
+                        (f.get('chapter') or {}).get('section', ''),
+                        (f.get('name') or f.get('condition') or '')[:40])
+
+
+def formula_lock_keys(formulas):
+    """生成与 formulas 一一对应的锁键，保证唯一。
+
+    同一节里多条公式共用名称/条件时会撞基键（例：「任意角」下 3 行、「裂项」下
+    3 行）。撞车的一组保留首条基键，第 2 条起加 `#2`、`#3`…，顺序即契约数组
+    顺序（排序稳定，不随无关公式增删漂移）。只给重复项加后缀，是为了让「往某节
+    里新增一条撞键公式」只表现为新增，而不是把旧基键顶成「已删除」。
+    """
+    seen = Counter()
+    keys = []
+    for f in formulas:
+        b = _formula_base_key(f)
+        seen[b] += 1
+        keys.append(b if seen[b] == 1 else '%s#%d' % (b, seen[b]))
+    return keys
+
+
+def assert_lock_unique(lock, expect=None):
+    """锁键必须唯一、条数对得上，否则导出直接失败。
+
+    diff_lock 用 Counter 比多重集：键重复时删掉其中一条只会让计数 2→1，看不出
+    删的是哪条公式；所以在写锁之前就把重复挡掉，不让坏锁落盘。
+    """
+    for field, label in (('nodes', '节点 id'), ('terms', '术语'),
+                         ('formulas', '公式')):
+        keys = lock.get(field) or []
+        dup = [(k, n) for k, n in Counter(keys).items() if n > 1]
+        if dup:
+            raise SystemExit('!! ID 锁的 %s 键重复 %d 组：%s\n'
+                             '   锁键必须一一对应；请修正取键规则，不要带重复键写出。'
+                             % (label, len(dup), dup[:3]))
+        if expect and field in expect and len(keys) != expect[field]:
+            raise SystemExit('!! ID 锁的 %s 条数 %d ≠ 实际 %d，拒绝写出。'
+                             % (label, len(keys), expect[field]))
+
+
 def build():
     k = load('k12.json')
     q = load('quickref.json')
@@ -303,11 +350,11 @@ def build():
         'graph_version': ver,
         'nodes': [n['ref'] for n in nodes],
         'terms': [t['w'] for t in terms],
-        'formulas': ['%s|%s|%s' % ((f.get('chapter') or {}).get('key', ''),
-                                   (f.get('chapter') or {}).get('section', ''),
-                                   (f.get('name') or f.get('condition') or '')[:40])
-                     for f in formulas],
+        'formulas': formula_lock_keys(formulas),
     }
+    # 键重复或条数对不上就别写：锁是一一对应表，不是计数摘要
+    assert_lock_unique(lock, {'nodes': len(nodes), 'terms': len(terms),
+                              'formulas': len(formulas)})
     return payload, ver, lock, ex
 
 
@@ -317,13 +364,17 @@ def diff_lock(prev, cur):
     两个方向必须分开：`gone` 破坏消费方兼容（深链断、映射表悬空），硬阻断；
     `add` 只是提醒「锁文件该更新了」。合成一条「ID 有变化」的报错，半年后
     就没人分得清是删了还是加了。
+
+    按 Counter 比多重集（不是 set）：旧锁里同一键出现两次时，删掉其中一条
+    set 看不出差别；Counter 会报计数缺口。锁键本身唯一（见 assert_lock_unique），
+    所以正常情况下结果与 set 相同，这条兜底专防「旧锁或手改锁里带重复」。
     """
     out = []
     for field, label in (('nodes', '节点 id'), ('terms', '术语'),
                          ('formulas', '公式')):
-        p, c = set(prev.get(field) or []), set(cur[field])
-        out.append((field, label, sorted(p - c),
-                    [x for x in cur[field] if x not in p]))
+        p, c = Counter(prev.get(field) or []), Counter(cur[field])
+        out.append((field, label, sorted((p - c).elements()),
+                    sorted((c - p).elements())))
     return out
 
 
