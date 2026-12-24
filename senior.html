@@ -748,25 +748,25 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 20px; font-weight: 700; line-height: 1; margin-left: 2px;
 }
 
-/* 本轴最高落点：给只有一跳的小学/初中页一个直跳高层的入口 */
+/* 本轴最高落点：次级入口（虚线描边、正文色），不抢「向下溯源 / 向上延伸」的主位 */
 .k12-peak {
   display: flex; align-items: flex-start; gap: 8px; width: 100%;
-  margin-top: 10px; padding: 9px 11px; min-height: 40px;
+  margin-top: 10px; padding: 8px 11px; min-height: 40px;
   text-align: left; cursor: pointer;
-  background: var(--k12-teal-weak); border: 1px solid transparent;
-  border-radius: 9px; color: var(--k12-teal);
-  font-family: var(--k12-font); font-size: 12.5px; font-weight: 700;
-  transition: border-color .15s;
+  background: transparent; border: 1px dashed var(--k12-line);
+  border-radius: 9px; color: var(--k12-sub);
+  font-family: var(--k12-font); font-size: 12px; font-weight: 600;
+  transition: border-color .15s, color .15s;
 }
-.k12-peak:hover { border-color: var(--k12-teal); }
+.k12-peak:hover { border-color: var(--k12-teal); color: var(--k12-ink); }
 .k12-peak:focus-visible { outline: 2px solid var(--k12-teal); outline-offset: 2px; }
 .k12-peak em {
-  flex: 0 0 auto; font-style: normal; font-weight: 800; font-size: 10.5px;
+  flex: 0 0 auto; font-style: normal; font-weight: 700; font-size: 10.5px;
   line-height: 1.7; padding: 0 5px; border-radius: 4px;
-  border: 1px solid currentColor; opacity: .95;
+  background: var(--k12-soft); color: var(--k12-sub);
 }
 .k12-peak span { flex: 1; min-width: 0; line-height: 1.45; }
-.k12-peak span:last-child { flex: 0 0 auto; }
+.k12-peak span:last-child { flex: 0 0 auto; color: var(--k12-mut); }
 
 /* 外部图解（Math is Fun）：只在挂了链接的篇目出现，不占核心区高度 */
 .k12-ext {
