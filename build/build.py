@@ -345,6 +345,66 @@ def build_hub(k12, corpus, aux, res, quickref):
 
 # ---------------------------------------------------------------- 校验
 
+def load_inputs(k12, corpus):
+    """构建与 --check 共用的一套输入（只读）。
+
+    返回 (aux, quickref, mif, res, models, assets)。构建与校验走同一套装载，
+    避免 --check 只验了 dist 的一部分、却漏掉 CSS / 运行时 / 3D 等注入层（加固 3）。
+    """
+    aux = json.loads(read(DATA, 'senior_aux.json'))
+    quickref = json.loads(read(DATA, 'quickref.json'))
+    mif, res = load_extras(k12)
+    models = load_models(k12)
+    assets = {
+        'three_css': read(PATCH, 'k12_3d.css'),
+        'three_b64': read(PATCH, 'three_iife.b64').strip(),
+        'three_js': read(PATCH, 'k12_3d.min.js'),
+        'css': read(PATCH, 'k12_ui.css'),
+        'js': apply_counts(read(PATCH, 'k12_runtime.js'), count_tokens(k12),
+                           'k12_runtime.js'),
+        'shared': read(PATCH, 'shared_qr.js'),
+    }
+    return aux, quickref, mif, res, models, assets
+
+
+def render_outputs(k12, corpus, aux, quickref, mif, res, models, assets):
+    """在内存里把三站 + 中枢整套重建出来（不写盘），供 --check 逐字节比对。"""
+    out = {}
+    for st in STAGES:
+        _, html = build_site(st, k12, assets['css'], assets['js'], assets['shared'],
+                             True, mif, res, quickref, models,
+                             assets['three_b64'], assets['three_js'], assets['three_css'])
+        out[OUT_FILE[st]] = html
+    out['index.html'] = build_hub(k12, corpus, aux, res, quickref)
+    return out
+
+
+def check_fresh(rendered):
+    """--check 的新鲜度门禁（加固 3 / 审查 H1）：内存重建必须与 dist 逐字节一致。
+
+    覆盖数据、桥、速查、CSS、运行时、3D 资产、注入脚本任何一处陈旧；
+    只读不写盘。showcase.html 是手写页，不参与。旧的 check_outputs 只逐字
+    比对 CORPUS，K12 / QR / AUX / RES / models 改了没重建都发现不了。
+    """
+    fails = []
+    for name in [OUT_FILE[s] for s in STAGES] + ['index.html']:
+        path = os.path.join(DIST, name)
+        if not os.path.exists(path):
+            fails.append('缺产物 %s' % name)
+            continue
+        have = read(DIST, name)
+        want = rendered[name]
+        if have == want:
+            continue
+        hl, wl = have.split('\n'), want.split('\n')
+        line = next((i for i in range(min(len(hl), len(wl))) if hl[i] != wl[i]),
+                    min(len(hl), len(wl)))
+        fails.append('%s 与内存重建不一致（dist %d 行 / 重建 %d 行，首个差异在第 %d 行；'
+                     '改了 build/data、patch/ 或 src/ 后要重跑 python build/build.py）'
+                     % (name, len(hl), len(wl), line + 1))
+    return fails
+
+
 def check_quickref(qr):
     """速查数据靠结构自洽，不锁死条数。
 
@@ -707,10 +767,15 @@ def main(argv):
         # dist/index.html 内嵌的 CORPUS 逐字比对（见 check_outputs），
         # 改了 inventory kw / terms.json 忘了重建 dist 会在这里判红（R13）。
         corpus, _ = build_corpus(k12)
+        aux, quickref, mif, res, models, assets = load_inputs(k12, corpus)
         fails, notes = check_outputs(k12, corpus)
         lab_fails, lab_note = check_lab_maps(k12)
         fails += lab_fails
-        fails += check_quickref(json.loads(read(DATA, 'quickref.json')))
+        fails += check_quickref(quickref)
+        # 新鲜度门禁（加固 3 / 审查 H1）：在内存里整套重建四页，与 dist 逐字节比对。
+        # 改了数据/桥/速查/CSS/运行时/3D/注入脚本而没重建 dist，这里直接判红
+        fails += check_fresh(render_outputs(k12, corpus, aux, quickref, mif, res,
+                                            models, assets))
         for n in notes + [lab_note]:
             print('  ' + n)
         copy_fails = check_copy()
@@ -726,22 +791,14 @@ def main(argv):
 
     k12 = load_k12()
     corpus, added = build_corpus(k12)
-    aux = json.loads(read(DATA, 'senior_aux.json'))
-    quickref = json.loads(read(DATA, 'quickref.json'))
+    aux, quickref, mif, res, models, assets = load_inputs(k12, corpus)
     qr_fails = check_quickref(quickref)
     if qr_fails:
         for x in qr_fails[:12]:
             print('   -', x)
         raise SystemExit('quickref 结构校验失败（先跑 gen_quickref.py）')
-    mif, res = load_extras(k12)
-    models = load_models(k12)
-    three_css = read(PATCH, 'k12_3d.css')
-    three_b64 = read(PATCH, 'three_iife.b64').strip()
-    three_js = read(PATCH, 'k12_3d.min.js')
-    css = read(PATCH, 'k12_ui.css')
-    js = apply_counts(read(PATCH, 'k12_runtime.js'), count_tokens(k12),
-                      'k12_runtime.js')
-    shared = read(PATCH, 'shared_qr.js')
+    three_css, three_b64, three_js = assets['three_css'], assets['three_b64'], assets['three_js']
+    css, js, shared = assets['css'], assets['js'], assets['shared']
 
     os.makedirs(DIST, exist_ok=True)
     has_hub = True   # 本次构建会同时产出 index.html
