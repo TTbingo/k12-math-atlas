@@ -121,7 +121,7 @@ def facts():
     f['mif'] = f['mif_p'] + f['mif_j']                    # 145
     f['res'] = len(load('resources.json')['cards'])       # 4
 
-    # 配图：114/84/492 来自冻结 src 内的压缩配图数据，无法在 Python 侧稳定重算。
+    # 配图：120/84/492 来自冻结 src 内的压缩配图数据，无法在 Python 侧稳定重算。
     # 故不设真相源断言，改由文案内部一致性保证（READ_ME/信息图的分项之和=总数），见 check()。
     senior = src_text('senior.html')
 

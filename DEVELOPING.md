@@ -191,7 +191,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
 | primary.html | 2519.9 KB | 3224.8 KB | +704.9 KB |
-| junior.html | 2056.4 KB | 2763.1 KB | +706.7 KB |
+| junior.html | 2018.3 KB | 2725.1 KB | +706.7 KB |
 | senior.html | 3199.7 KB | 3893.2 KB | +693.5 KB |
 | index.html | — | 643.0 KB | — |
 
