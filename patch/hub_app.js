@@ -152,6 +152,7 @@ function showToast(msg) {
 /* ---------- 抽屉 ---------- */
 var mask = el('dr-mask'), dr = el('dr-panel');
 var lastFocus = null;
+var snapStack = [], snapCur = '';
 function closeDr() {
   mask.classList.remove('is-open');
   dr.classList.remove('is-open');
@@ -163,14 +164,34 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeDr();
 });
 
-function openSnap(key) {
+// 关系类型标签：向上延伸里混着前置、衔接、延伸与类比（审查反馈「区分强弱关系」）
+var REL_LABEL = { prereq: '前置', bridge: '衔接', extend: '延伸', analogy: '类比' };
+function relBadge(rel) {
+  if (!rel) return '';
+  return '<span class="k12-rel' + (rel === 'prereq' ? ' is-strong' : '') + '">' +
+    esc(REL_LABEL[rel] || rel) + '</span>';
+}
+
+function openSnap(key, opts) {
+  opts = opts || {};
   var it = IM[key];
   if (!it) return;
+  if (opts.back) {
+    snapCur = key;
+  } else if (opts.push) {
+    if (snapCur && snapCur !== key) snapStack.push(snapCur);
+    snapCur = key;
+  } else {
+    snapStack = [];
+    snapCur = key;
+  }
   el('dr-title').textContent = '知识点快照';
   var sm = SM[it.st], th = TM[it.th];
   var upsAll = UP[key] || [], dns = DN[key] || [];
   var ups = upsAll.filter(function (x) { return x.rel === 'prereq'; });
-  var html = '<div class="k12-dr-tags">' +
+  var html = (snapStack.length
+    ? '<button class="qr-back snap-back" type="button" data-snap-back>‹ 上一个快照</button>' : '') +
+    '<div class="k12-dr-tags">' +
     '<span class="k12-dr-tag is-stage">' + esc(sm.name) + ' · ' + esc(it.v) + '</span>' +
     '<span class="k12-dr-tag">L' + (it.lv + 1) + ' · ' + esc(K12.levels[it.lv]) + '</span>' +
     (th ? '<span class="k12-dr-tag is-axis">' + esc(th.name) + '</span>' : '') +
@@ -178,37 +199,53 @@ function openSnap(key) {
     '<h3 class="k12-dr-title">' + esc(it.t) + '</h3>' +
     '<div class="k12-dr-box"><strong>核心本质</strong>' + esc(it.e || it.s) + '</div>';
 
-  function group(title, arr, isUp) {
+  function group(title, arr, withRel) {
     if (!arr.length) return '';
     return '<div class="k12-dr-box"><strong>' + title + '</strong>' +
       arr.map(function (x) {
         var t = IM[x.k];
         if (!t) return '';
         return '<button class="k12-dr-link" type="button" data-snap="' + esc(x.k) + '">' +
+          (withRel ? relBadge(x.rel) : '') +
           SM[t.st].name + ' · ' + esc(t.t) + '<br><span style="color:var(--mut);font-size:11px">' +
           esc(x.r) + '</span></button>';
       }).join('') + '</div>';
   }
-  html += group('向下溯源', ups) + group('向上延伸', dns);
+  html += group('向下溯源', ups, false) + group('向上延伸', dns, true);
+  if (!ups.length && !dns.length) {
+    html += '<div class="k12-dr-box"><strong>跨学段关系</strong>' +
+      (upsAll.length
+        ? '本篇暂无前置桥；与更低学段的联系较弱（延伸/类比），只在来源篇目的「向上延伸」里显示。'
+        : '本篇起点在本学段，暂无跨学段前置记录。') + '</div>';
+  }
 
   el('dr-body').innerHTML = html;
+  el('dr-body').scrollTop = 0;
   el('dr-body').querySelectorAll('[data-snap]').forEach(function (b) {
-    b.addEventListener('click', function () { openSnap(b.getAttribute('data-snap')); });
+    b.addEventListener('click', function () {
+      openSnap(b.getAttribute('data-snap'), { push: true });
+    });
+  });
+  var sb = el('dr-body').querySelector('[data-snap-back]');
+  if (sb) sb.addEventListener('click', function () {
+    var prev = snapStack.pop();
+    if (prev) openSnap(prev, { back: true });
   });
 
   el('dr-foot').innerHTML = '<button class="k12-dr-go" type="button">打开「' + sm.name +
-    '站」完整正文与实验台 →</button><p class="k12-dr-note">到站后可点底部的返回胶囊回到这里。</p>';
+    '站」完整正文与实验台 →</button><p class="k12-dr-note">到站后页面底部会显示「← 返回总览」胶囊，点它回到这里。</p>';
   el('dr-foot').querySelector('.k12-dr-go').addEventListener('click', function () {
     if (/^(blob:|data:|about:)$/.test(location.protocol)) {
       alert('单文件预览模式无法跳转到别站。把四个 html 放在同一目录再打开即可。');
       return;
     }
-    location.href = sm.file + '#open=' + encodeURIComponent(it.id);
+    location.href = sm.file + '#open=' + encodeURIComponent(it.id) + '&from=hub';
   });
 
   lastFocus = document.activeElement;
   mask.classList.add('is-open');
   dr.classList.add('is-open');
+  el('dr-body').scrollTop = 0;
   el('dr-close').focus();
 }
 
@@ -401,11 +438,13 @@ el('dr-body').addEventListener('click', function (e) {
     var it = IM[go.getAttribute('data-go')];
     if (!it) return;
     closeDr();
-    location.href = SM[it.st].file + '#open=' + encodeURIComponent(it.id);
+    location.href = SM[it.st].file + '#open=' + encodeURIComponent(it.id) +
+      '&from=hub';
   }
 });
 function openQuickRef() {
   el('dr-title').textContent = '公式与术语速查';
+  snapStack = []; snapCur = '';
   qrState.tab = 't'; qrState.q = ''; qrState.view = 'list'; qrState.scope = 'all';
   el('dr-body').innerHTML = '<input id="dr-qsearch" class="qr-search" type="search" ' +
     'placeholder="搜术语 / 公式 / 条件" autocomplete="off" aria-label="搜索公式与术语">' +
@@ -587,9 +626,14 @@ function renderSearchResults() {
   sRes.innerHTML = '<div class="sr-head"><span>命中 ' + (hits.length + auxHits.length) +
     ' 条</span><span>标题 › 概念 › 关键词，按此优先级排序</span></div>' + top.map(function (h) {
       var sm = SM[h.it.st];
+      // 结果行直接给关联数（审查反馈）：前置只计 prereq，延伸计全部出边
+      var nUp = (UP[h.it.k] || []).filter(function (x) { return x.rel === 'prereq'; }).length;
+      var nDn = (DN[h.it.k] || []).length;
+      var relLine = (nUp || nDn)
+        ? '<span class="sr-rel">前置 ' + nUp + ' · 延伸 ' + nDn + '</span>' : '';
       return '<button class="sr-item" type="button" data-snap="' + esc(h.it.k) + '">' +
         '<span><span class="sr-t">' + esc(h.it.t) + (h.it.lab ? ' 🧪' : '') + '</span>' +
-        '<span class="sr-s">' + h.snip + '</span></span>' +
+        '<span class="sr-s">' + h.snip + '</span>' + relLine + '</span>' +
         '<span class="sr-badge ' + sm.cls + '">' + sm.name + ' · ' + esc(h.it.v) + '</span>' +
         '</button>';
     }).join('') + auxHtml + moreHtml;
@@ -635,8 +679,27 @@ sIn.addEventListener('keydown', function (e) {
     rows[activeSrIdx].click();
   }
 });
+// 焦点回到搜索框时恢复上次结果（看完快照关抽屉、或点回输入框继续比较），
+// 手机端同时把搜索框滚到视口顶部，避免结果被键盘遮住（审查反馈）
+sIn.addEventListener('focus', function () {
+  var v = sIn.value.trim();
+  if (v && !sRes.classList.contains('is-on')) {
+    if (srState.query === v && (srState.hits.length || srState.aux.length)) {
+      renderSearchResults();
+      setSrOpen(true);
+    } else {
+      runSearch(v);
+    }
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      try { sIn.scrollIntoView({ block: 'start' }); } catch (e) {}
+    }
+  }
+});
+// 点抽屉本身 / 遮罩 / 被重渲染移除的「显示全部」按钮都不算「点在搜索框外」：
+// 按钮在重新渲染时已脱离 DOM，isConnected=false 直接放行（审查反馈三处断链之一）
 document.addEventListener('click', function (e) {
-  if (!e.target.closest('.search')) setSrOpen(false);
+  if (!e.target.isConnected) return;
+  if (!e.target.closest('.search, .k12-drawer, .k12-mask')) setSrOpen(false);
 });
 
 /* ---------- 7 轴 × 6 级 + URL Hash 状态同步 ---------- */
@@ -822,17 +885,13 @@ document.querySelectorAll('[data-stage-link]').forEach(function (a) {
     listEl.innerHTML = hits.map(function (x) {
       var it = x.it;
       var lab = x.ts.map(function (tk) { return tk.label; }).join('、');
-      var file = SM[it.st] ? SM[it.st].file : 'index.html';
-      return '<a class="gf-item" href="' + file + '#open=' + encodeURIComponent(it.id) +
-        '" data-stage-link="' + file + '">' + esc(it.t) +
-        '<em>' + esc(SM[it.st].name) + ' · ' + esc(lab) + '</em></a>';
+      // 与搜索结果一致：先开快照看上下游，正文入口留在抽屉底部（审查反馈）
+      return '<button class="gf-item" type="button" data-snap="' + esc(it.k) + '">' +
+        esc(it.t) + '<em>' + esc(SM[it.st].name) + ' · ' + esc(lab) + '</em></button>';
     }).join('');
-    listEl.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (/^(blob:|data:|about:)$/.test(location.protocol)) {
-          e.preventDefault();
-          alert('单文件预览模式：把四个 html 放在同一目录再打开就能互相跳转。');
-        }
+    listEl.querySelectorAll('[data-snap]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        openSnap(b.getAttribute('data-snap'));
       });
     });
   }

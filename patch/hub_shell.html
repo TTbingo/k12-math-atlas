@@ -18,9 +18,6 @@ __STYLE__
   </div>
   <div class="top-actions">
     <button class="ghost qr-entry" id="qr-btn" type="button" aria-haspopup="dialog" title="公式与术语速查">∑ 公式与术语</button>
-    <button class="ghost" id="prog-export-btn" type="button" title="导出掌握进度 JSON">备份进度</button>
-    <button class="ghost" id="prog-import-btn" type="button" title="导入掌握进度 JSON">恢复进度</button>
-    <input type="file" id="prog-import-input" accept="application/json,.json" hidden>
     <button class="ghost" id="theme-btn" type="button">切换深色</button>
   </div>
 </header>
@@ -126,6 +123,11 @@ __STYLE__
   <footer>
     <p>小学与初中内容由 TTbingo 整理构建；高中正文与配图素材致谢原作者「踏雪寻牛 · 多练网（iduolian.com）」，仅供个人学习交流，请勿商用。</p>
     <p>全站离线可用：存到本地也能正常打开；每页顶栏的「∑ 公式与术语」是随身影印。</p>
+    <div class="foot-actions" aria-label="掌握进度备份与恢复">
+      <button class="ghost" id="prog-export-btn" type="button" title="导出掌握进度 JSON">备份进度</button>
+      <button class="ghost" id="prog-import-btn" type="button" title="导入掌握进度 JSON">恢复进度</button>
+      <input type="file" id="prog-import-input" accept="application/json,.json" hidden>
+    </div>
   </footer>
 </main>
 

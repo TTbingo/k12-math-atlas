@@ -563,7 +563,7 @@ h1, h2, h3, h4 { color: var(--title); margin: 0; line-height: 1.32; font-weight:
 }
 .k12-band-cell.is-now em::before {
   content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
-  background: #fff; margin-right: 4px; vertical-align: 1px;
+  background: currentColor; margin-right: 4px; vertical-align: 1px;
 }
 .k12-band-note {
   margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--k12-sub);
@@ -1108,6 +1108,68 @@ body.k12-proj .k12-band { position: static; }
 }
 .qr-more[open] > summary {
   margin-bottom: 8px;
+}
+
+/* ===== UI/UX 复审修复（v3）：移动端导航常驻、触控热区、降噪与深色对比 ===== */
+.k12-rel {
+  display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; line-height: 1.6; vertical-align: 1px;
+  background: var(--k12-soft); color: var(--k12-sub);
+}
+.k12-rel.is-strong { background: var(--k12-teal-weak); color: var(--k12-teal); }
+[data-theme="dark"] .k12-nav a[aria-current="page"],
+[data-theme="dark"] .k12-band-cell.is-now,
+[data-theme="dark"] .k12-dr-go,
+[data-theme="dark"] .qr-tab.is-on { color: #1C1917; }
+
+@media (max-width: 760px) {
+  /* 跨学段导航固定到底部：不占首屏高度，长文滚动到任何位置都能切换。
+     用 100vw / 100vh 锚到可视视口——三站宿主顶栏在窄屏会横向溢出把布局视口撑宽，
+     fixed 的 bottom:0 / width:100% 会落到可视区之外，必须显式按可视视口定位 */
+  .k12-nav {
+    position: fixed; left: 0; top: calc(100vh - 55px - env(safe-area-inset-bottom, 0px));
+    bottom: auto; width: 100vw; z-index: 94;
+    border-bottom: 0; border-top: 1px solid var(--k12-line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--k12-bg);
+    box-shadow: 0 -4px 18px rgba(28, 25, 23, .08);
+  }
+  .k12-nav-in { padding: 5px 6px; gap: 0; justify-content: space-between; }
+  .k12-nav-brand { display: none; }
+  .k12-nav a, .k12-nav .k12-nav-qr, .k12-nav .k12-nav-res {
+    flex: 1 0 auto; justify-content: center;
+    min-height: 44px; padding: 4px 6px; font-size: 11.5px;
+  }
+  .k12-nav .k12-nav-hub { margin-left: 0; }
+  body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .k12-back {
+    bottom: auto;
+    top: calc(100vh - 109px - env(safe-area-inset-bottom, 0px));
+  }
+  .k12-toast {
+    bottom: auto;
+    top: calc(100vh - 122px - env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    bottom: auto !important;
+    top: calc(100vh - 122px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .k12-dr-x { width: 44px; height: 44px; min-height: 44px; }
+  .k12-drawer {
+    left: 0; right: auto; top: 0; bottom: auto;
+    width: 100vw; height: 100vh; height: 100dvh;
+    border-left: 0;
+  }
+  .k12-mask { width: 100vw; height: 100vh; height: 100dvh; }
+  .qr-search { font-size: 16px; min-height: 44px; }
+  .k12-tool { min-height: 40px; }
+}
+@media (max-width: 640px) {
+  /* 手机首屏先看到标题：坐标网格、说明与全屏按钮收起（标题里已有「第 N / 6 级」） */
+  .k12-band-grid, .k12-band-note { display: none; }
+  .k12-tool[data-tool="fs"] { display: none; }
+  .k12-band { padding: 11px 12px; }
+  .k12-band-head { margin-bottom: 8px; }
 }
 </style>
 <style id="k12-3d-css">
@@ -3999,6 +4061,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   var IM = Object.create(null), TM = Object.create(null);
   var UP = Object.create(null), DN = Object.create(null);
+  // 关系类型标签（审查反馈「区分强弱关系」）：向上延伸里混着前置/衔接/延伸/类比
+  var REL_LABEL = { prereq: '前置', bridge: '衔接', extend: '延伸', analogy: '类比' };
+  function relBadge(rel) {
+    if (!rel) return '';
+    return '<span class="k12-rel' + (rel === 'prereq' ? ' is-strong' : '') + '">' +
+      esc(REL_LABEL[rel] || rel) + '</span>';
+  }
 
   (D.threads || []).forEach(function (t) { TM[t.id] = t; });
   (D.items || []).forEach(function (it) { IM[it.k] = it; });
@@ -4610,7 +4679,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<span>' + esc(name) + '</span></div>';
     }).join('');
 
-    function chip(x, stName) {
+    function chip(x, stName, withRel) {
       var t = IM[x.k];
       if (!t) return '';
       var tagCls = t.st === 'j' ? ' t-j' : '';
@@ -4618,7 +4687,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'title="点开看『' + esc(t.t) + '』的完整精讲">' +
         '<span class="k12-chip-tag' + tagCls + '">' + esc(stName(t.st)) + '</span>' +
         '<span class="k12-chip-body"><strong>' + esc(t.t) + '</strong>' +
-        '<small>' + esc(t.v) + (x.r ? ' ｜ ' + esc(x.r) : '') + '</small></span>' +
+        '<small>' + (withRel ? relBadge(x.rel) : '') + esc(t.v) + (x.r ? ' ｜ ' + esc(x.r) : '') + '</small></span>' +
         '<span class="k12-chip-go" aria-hidden="true">›</span></button>';
     }
 
@@ -4629,7 +4698,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (dns.length) {
       body += '<div class="k12-cross-sec"><h4 class="k12-cross-h">向上延伸 · 它往哪里去</h4>' +
-        dns.map(function (x) { return chip(x, stageName); }).join('') + '</div>';
+        dns.map(function (x) { return chip(x, stageName, true); }).join('') + '</div>';
     }
     if (!ups.length && !dns.length) {
       if (allUps.length) {
@@ -4794,7 +4863,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(back);
 
   var backTarget = null;
+  var backHub = false;
   function renderBack() {
+    if (backHub) {
+      back.textContent = '← 返回总览';
+      back.classList.add('is-on');
+      back.onclick = function () { location.href = 'index.html'; };
+      return;
+    }
     if (!backTarget) return;
     var fi = IM[backTarget];
     if (!fi) return;
@@ -4813,7 +4889,8 @@ document.addEventListener('DOMContentLoaded', () => {
     var id = p.get('open');
     var from = p.get('from');
     if (id && id.indexOf(':') >= 0) id = id.split(':').pop();
-    if (from && IM[from]) backTarget = from;
+    if (from === 'hub') { backHub = true; backTarget = null; }
+    else if (from && IM[from]) { backTarget = from; backHub = false; }
     if (id) {
       // 高中站在 load 早期可能还没建好 CH_BY_ID，单次调用会静默失败；
       // 这里按 5 个时间点重试，直到 STATE.detailId 真的变成目标篇目
@@ -4825,6 +4902,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function ensureOpen(id, i, delays) {
     if (openedId() === id) { scheduleRender(id); return; }
+    // 小学/初中站的 openDetail 会把 #open=... 改写成 #point/<id> 并新增一条历史记录，
+    // 导致「返回总览」/浏览器后退要点两次（实测复验）。先用 replaceState 把当前条目
+    // 换成目标路由，openDetail 看到 hash 已相同就不会再 push；高中站不改 hash，无需处理。
+    if (STAGE !== 's' && location.hash.indexOf('open=') >= 0) {
+      try { history.replaceState(null, '', '#point/' + id); } catch (e) {}
+    }
     openPoint(id);
     if (i + 1 < delays.length) {
       setTimeout(function () { ensureOpen(id, i + 1, delays); }, delays[i + 1]);

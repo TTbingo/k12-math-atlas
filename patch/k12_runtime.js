@@ -24,6 +24,13 @@
 
   var IM = Object.create(null), TM = Object.create(null);
   var UP = Object.create(null), DN = Object.create(null);
+  // 关系类型标签（审查反馈「区分强弱关系」）：向上延伸里混着前置/衔接/延伸/类比
+  var REL_LABEL = { prereq: '前置', bridge: '衔接', extend: '延伸', analogy: '类比' };
+  function relBadge(rel) {
+    if (!rel) return '';
+    return '<span class="k12-rel' + (rel === 'prereq' ? ' is-strong' : '') + '">' +
+      esc(REL_LABEL[rel] || rel) + '</span>';
+  }
 
   (D.threads || []).forEach(function (t) { TM[t.id] = t; });
   (D.items || []).forEach(function (it) { IM[it.k] = it; });
@@ -635,7 +642,7 @@
         '<span>' + esc(name) + '</span></div>';
     }).join('');
 
-    function chip(x, stName) {
+    function chip(x, stName, withRel) {
       var t = IM[x.k];
       if (!t) return '';
       var tagCls = t.st === 'j' ? ' t-j' : '';
@@ -643,7 +650,7 @@
         'title="点开看『' + esc(t.t) + '』的完整精讲">' +
         '<span class="k12-chip-tag' + tagCls + '">' + esc(stName(t.st)) + '</span>' +
         '<span class="k12-chip-body"><strong>' + esc(t.t) + '</strong>' +
-        '<small>' + esc(t.v) + (x.r ? ' ｜ ' + esc(x.r) : '') + '</small></span>' +
+        '<small>' + (withRel ? relBadge(x.rel) : '') + esc(t.v) + (x.r ? ' ｜ ' + esc(x.r) : '') + '</small></span>' +
         '<span class="k12-chip-go" aria-hidden="true">›</span></button>';
     }
 
@@ -654,7 +661,7 @@
     }
     if (dns.length) {
       body += '<div class="k12-cross-sec"><h4 class="k12-cross-h">向上延伸 · 它往哪里去</h4>' +
-        dns.map(function (x) { return chip(x, stageName); }).join('') + '</div>';
+        dns.map(function (x) { return chip(x, stageName, true); }).join('') + '</div>';
     }
     if (!ups.length && !dns.length) {
       if (allUps.length) {
@@ -819,7 +826,14 @@
   document.body.appendChild(back);
 
   var backTarget = null;
+  var backHub = false;
   function renderBack() {
+    if (backHub) {
+      back.textContent = '← 返回总览';
+      back.classList.add('is-on');
+      back.onclick = function () { location.href = 'index.html'; };
+      return;
+    }
     if (!backTarget) return;
     var fi = IM[backTarget];
     if (!fi) return;
@@ -838,7 +852,8 @@
     var id = p.get('open');
     var from = p.get('from');
     if (id && id.indexOf(':') >= 0) id = id.split(':').pop();
-    if (from && IM[from]) backTarget = from;
+    if (from === 'hub') { backHub = true; backTarget = null; }
+    else if (from && IM[from]) { backTarget = from; backHub = false; }
     if (id) {
       // 高中站在 load 早期可能还没建好 CH_BY_ID，单次调用会静默失败；
       // 这里按 5 个时间点重试，直到 STATE.detailId 真的变成目标篇目
@@ -850,6 +865,12 @@
 
   function ensureOpen(id, i, delays) {
     if (openedId() === id) { scheduleRender(id); return; }
+    // 小学/初中站的 openDetail 会把 #open=... 改写成 #point/<id> 并新增一条历史记录，
+    // 导致「返回总览」/浏览器后退要点两次（实测复验）。先用 replaceState 把当前条目
+    // 换成目标路由，openDetail 看到 hash 已相同就不会再 push；高中站不改 hash，无需处理。
+    if (STAGE !== 's' && location.hash.indexOf('open=') >= 0) {
+      try { history.replaceState(null, '', '#point/' + id); } catch (e) {}
+    }
     openPoint(id);
     if (i + 1 < delays.length) {
       setTimeout(function () { ensureOpen(id, i + 1, delays); }, delays[i + 1]);

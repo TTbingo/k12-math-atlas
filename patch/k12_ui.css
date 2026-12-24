@@ -141,7 +141,7 @@
 }
 .k12-band-cell.is-now em::before {
   content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
-  background: #fff; margin-right: 4px; vertical-align: 1px;
+  background: currentColor; margin-right: 4px; vertical-align: 1px;
 }
 .k12-band-note {
   margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--k12-sub);
@@ -686,4 +686,66 @@ body.k12-proj .k12-band { position: static; }
 }
 .qr-more[open] > summary {
   margin-bottom: 8px;
+}
+
+/* ===== UI/UX 复审修复（v3）：移动端导航常驻、触控热区、降噪与深色对比 ===== */
+.k12-rel {
+  display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; line-height: 1.6; vertical-align: 1px;
+  background: var(--k12-soft); color: var(--k12-sub);
+}
+.k12-rel.is-strong { background: var(--k12-teal-weak); color: var(--k12-teal); }
+[data-theme="dark"] .k12-nav a[aria-current="page"],
+[data-theme="dark"] .k12-band-cell.is-now,
+[data-theme="dark"] .k12-dr-go,
+[data-theme="dark"] .qr-tab.is-on { color: #1C1917; }
+
+@media (max-width: 760px) {
+  /* 跨学段导航固定到底部：不占首屏高度，长文滚动到任何位置都能切换。
+     用 100vw / 100vh 锚到可视视口——三站宿主顶栏在窄屏会横向溢出把布局视口撑宽，
+     fixed 的 bottom:0 / width:100% 会落到可视区之外，必须显式按可视视口定位 */
+  .k12-nav {
+    position: fixed; left: 0; top: calc(100vh - 55px - env(safe-area-inset-bottom, 0px));
+    bottom: auto; width: 100vw; z-index: 94;
+    border-bottom: 0; border-top: 1px solid var(--k12-line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--k12-bg);
+    box-shadow: 0 -4px 18px rgba(28, 25, 23, .08);
+  }
+  .k12-nav-in { padding: 5px 6px; gap: 0; justify-content: space-between; }
+  .k12-nav-brand { display: none; }
+  .k12-nav a, .k12-nav .k12-nav-qr, .k12-nav .k12-nav-res {
+    flex: 1 0 auto; justify-content: center;
+    min-height: 44px; padding: 4px 6px; font-size: 11.5px;
+  }
+  .k12-nav .k12-nav-hub { margin-left: 0; }
+  body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .k12-back {
+    bottom: auto;
+    top: calc(100vh - 109px - env(safe-area-inset-bottom, 0px));
+  }
+  .k12-toast {
+    bottom: auto;
+    top: calc(100vh - 122px - env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    bottom: auto !important;
+    top: calc(100vh - 122px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .k12-dr-x { width: 44px; height: 44px; min-height: 44px; }
+  .k12-drawer {
+    left: 0; right: auto; top: 0; bottom: auto;
+    width: 100vw; height: 100vh; height: 100dvh;
+    border-left: 0;
+  }
+  .k12-mask { width: 100vw; height: 100vh; height: 100dvh; }
+  .qr-search { font-size: 16px; min-height: 44px; }
+  .k12-tool { min-height: 40px; }
+}
+@media (max-width: 640px) {
+  /* 手机首屏先看到标题：坐标网格、说明与全屏按钮收起（标题里已有「第 N / 6 级」） */
+  .k12-band-grid, .k12-band-note { display: none; }
+  .k12-tool[data-tool="fs"] { display: none; }
+  .k12-band { padding: 11px 12px; }
+  .k12-band-head { margin-bottom: 8px; }
 }

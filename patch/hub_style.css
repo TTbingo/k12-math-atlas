@@ -652,3 +652,40 @@ footer a { color: var(--teal); font-weight: 700; }
 .qr-more[open] > summary {
   margin-bottom: 8px;
 }
+
+/* ===== UI/UX 复审修复（v3）：手机端降噪、触控热区、深色对比与搜索结果 ===== */
+.foot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gf-item { text-align: left; }
+.sr-rel {
+  display: block; margin-top: 3px; font-size: 11px; font-weight: 600;
+  color: var(--mut); font-variant-numeric: tabular-nums;
+}
+.k12-rel {
+  display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; line-height: 1.6; vertical-align: 1px;
+  background: var(--soft); color: var(--sub);
+}
+.k12-rel.is-strong { background: var(--teal-soft); color: var(--teal); }
+.snap-back { margin-bottom: 8px; }
+[data-theme="dark"] :is(
+  .gf-b.is-on:not(.is-sub), .th-tab.is-on, .qr-tab.is-on,
+  .k12-dr-go, .brand-mark, .stage-card:hover .sc-btn
+) { color: #1C1917; }
+
+@media (max-width: 640px) {
+  /* 顶栏只留品牌与两个高频按钮；备份/恢复已在页脚 */
+  .brand { flex: 0 0 auto; white-space: nowrap; }
+  .brand small, .hero-tag, .hero p, .stat:not(#total-pill) { display: none; }
+  .ghost { white-space: nowrap; min-height: 44px; }
+  /* 搜索：16px 防 iOS Safari 聚焦放大；结果不再嵌套滚动 */
+  .search-in, .qr-search { font-size: 16px; }
+  .search { scroll-margin-top: 72px; }
+  .sr { max-height: none; }
+  .sr-more { min-height: 44px; padding: 12px 13px; }
+  /* 年级与册次：5 列网格，热区不低于 44px */
+  .gf-grades { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .gf-b { min-height: 44px; padding: 6px 2px; }
+  .gf-b.is-sub { min-width: 64px; }
+  /* 抽屉关闭键 44×44 */
+  .k12-dr-x { width: 44px; height: 44px; }
+}

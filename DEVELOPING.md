@@ -205,10 +205,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3260.7 KB | +740.8 KB |
-| junior.html | 2018.3 KB | 2760.9 KB | +742.6 KB |
-| senior.html | 3199.7 KB | 3929.1 KB | +729.4 KB |
-| index.html | — | 682.8 KB | — |
+| primary.html | 2519.9 KB | 3264.5 KB | +744.6 KB |
+| junior.html | 2018.3 KB | 2764.8 KB | +746.4 KB |
+| senior.html | 3199.7 KB | 3932.9 KB | +733.2 KB |
+| index.html | — | 687.1 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.2 KB，四份产物各内嵌一份。
 
@@ -222,7 +222,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
 | 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.4 KB | 270 KB |
 | 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 430.6 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 645.5 KB | 690 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 648.2 KB | 690 KB |
 
 中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.4 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.4 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 
@@ -230,10 +230,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 页面 | 实测 | 上限 |
 |---|---|---|
-| primary.html | 3260.7 KB | 3500 KB |
-| junior.html | 2760.9 KB | 2950 KB |
-| senior.html | 3929.1 KB | 4200 KB |
-| index.html | 682.8 KB | 730 KB |
+| primary.html | 3264.5 KB | 3500 KB |
+| junior.html | 2764.8 KB | 2950 KB |
+| senior.html | 3932.9 KB | 4200 KB |
+| index.html | 687.1 KB | 730 KB |
 | showcase.html | 25.5 KB | 32 KB |
 <!-- AUTO:sizes:end -->
 
@@ -333,4 +333,10 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **搜索同义词与原词并搜（审查 H2）**：`hub_app.js` 的 `runSearch()` 把原词与同义词一起搜，取更高命中级别（标题 > 概念 > 关键词），摘要高亮用实际命中的那个词；同义词只增加召回、不替换原词——此前只搜同义词，「斜率」会丢掉只写斜率的高中导数/直线方程等篇目。三站速查抽屉本来就是「原词 OR 同义词」，不受影响。
 - **搜索截断与输入法组合态（审查 M2）**：命中超过 30 条先显示前 30 条并给「显示全部 N 条」，展开后不过滤；搜索框（中枢主搜索、中枢速查、三站速查）监听 `compositionstart` / `compositionend`，拼音未上屏时不触发搜索。
 - **公式显式 id（审查 M3）**：高中附录 A 的 391 条公式由 `build/data/formula_ids.json` 分配 `hs-f-NNN`（小初沿用 `pj-NNN`），契约 formula 对象带可选 `id`；锁键直接用显式 id，插入/删除同名公式或改条件错别字都不换键（重排按内容签名复用、改字按同章同节配对保留、新增才取新序号）。
+- **UI/UX 复审修复（v3：移动端、搜索与发现）**：
+  - 三处断链：中枢全局点击监听跳过 `e.target.isConnected=false` 并放行 `.search / .k12-drawer / .k12-mask`，点「显示全部」或关抽屉不再把结果关掉；搜索框 `focus` 有词时恢复上一次结果（`srState` 命中仍在时直接重渲染）；中枢快照 / 速查 / 按课本找跳转统一带 `&from=hub`，三站 `renderBack` 识别后显示「← 返回总览」胶囊直达 `index.html`；小学/初中 `readHash` 在 `openDetail` 改写 hash 前先 `history.replaceState('#point/<id>')`，避免多压一条历史记录导致返回两次（复验通过：一次后退即回中枢）。
+  - 移动端：中枢备份/恢复移进页脚、顶栏只留品牌 + 「∑ 公式与术语」+ 主题；`≤640px` 隐藏 hero 标签/长简介/三个非掌握度统计，搜索框 16px 防 iOS 焦点放大，`.sr` 取消 `max-height`，年级按钮 5 列网格；关闭键 44×44、`.ghost` / `.gf-b` / `.sr-more` 均 ≥44px；三站 `.k12-nav` 在 `≤760px` 改为底部固定条并隐藏品牌，坐标卡在 `≤640px` 隐藏六格、说明与全屏按钮。
+  - 可视视口锚定：三站宿主顶栏在 390px 会横向溢出（小学 430 / 初中 454 / 高中 556），移动端布局视口被撑宽，`fixed; bottom:0` / `width:100%` 会落到可视区外。因此三站移动端底栏、返回胶囊、提示条、抽屉改用 `100vw / 100vh / 100dvh` 与 `top: calc(100vh - …)` 锚定（只影响 `≤760px`）。
+  - 深色对比：`[data-theme="dark"]` 下橙底白字（2.85:1）统一改深色字 `#1C1917`（6.15:1），覆盖中枢的品牌块 / 年级 / 主线 / 速查 tab / 抽屉主按钮与三站的导航当前项 / 坐标卡当前格 / 速查 tab。
+  - 关系与空态：中枢快照的「向上延伸」与三站坐标卡出边加 `k12-rel` 小标签（前置 / 衔接 / 延伸 / 类比），无关联时给说明；按课本找点章节先开快照，正文入口留在抽屉底部。
 - **移动端兼容性（审查 M6，待真机验证）**：目前没有 iOS Safari / 低端 Android WebView 的真机记录。代码侧已有防护：`k12_3d.js` 检测 WebGL2、不可用则 `degrade()` 并监听 `webglcontextlost`；`localStorage` 读写与全屏均有 try/catch 降级；3D 离线内核点击才解压。上线前建议在真机各过一遍：首屏加载耗时与内存、搜索输入法组合态、3D 打开与退出、暗色模式、打印、全屏、断网离线打开；有失败用例再补降级。
