@@ -197,7 +197,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | primary.html | 2519.9 KB | 3254.2 KB | +734.3 KB |
 | junior.html | 2018.3 KB | 2754.4 KB | +736.1 KB |
 | senior.html | 3199.7 KB | 3922.6 KB | +722.9 KB |
-| index.html | — | 674.1 KB | — |
+| index.html | — | 674.7 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 220.1 KB，四份产物各内嵌一份。
 
@@ -211,7 +211,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
 | 速查数据（`qr` / `QR`） | 四份各 1 份 | 246.3 KB | 270 KB |
 | 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 424.5 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 637.2 KB | 690 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 637.8 KB | 690 KB |
 
 中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 246.3 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 246.3 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 <!-- AUTO:sizes:end -->

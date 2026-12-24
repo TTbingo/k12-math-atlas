@@ -1316,23 +1316,27 @@ function setSrOpen(open) {
 function runSearch(q) {
   var rawQ = (q || '').trim();
   if (!rawQ) { setSrOpen(false); sRes.innerHTML = ''; return; }
-  var mapped = synonymOf(rawQ);
-  var ql = mapped.toLowerCase();
+  // 同义词只增加召回，不替换原词（审查 H2）：原词与同义词一起搜，取更高命中级别，
+  // 摘要高亮用实际命中的那个词；否则「斜率」只搜「一次函数」会丢掉高中导数等篇目
+  var terms = [rawQ.toLowerCase()];
+  var syn = synonymOf(rawQ);
+  if (syn && syn.toLowerCase() !== terms[0]) terms.push(syn.toLowerCase());
   var hits = [];
   SIDX.forEach(function (r) {
-    var it = r.it;
-    var score = 0, snip = '', kind = '';
-    if (r.t.indexOf(ql) >= 0) {
-      score = 30; kind = '标题';
-      snip = esc(it.s);
-    } else if (r.meta.indexOf(ql) >= 0) {
-      score = 20; kind = '概念';
-      snip = snippetAround(it.s + ' ' + it.e, ql);
-    } else if (r.corpus.indexOf(ql) >= 0) {
-      score = 10; kind = '关键词';
-      snip = snippetBySegment(CORPUS[it.k] || '', ql);
+    var it = r.it, best = null, hitQ = '';
+    for (var i = 0; i < terms.length; i++) {
+      var ql = terms[i], m = null;
+      if (r.t.indexOf(ql) >= 0) m = { score: 30, kind: '标题' };
+      else if (r.meta.indexOf(ql) >= 0) m = { score: 20, kind: '概念' };
+      else if (r.corpus.indexOf(ql) >= 0) m = { score: 10, kind: '关键词' };
+      if (m && (!best || m.score > best.score)) { best = m; hitQ = ql; }
     }
-    if (score) hits.push({ it: it, score: score, snip: snip, kind: kind });
+    if (!best) return;
+    var snip;
+    if (best.score === 30) snip = esc(it.s);
+    else if (best.score === 20) snip = snippetAround(it.s + ' ' + it.e, hitQ);
+    else snip = snippetBySegment(CORPUS[it.k] || '', hitQ);
+    hits.push({ it: it, score: best.score, snip: snip, kind: best.kind });
   });
   // 长句兜底：整句没命中时，按空格与口语虚词拆出≥2字实词做多词匹配；
   // 词去重、最多取 8 个，避免长句拆出几十个词把全库反复扫（R11）
@@ -1361,8 +1365,9 @@ function runSearch(q) {
   hits.sort(function (a, b) { return b.score - a.score || a.it.lv - b.it.lv; });
 
   // 导读 / 公式速查 / 术语表不属于核心知识点，但用户会搜这些词
-  var auxHits = AUXIDX.filter(function (x) { return x.low.indexOf(ql) >= 0; })
-    .slice(0, 4).map(function (x) { return x.a; });
+  var auxHits = AUXIDX.filter(function (x) {
+    return terms.some(function (t) { return x.low.indexOf(t) >= 0; });
+  }).slice(0, 4).map(function (x) { return x.a; });
 
   if (!hits.length && !auxHits.length) {
     sRes.innerHTML = '<div class="sr-head"><span>「' + esc(q) +
