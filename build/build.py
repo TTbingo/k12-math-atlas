@@ -723,8 +723,70 @@ def check_sizes():
     return gen_sizes.check()
 
 
-def check_kw_coverage(k12, corpus):
-    """关键词覆盖率：kw 是作者手工标注的，覆盖不到就等于搜不到"""
+KW_RAW_FLOOR = 0.35      # 关键词补词前覆盖率下限（当前基线 39.2%）
+CORPUS_SRC_FLOOR = 0.85  # 底稿段落能在 src 正文找到的比例下限（当前基线 88.1%）
+
+
+def _draft_corpus():
+    """底稿 corpus.json 按 build_corpus() 同样的清洗口径拆段（只读，不改文件）。"""
+    raw = json.loads(read(DATA, 'corpus.json'))
+    out = {}
+    for key, text in raw.items():
+        segs = []
+        for s in (text or '').split(' · '):
+            s = clean_segment(s.strip())
+            if len(s) >= 2 and s not in segs:
+                segs.append(s)
+        out[key] = segs
+    return raw, out
+
+
+def check_corpus_draft(k12):
+    """底稿语料 corpus.json 的回源门禁（审查 M1）。
+
+    R13 的 CORPUS 比对只证明「dist 与底稿派生结果一致」，不证明底稿本身没坏；
+    这里补两条：键与 items 一一对应且每篇非空、底稿段落在对应 src 正文里
+    能找到的比例不低于 85%（差的是分数/根式被抽成扁平数字的片段）。
+    """
+    fails = []
+    raw, segs = _draft_corpus()
+    want = {'%s:%s' % (it['st'], it['id']) for it in k12['items']}
+    if set(raw) != want:
+        fails.append('corpus.json 键与 k12 知识点不一致：缺 %s，多 %s'
+                     % (sorted(want - set(raw))[:3], sorted(set(raw) - want)[:3]))
+    empty = [k for k in sorted(want) if k in raw and not segs.get(k)]
+    if empty:
+        fails.append('corpus.json 有 %d 篇底稿为空：%s' % (len(empty), empty[:5]))
+    src = {st: re.sub(r'\s+', '', read(SRC, SRC_FILE[st])) for st in STAGES}
+    total = hit = 0
+    miss = []
+    for key, parts in segs.items():
+        st = key[0]
+        if st not in src:
+            continue
+        for s in parts:
+            total += 1
+            if re.sub(r'\s+', '', s) in src[st]:
+                hit += 1
+            elif len(miss) < 6:
+                miss.append('%s · %s' % (key, s))
+    ratio = hit / total if total else 0.0
+    if ratio < CORPUS_SRC_FLOOR:
+        fails.append('corpus.json 底稿仅 %.1f%% 的段落在 src 正文里找得到（下限 %.0f%%），'
+                     '疑似底稿损坏或被替换；例如 %s'
+                     % (ratio * 100, CORPUS_SRC_FLOOR * 100, miss[:3]))
+    note = '底稿回源：%d/%d 段落（%.1f%%）能在 src 正文找到' % (hit, total, ratio * 100)
+    return fails, note
+
+
+def check_kw_coverage(k12):
+    """关键词覆盖率（审查 M1）：量「补词前」的底稿，不量补完后的派生语料。
+
+    旧实现拿 build_corpus() 已并入全部 kw 的结果去统计，恒为 100%（自证循环）；
+    现在统计底稿 corpus.json 里能直接找到的手工 kw 比例——底稿大幅删改会让
+    它跌破下限，新增 kw 属正常写作只报告不判红。
+    """
+    _, segs = _draft_corpus()
     total = hit = 0
     miss = []
     for st in STAGES:
@@ -734,9 +796,9 @@ def check_kw_coverage(k12, corpus):
             if p.get('kind') == 'meta':
                 continue
             key = st + ':' + p['id']
-            if key not in corpus:
+            if key not in segs:
                 continue
-            body = corpus[key]
+            body = ' · '.join(segs[key])
             for kw in (p.get('kw') or []):
                 kw = (kw or '').strip()
                 if not kw:
@@ -746,7 +808,15 @@ def check_kw_coverage(k12, corpus):
                     hit += 1
                 elif len(miss) < 8:
                     miss.append('%s · %s' % (key, kw))
-    return total, hit, miss
+    ratio = hit / total if total else 0.0
+    fails = []
+    if ratio < KW_RAW_FLOOR:
+        fails.append('关键词补词前覆盖率 %.1f%% 低于下限 %.0f%%（%d/%d），'
+                     '底稿正文疑似被大量删改'
+                     % (ratio * 100, KW_RAW_FLOOR * 100, hit, total))
+    note = ('关键词覆盖（补词前底稿）：%d/%d = %.1f%%（下限 %.0f%%）'
+            % (hit, total, ratio * 100, KW_RAW_FLOOR * 100))
+    return fails, note, miss
 
 
 # ---------------------------------------------------------------- 入口
@@ -772,11 +842,15 @@ def main(argv):
         lab_fails, lab_note = check_lab_maps(k12)
         fails += lab_fails
         fails += check_quickref(quickref)
+        draft_fails, draft_note = check_corpus_draft(k12)
+        fails += draft_fails
+        kw_fails, kw_note, _kw_miss = check_kw_coverage(k12)
+        fails += kw_fails
         # 新鲜度门禁（加固 3 / 审查 H1）：在内存里整套重建四页，与 dist 逐字节比对。
         # 改了数据/桥/速查/CSS/运行时/3D/注入脚本而没重建 dist，这里直接判红
         fails += check_fresh(render_outputs(k12, corpus, aux, quickref, mif, res,
                                             models, assets))
-        for n in notes + [lab_note]:
+        for n in notes + [lab_note, draft_note, kw_note]:
             print('  ' + n)
         copy_fails = check_copy()
         size_fails = check_sizes()
@@ -832,16 +906,17 @@ def main(argv):
         lab_fails, lab_note = check_lab_maps(k12)
         fails += lab_fails
         notes.append(lab_note)
-        total, hit, miss = check_kw_coverage(k12, corpus)
+        draft_fails, draft_note = check_corpus_draft(k12)
+        fails += draft_fails
+        kw_fails, kw_note, miss = check_kw_coverage(k12)
+        fails += kw_fails
         print('校验：')
-        for n in notes:
+        for n in notes + [draft_note, kw_note]:
             print('  ' + n)
-        print('  关键词覆盖 %d/%d = %.1f%%' % (hit, total, hit / total * 100))
         if miss:
+            print('     补词前未命中的 kw（前 8 个，属正常，已并入派生语料）：')
             for m in miss:
                 print('     漏：', m)
-        if hit < total * 0.98:
-            fails.append('关键词覆盖率低于 98%')
         copy_fails = check_copy()
         if fails or copy_fails:
             print('!! 构建校验失败：')
