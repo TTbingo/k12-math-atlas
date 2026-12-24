@@ -41,7 +41,9 @@ def write(rel, text):
 
 
 def dump(obj):
-    return json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    # 内联进 <script> 的 JSON 把 < 写成 \u003c，数据里的 "</script>" / "<!--"
+    # 不会提前闭合脚本（R11）；JS 与 JSON.parse 解码后与原字符完全等价
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 
 
 # ---------------------------------------------------------------- 数据层
@@ -456,9 +458,12 @@ def check_outputs(k12, corpus):
             continue
         html = io.open(path, encoding='utf-8').read()
         size = len(html.encode('utf-8')) / 1024
+        data_m = re.search(r'<script id="k12-data">window\.K12=(.*?);</script>', html, re.S)
         checks = [
             ('样式注入', 'id="k12-ui"' in html),
             ('数据注入', 'window.K12=' in html),
+            # dump() 应把 < 写成 \u003c；数据块里出现裸 < 说明转义被绕过，</script> 可断页
+            ('数据块内联安全', bool(data_m) and '<' not in data_m.group(1)),
             ('运行时注入', 'id="k12-runtime"' in html),
             ('学段占位已替换', "var STAGE = '%s';" % st in html),
             ('无占位残留', '__STAGE__' not in html),
@@ -497,6 +502,10 @@ def check_outputs(k12, corpus):
             fails.append('index.html 缺速查数据')
         if '.k12-dr-body .m-frac' not in h:
             fails.append('index.html 缺公式排版类（分数会塌成 a+b 并排）')
+        for name in ('K12', 'CORPUS', 'AUX', 'RES', 'QR'):
+            dm = re.search(r'var ' + name + r' = (.*?);\n', h, re.S)
+            if not dm or '<' in dm.group(1):
+                fails.append('index.html 内联数据 %s 含裸 <（dump 转义失效）' % name)
         notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
 
     # 数据自检：语料与知识点必须一一对应（<st>:<id>），不锁死条数

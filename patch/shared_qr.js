@@ -5,7 +5,7 @@
      K12QR.pick('毕达哥拉斯')  → '勾股'（查不到返回空串）
 */
 (function () {
-  var MAP = {
+  var RAW = {
     '韦达定理': '韦达', '毕达哥拉斯': '勾股', '毕达哥拉斯定理': '勾股',
     '十字相乘': '因式分解', '十字相乘法': '因式分解', '鸡兔': '鸡兔同笼',
     '帕斯卡': '杨辉', '帕斯卡三角': '杨辉', '杨辉三角': '杨辉',
@@ -14,10 +14,15 @@
     '二项式定理': '计数原理', '海伦公式': '解三角形', '极坐标': '圆锥曲线',
     '箱线图': '四分位数', '盒须图': '四分位数', '斜率': '一次函数'
   };
+  // 无原型对象：查 'constructor' / 'toString' 之类不会命中原型链（R11）
+  var MAP = Object.assign(Object.create(null), RAW);
+  function own(s) {
+    return Object.prototype.hasOwnProperty.call(MAP, s) ? MAP[s] : '';
+  }
   function pick(q) {
     var s = (q || '').trim();
     if (!s) return '';
-    return MAP[s] || MAP[s.toLowerCase()] || '';
+    return own(s) || own(s.toLowerCase());
   }
   window.K12QR = { MAP: MAP, pick: pick };
 })();

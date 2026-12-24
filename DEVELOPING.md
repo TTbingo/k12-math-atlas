@@ -191,10 +191,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3225.3 KB | +705.4 KB |
-| junior.html | 2018.3 KB | 2725.5 KB | +707.2 KB |
-| senior.html | 3199.7 KB | 3893.7 KB | +694.0 KB |
-| index.html | — | 644.4 KB | — |
+| primary.html | 2519.9 KB | 3251.8 KB | +731.9 KB |
+| junior.html | 2018.3 KB | 2752.0 KB | +733.7 KB |
+| senior.html | 3199.7 KB | 3920.2 KB | +720.5 KB |
+| index.html | — | 671.7 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
 
@@ -281,4 +281,5 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **册次不重写数据，只在渲染层归一**：小学 `v` 有 30 种写法（`四上` 与 `二下 / 四上` 混排），中枢用正则统一解析成 `{年级, 上/下}` 再筛，`k12.json` 一个字节不动，三站原有册次显示不受影响。
 - **中枢 7×6 主线默认折叠**：首页「7 条纵贯主线 · 6 级坐标」收在 `details#thread-fold` 里，点标题展开；带 `#axis=<轴>` 的链接进来时 `readHash()` 自动 `open`，否则直达链接会落在收起的内容上。只动模板与展示，不改数据。
 - **最高落点降为次级入口**：`.k12-peak` 由青绿底主按钮改为虚线描边 + 正文色，排在「向下溯源 / 向上延伸」之后；展示页坐标措辞只说「排在第几级、前后各几级」，不判断超前/落后——L1–L6 是学段坐标，不是学生进度。
+- **内联 JSON 转义与同义词查表（R11）**：`build.py` 的 `dump()` 把 `<` 写成 `\u003c`，数据里万一出现 `</script>` 或 `<!--` 不会提前闭合脚本（JS / `JSON.parse` 解码后与原字符等价）。`shared_qr.js` 的 `MAP` 改为 `Object.create(null)` 无原型对象，`pick()` 与中枢 `synonymOf()` 都走 `hasOwnProperty`，搜 `constructor` / `toString` 不再命中原型链抛错。中枢搜索在进页时预计算 `SIDX`（标题/概念/关键词小写各一份），输入时不再对全库重算；长句兜底拆词先去重、最多取 8 个词。
 - **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 仍由本地脚本推，避免自动化与手工发布抢同一个分支。

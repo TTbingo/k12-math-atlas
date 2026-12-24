@@ -463,10 +463,29 @@ function snippetBySegment(text, q) {
     (hit + 1 < parts.length ? '…' : '');
 }
 
-// 同义词表来自 patch/shared_qr.js，与三站共用一份，改一处四端生效
-var SYNONYMS = (window.K12QR && window.K12QR.MAP) || {};
+// 同义词表来自 patch/shared_qr.js，与三站共用一份，改一处四端生效。
+// 只用自有键查表：'constructor' / 'toString' 等原型链键不能被当成同义词（R11）
+var SYNONYMS = (window.K12QR && window.K12QR.MAP) || Object.create(null);
 var activeSrIdx = -1;
 
+function synonymOf(q) {
+  var s = String(q == null ? '' : q);
+  var k = '';
+  if (Object.prototype.hasOwnProperty.call(SYNONYMS, s)) k = s;
+  else if (Object.prototype.hasOwnProperty.call(SYNONYMS, s.toLowerCase())) k = s.toLowerCase();
+  return (k && SYNONYMS[k]) ? SYNONYMS[k] : s;
+}
+
+// 搜索索引：标题/概念/关键词的小写形式进页算一次，输入时不再对全库逐篇重算（R11）
+var SIDX = K12.items.map(function (it) {
+  var t = (it.t || '').toLowerCase();
+  var meta = (it.v + ' ' + it.s + ' ' + it.e).toLowerCase();
+  var corpus = (CORPUS[it.k] || '').toLowerCase();
+  return { it: it, t: t, meta: meta, corpus: corpus, both: t + ' ' + meta + ' ' + corpus };
+});
+var AUXIDX = AUX.map(function (a) {
+  return { a: a, low: (a.t + ' ' + (a.v || '') + ' ' + (a.q || '')).toLowerCase() };
+});
 function setSrOpen(open) {
   sRes.classList.toggle('is-on', !!open);
   sIn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -476,42 +495,44 @@ function setSrOpen(open) {
 function runSearch(q) {
   var rawQ = (q || '').trim();
   if (!rawQ) { setSrOpen(false); sRes.innerHTML = ''; return; }
-  var mapped = SYNONYMS[rawQ] || SYNONYMS[rawQ.toLowerCase()] || rawQ;
+  var mapped = synonymOf(rawQ);
   var ql = mapped.toLowerCase();
   var hits = [];
-  K12.items.forEach(function (it) {
-    var t = it.t.toLowerCase();
-    var meta = (it.v + ' ' + it.s + ' ' + it.e).toLowerCase();
-    var corpus = (CORPUS[it.k] || '').toLowerCase();
+  SIDX.forEach(function (r) {
+    var it = r.it;
     var score = 0, snip = '', kind = '';
-    if (t.indexOf(ql) >= 0) {
+    if (r.t.indexOf(ql) >= 0) {
       score = 30; kind = '标题';
       snip = esc(it.s);
-    } else if (meta.indexOf(ql) >= 0) {
+    } else if (r.meta.indexOf(ql) >= 0) {
       score = 20; kind = '概念';
       snip = snippetAround(it.s + ' ' + it.e, ql);
-    } else if (corpus.indexOf(ql) >= 0) {
+    } else if (r.corpus.indexOf(ql) >= 0) {
       score = 10; kind = '关键词';
       snip = snippetBySegment(CORPUS[it.k] || '', ql);
     }
     if (score) hits.push({ it: it, score: score, snip: snip, kind: kind });
   });
-  // 长句兜底：整句没命中时，按空格与口语虚词拆出≥2字实词做多词匹配
+  // 长句兜底：整句没命中时，按空格与口语虚词拆出≥2字实词做多词匹配；
+  // 词去重、最多取 8 个，避免长句拆出几十个词把全库反复扫（R11）
   if (!hits.length) {
-    var words = rawQ.split(/[\s]+|怎么|如何|什么|的|和|与/).filter(function (w) {
-      return w.length >= 2;
+    var seen = Object.create(null), words = [];
+    rawQ.split(/[\s]+|怎么|如何|什么|的|和|与/).forEach(function (w) {
+      if (w.length < 2 || seen[w] || words.length >= 8) return;
+      seen[w] = 1;
+      words.push(w);
     });
     var found = Object.create(null);
     words.forEach(function (w) {
       var wl = w.toLowerCase();
-      K12.items.forEach(function (it) {
-        var low = ((it.t || '') + ' ' + it.v + ' ' + it.s + ' ' + it.e + ' ' + (CORPUS[it.k] || '')).toLowerCase();
-        if (low.indexOf(wl) < 0) return;
-        if (!found[it.k]) {
-          found[it.k] = { it: it, score: 0, kind: '拆词', snip: snippetAround(it.s + ' ' + it.e, wl) };
-          hits.push(found[it.k]);
+      SIDX.forEach(function (r) {
+        if (r.both.indexOf(wl) < 0) return;
+        var k = r.it.k;
+        if (!found[k]) {
+          found[k] = { it: r.it, score: 0, kind: '拆词', snip: snippetAround(r.it.s + ' ' + r.it.e, wl) };
+          hits.push(found[k]);
         }
-        found[it.k].score++;
+        found[k].score++;
       });
     });
   }
@@ -519,9 +540,8 @@ function runSearch(q) {
   hits.sort(function (a, b) { return b.score - a.score || a.it.lv - b.it.lv; });
 
   // 导读 / 公式速查 / 术语表不属于核心知识点，但用户会搜这些词
-  var auxHits = AUX.filter(function (a) {
-    return (a.t + ' ' + (a.v || '') + ' ' + (a.q || '')).toLowerCase().indexOf(ql) >= 0;
-  }).slice(0, 4);
+  var auxHits = AUXIDX.filter(function (x) { return x.low.indexOf(ql) >= 0; })
+    .slice(0, 4).map(function (x) { return x.a; });
 
   if (!hits.length && !auxHits.length) {
     sRes.innerHTML = '<div class="sr-head"><span>「' + esc(q) +
