@@ -214,6 +214,16 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 中枢内联脚本（`index.html`） | 中枢 1 份 | 645.5 KB | 690 KB |
 
 中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.4 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.4 KB 的 `qr`（同一份速查数据四端各嵌一次）。
+
+整页体积上限（审查 M4；含 src 正文、CSS、运行时与全部内嵌块）：
+
+| 页面 | 实测 | 上限 |
+|---|---|---|
+| primary.html | 3260.7 KB | 3500 KB |
+| junior.html | 2760.9 KB | 2950 KB |
+| senior.html | 3929.1 KB | 4200 KB |
+| index.html | 682.8 KB | 730 KB |
+| showcase.html | 25.5 KB | 32 KB |
 <!-- AUTO:sizes:end -->
 
 ## 对外事实登记（复述点清单）

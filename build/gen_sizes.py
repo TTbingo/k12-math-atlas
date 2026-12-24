@@ -49,9 +49,19 @@ SRC_FILE = {'primary.html': 'primary.html', 'junior.html': 'junior.html',
 LIMITS = {
     'three_b64': 200.0,   # 3D 内核压缩后 base64，三站各一份（实测约 186 KB）
     'three_min': 60.0,    # 3D 内核 min 运行时代码，三站各一份（实测约 50 KB）
-    'quickref': 270.0,    # 速查数据 qr，四份产物各一份（实测约 244 KB）
-    'k12_data': 460.0,    # 三站 K12 数据块（含本学段快照、图解与 qr；实测约 422 KB）
-    'index_js': 690.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR；实测约 635 KB）
+    'quickref': 270.0,    # 速查数据 qr，四份产物各一份（实测约 247 KB）
+    'k12_data': 460.0,    # 三站 K12 数据块（含本学段快照、图解与 qr；实测约 425 KB）
+    'index_js': 690.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR；实测约 644 KB）
+}
+
+# 整页体积上限（KB，审查 M4）：只限内嵌块挡不住 src 正文 / CSS / 运行时增长，
+# 这里给五个产物各设一个整页天花板（≈ 当前实测 + 7%，showcase 为手写页留 25%）。
+PAGE_LIMITS = {
+    'primary.html': 3500.0,
+    'junior.html': 2950.0,
+    'senior.html': 4200.0,
+    'index.html': 730.0,
+    'showcase.html': 32.0,
 }
 
 SCRIPT_RE = re.compile(r'<(script|style)\b([^>]*)>(.*?)</\1>', re.S)
@@ -68,26 +78,52 @@ def dump(obj):
 
 
 def chunks():
-    """量四份产物里的内嵌块体积（KB）；全部从 dist 实测。"""
+    """量四份产物里的内嵌块体积（KB）；全部从 dist 实测。
+
+    返回 (c, issues)。应存在的块缺失或解析失败时不再静默记 0（审查 M4）：
+    之前 id 改名、正则失配都会让上限检查照样通过；issues 非空由 limit_fails 判红。
+    """
+    issues = []
     site = {}
     for name in ('primary.html', 'junior.html', 'senior.html'):
-        text = io.open(os.path.join(DIST, name), encoding='utf-8').read()
+        path = os.path.join(DIST, name)
+        if not os.path.exists(path):
+            issues.append('缺产物 %s' % name)
+            site[name] = {}
+            continue
+        text = io.open(path, encoding='utf-8').read()
         blk = {}
         for m in SCRIPT_RE.finditer(text):
             idm = re.search(r'id="([^"]+)"', m.group(2))
             if idm:
                 blk[idm.group(1)] = len(m.group(3).encode('utf-8')) / 1024.0
         dm = re.search(r'<script id="k12-data">window\.K12=(.*);</script>', text, re.S)
-        qr = None
-        if dm:
+        if not dm:
+            issues.append('%s 找不到 k12-data 块（id 改名或注入失败）' % name)
+        else:
             try:
-                qr = json.loads(dm.group(1)).get('qr')
+                payload = json.loads(dm.group(1))
             except ValueError:
-                qr = None
-        blk['quickref'] = len(dump(qr).encode('utf-8')) / 1024.0 if qr is not None else 0.0
+                issues.append('%s 的 k12-data 不是合法 JSON' % name)
+                payload = None
+            if payload is not None:
+                qr = payload.get('qr')
+                if qr is None:
+                    issues.append('%s 的 k12-data 缺 qr（速查数据未注入）' % name)
+                else:
+                    blk['quickref'] = len(dump(qr).encode('utf-8')) / 1024.0
+                if 'models' in payload:
+                    for req in ('k12-three-b64', 'k12-3d'):
+                        if blk.get(req, 0.0) <= 0:
+                            issues.append('%s 带 models 却缺 %s 块' % (name, req))
         site[name] = blk
 
-    itext = io.open(os.path.join(DIST, 'index.html'), encoding='utf-8').read()
+    itext = ''
+    ipath = os.path.join(DIST, 'index.html')
+    if not os.path.exists(ipath):
+        issues.append('缺产物 index.html')
+    else:
+        itext = io.open(ipath, encoding='utf-8').read()
     scripts = []
     for m in SCRIPT_RE.finditer(itext):
         if m.group(1) == 'script':
@@ -95,26 +131,42 @@ def chunks():
     vars_ = {}
     for m in VAR_RE.finditer(itext):
         vars_[m.group(1)] = len(m.group(2).encode('utf-8')) / 1024.0
+    if itext and not scripts:
+        issues.append('index.html 找不到任何内联 <script> 块')
+    if itext and 'QR' not in vars_:
+        issues.append('index.html 找不到 var QR 行（速查数据未注入）')
 
-    return {
+    c = {
         'three_b64': max(site[n].get('k12-three-b64', 0.0) for n in site),
         'three_min': max(site[n].get('k12-3d', 0.0) for n in site),
-        'quickref': max([site[n]['quickref'] for n in site] + [vars_.get('QR', 0.0)]),
+        'quickref': max([site[n].get('quickref', 0.0) for n in site]
+                        + [vars_.get('QR', 0.0)]),
         'k12_data': max(site[n].get('k12-data', 0.0) for n in site),
         'k12_data_file': max(site, key=lambda n: site[n].get('k12-data', 0.0)),
         'index_js': max(scripts) if scripts else 0.0,
         'index_vars': vars_,
     }
+    return c, issues
 
 
 def limit_fails(c=None):
-    """逐个比对上限；返回超限说明列表（空 = 全在内）。"""
-    c = c or chunks()
-    fails = []
+    """逐个比对内嵌块与整页上限；返回超限/解析失败说明列表（空 = 全在内）。"""
+    issues = []
+    if c is None:
+        c, issues = chunks()
+    fails = list(issues)
     for key in ('three_b64', 'three_min', 'quickref', 'k12_data', 'index_js'):
         if c[key] > LIMITS[key]:
             fails.append('%s 实测 %.1f KB 超过上限 %.0f KB'
                          % (key, c[key], LIMITS[key]))
+    for name, lim in PAGE_LIMITS.items():
+        path = os.path.join(DIST, name)
+        if not os.path.exists(path):
+            fails.append('缺产物 %s' % name)
+            continue
+        size = kb(path)
+        if size > lim:
+            fails.append('整页 %s 实测 %.1f KB 超过上限 %.0f KB' % (name, size, lim))
     return fails
 
 
@@ -151,7 +203,10 @@ def render():
         % (f['n'], f['bridge'], f['axis'], f['formula'], f['term'], f['qr_kb'])
     )
 
-    c = chunks()
+    c, issues = chunks()
+    if issues:
+        raise SystemExit('!! 内嵌块缺失或解析失败，先跑 python build/build.py 重建：\n  - '
+                         + '\n  - '.join(issues))
     v = c['index_vars']
     chunk_rows = [
         '内嵌块体积（R13 上限；超限即停，重新评估 R18「在线版外置 / 离线版内联」）：',
@@ -175,7 +230,19 @@ def render():
         % (v.get('K12', 0.0), v.get('CORPUS', 0.0), v.get('AUX', 0.0),
            v.get('RES', 0.0), v.get('QR', 0.0), c['quickref'])
     )
-    return body + note + '\n\n' + '\n'.join(chunk_rows) + chunk_note
+    page_rows = [
+        '',
+        '',
+        '整页体积上限（审查 M4；含 src 正文、CSS、运行时与全部内嵌块）：',
+        '',
+        '| 页面 | 实测 | 上限 |',
+        '|---|---|---|',
+    ]
+    for name, lim in PAGE_LIMITS.items():
+        page_rows.append('| %s | %.1f KB | %.0f KB |'
+                         % (name, kb(os.path.join(DIST, name)), lim))
+    return (body + note + '\n\n' + '\n'.join(chunk_rows) + chunk_note
+            + '\n'.join(page_rows))
 
 
 def replace_block(text, body):
@@ -199,7 +266,7 @@ def check():
     # 先看上限：超限比「块内文字没跟上」更严重，单独报出来（R13）
     bad = limit_fails()
     if bad:
-        print('!! 内嵌块体积超上限（R13，需评估 R18 在线版外置 / 离线版内联）：')
+        print('!! 内嵌块/整页体积超上限或解析失败（R13/M4；内嵌块超限先评估 R18 在线版外置 / 离线版内联）：')
         for b in bad:
             print('   -', b)
         return 1
