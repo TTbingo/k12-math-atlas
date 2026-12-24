@@ -81,7 +81,7 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 注入块体积上限（`gen_sizes.py`，R13）：从四份 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 690 KB），超限退出 1，触发即评估 R18「在线版外置 / 离线版内联」
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 59 项；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 61 项；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -156,12 +156,12 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 字段 | 含义 | 约定 |
 |---|---|---|
 | `defn` / `use` | 全貌定义 + 一句白话 | **必填，205/205**。它同时是任何学段的兜底说法，必须脱离上下文也能独立看懂 |
-| `defn_by` | `{p|j|s}` 分学段覆写 | **可缺档**。只给真发生概念跃迁的词写（现 14 条），没写的学段回落到 `defn` |
+| `defn_by` | `{p|j|s}` 分学段覆写 | **可缺档**。小学口径与后续严格定义不同就写（现 27 条：概念跃迁 14 + 小学口径单列 13），没写的学段回落到 `defn` |
 | `tag` | 单行徽章（≤40 字） | 只给超纲词（现 5 条）标注「正式学习在哪」，避免被当成必考 |
 
 为什么不做成 205 词 × 3 档全量：绝大多数术语（勾股定理、判别式）在小学到高中说的是同一件事，硬编三份只会制造不一致和维护成本。判断标准是「同一句话能不能同时给小学和高中生看」——不能才拆。
 
-已拆的 14 条：正弦、余弦、正切、切线、抛物线、方差、数列、等差、等比、对称性、单调性、频率、极值、拐点。其中「拐点」是唯一三档齐全的（小学路线拐点 / 初中折线转折 / 高中二阶导数变号），因为它同时挂在小学「方向与位置」和高中导数篇上。
+已拆的 27 条分两类：**概念跃迁 14 条**——正弦、余弦、正切、切线、抛物线、方差、数列、等差、等比、对称性、单调性、频率、极值、拐点（其中「拐点」是唯一三档齐全的：小学路线拐点 / 初中折线转折 / 高中二阶导数变号，因为它同时挂在小学「方向与位置」和高中导数篇上）；**小学口径单列 13 条**——长方体、正方体、圆柱、圆锥、扇形、旋转、折线图、体积、循环小数、无限不循环、抽屉原理、韦恩图、方阵（小学看的是 6 个面 12 条棱、弧加两条半径、线段把数据点连起来，而不是直四棱柱、旋转体、弧长公式、平面直角坐标系、有理数、矩阵）。
 
 ## 数字口径
 
@@ -194,12 +194,12 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3251.8 KB | +731.9 KB |
-| junior.html | 2018.3 KB | 2752.0 KB | +733.7 KB |
-| senior.html | 3199.7 KB | 3920.2 KB | +720.5 KB |
-| index.html | — | 671.7 KB | — |
+| primary.html | 2519.9 KB | 3254.2 KB | +734.3 KB |
+| junior.html | 2018.3 KB | 2754.4 KB | +736.1 KB |
+| senior.html | 3199.7 KB | 3922.6 KB | +722.9 KB |
+| index.html | — | 674.1 KB | — |
 
-增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
+增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 220.1 KB，四份产物各内嵌一份。
 
 中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
 
@@ -209,11 +209,11 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 |---|---|---|---|
 | 3D 内核 base64（`k12-three-b64`） | 三站各 1 份 | 186.1 KB | 200 KB |
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
-| 速查数据（`qr` / `QR`） | 四份各 1 份 | 243.9 KB | 270 KB |
-| 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 422.1 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 634.8 KB | 690 KB |
+| 速查数据（`qr` / `QR`） | 四份各 1 份 | 246.3 KB | 270 KB |
+| 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 424.5 KB | 460 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 637.2 KB | 690 KB |
 
-中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 243.9 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 243.9 KB 的 `qr`（同一份速查数据四端各嵌一次）。
+中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 246.3 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 246.3 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 <!-- AUTO:sizes:end -->
 
 ## 对外事实登记（复述点清单）
@@ -232,7 +232,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 内嵌配图 696（120/84/492） | 小初 `MEDIA_SVGS` 键与 `POINTS[].md` 引用、高中 `<figure>` | README、`assets/gen.py`、showcase 墙 | check_copy 回源现算，并查「无缺图 / 无孤儿配图」 |
 | 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
 | 术语定义 205 / 205 | `glossary_pj.json` 的 `plain` + `glossary_extra.json` 的 `defn` | 抽屉「是什么 / 怎么用」、搜索命中 | `gen_quickref.py` 缺一条即非零退出；`check_quickref()` 断言 defn ≥20 字、`cat` 只取五类 |
-| 学段分义 14 / 拓展标签 5 | `glossary_extra.json` 的 `defn_by` / `tag` | 抽屉「是什么（本学段）」+ 折叠演化、徽章 | `gen_quickref.py` 键只准 p/j/s、每档 ≥20 字、无兜底 defn 即中止；`check_quickref()` 复核同一组约束 |
+| 学段分义 27 / 拓展标签 5 | `glossary_extra.json` 的 `defn_by` / `tag` | 抽屉「是什么（本学段）」+ 折叠演化、徽章 | `gen_quickref.py` 键只准 p/j/s、每档 ≥20 字、无兜底 defn 即中止；`check_quickref()` 复核同一组约束；`check_copy.py`「术语分学段」守门（含 p 档的词必须有 p 档、小学可见定义禁越级词） |
 | 关联核心篇目 `core`（按词算，不写死总数） | `quickref.json` 的 `terms[].core`，由 `rank_term_articles()` 现算 | 抽屉首屏卡片、「核心相关 N 篇」与「展开其余 N 篇」 | `gen_quickref.py` 首屏占比 >45% 即中止；`check_quickref()` 断言 core 是整数、≤ 关联数、关联无重复、占比 ≤45% |
 | 实验台 90（30/30/30） | 小初 `LAB_META`、高中 `SENIOR_LABS` | README、`assets/gen.py`、`hub_shell.html` 胶囊 | check_copy「中枢实验台胶囊」 |
 | 含实验台引用 195（74/83/38） | `k12.json` `lab`（源页 `POINTS[].lab` 非空 / 高中 `chapters` 覆盖） | 抽屉与结果卡「含实验台」标签 | `build.py` `check_lab_maps()` 逐篇回源比对 + `LAB_META` 无悬空无孤儿；与「90 套」不同口径 |
@@ -249,7 +249,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 59 项数字对账 + 体积块/注入块上限一致性
+python build/build.py --check      # 结构 + 61 项数字对账 + 体积块/注入块上限一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
 python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
@@ -268,7 +268,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - 契约只导出结构、术语与公式，不含章节正文与配图；但术语释义、公式条目与结构
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
 - **契约版本语义（R12）**：`schema` 是整数主版本（当前 1），删字段 / 改语义 / 改列序等破坏性变更才 +1，新增可选字段不增；`graph_version` 是内容哈希、不表达兼容性，兼容性只看 `schema`。`contract/README.md` 必须写全契约 JSON 实际出现的每个字段——`check_copy.py` 逐键核对（少写一个即判红）、`schema` 主版本写错或三份文件不一致也判红；`export_graph.py --check` 时锁文件的 `schema`/`graph_version` 与当前不符同样拒绝。
-- **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（414.6 KB）的 92%，
+- **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（417.0 KB）的 92%，
   合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，
   例题增删不改 `graph_version`。**高中例题不导出**——它们在第三方正文里，
   只能链过去，`--check` 会同时比对这份文件。
@@ -302,4 +302,5 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **检索语料是底稿 + 派生（R13）**：`build/data/corpus.json` 是原始底稿，产物内嵌语料是 `build_corpus()` 在底稿上并入各篇 `kw` 与 `terms.json` 词条的派生结果（幂等、确定性）；`--check` 与构建走同一个函数重建，再与 `dist/index.html` 内嵌的 `CORPUS` 逐字比对，不再把静态 `corpus.json` 当成产物语料。
 - **`lab=1` 是引用标记不是套数（R13）**：`k12.json` 的 `lab` 由源页布尔化而来（小初 `POINTS[].lab` 非空且 ∈ `LAB_META`，高中实验台 `chapters` 覆盖该章），`check_lab_maps()` 逐篇回源比对并查 `LAB_META` 无孤儿；全站 90 套实验台与 195 篇/章「含实验台」是两个口径。三站重复携带的内嵌块（3D b64 / min / quickref / k12-data / 中枢脚本）体积在 `gen_sizes.py` 实测并设上限，超限退 1，触发即评估 R18 双产物。
 - **内联 JSON 转义与同义词查表（R11）**：`build.py` 的 `dump()` 把 `<` 写成 `\u003c`，数据里万一出现 `</script>` 或 `<!--` 不会提前闭合脚本（JS / `JSON.parse` 解码后与原字符等价）。`shared_qr.js` 的 `MAP` 改为 `Object.create(null)` 无原型对象，`pick()` 与中枢 `synonymOf()` 都走 `hasOwnProperty`，搜 `constructor` / `toString` 不再命中原型链抛错。中枢搜索在进页时预计算 `SIDX`（标题/概念/关键词小写各一份），输入时不再对全库重算；长句兜底拆词先去重、最多取 8 个词。
+- **术语分学段审计（R14）**：小学档查到的释义一律小学口径——`st` 含 `p` 的词只要带 `defn_by` 就必须有 `p` 档（否则直接看初/高中定义），`check_copy.py` 逐词判红；小学可见定义（`defn_by.p` 或回落的 `defn`）不得出现 `圆周角 / 刚体 / 非负度量 / 直四棱柱 / 旋转体 / 平面直角坐标系 / 矩阵 / ⌈ / 有理数 / 无理数 / 全等 / 集合 / 有限可加` 这些初高中专有词；`use` 不得回退到审计前的冲突说法（长方体「六个面都是长方形」、极值「不一定是全局最高或最低」、无限不循环「也就是无理数」）。审计同时修了两条事实错误：扇形图定义把「周角（360°）」误写成「圆周角」，角的分类把钝角写成 `90°~180°`（含端点）。
 - **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 仍由本地脚本推，避免自动化与手工发布抢同一个分支。

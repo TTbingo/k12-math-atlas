@@ -143,6 +143,7 @@ def facts():
     f['term_link'] = sum(len(t.get('a', [])) for t in qr['terms'])   # 1130
     f['term_en'] = sum(1 for t in qr['terms'] if t.get('en'))        # 38
     f['term_cover'] = len({a for t in qr['terms'] for a in t.get('a', [])})  # 194
+    f['term_staged'] = sum(1 for t in qr['terms'] if t.get('defn_by'))  # 27（R14）
     # 每站默认可见数（st 数组含该学段），供文案核对；高中术语 119 / 公式 391
     for st in 'pjs':
         f['term_' + st] = sum(1 for t in qr['terms'] if st in t.get('st', []))
@@ -231,6 +232,7 @@ def expectations(f):
     E.append(('术语关联数', f['term_link'], [(rd, r'(\d+)\s*条关联'), (gen, r'(\d+) 关联')]))
     E.append(('术语英文名数', f['term_en'], [(rd, r'(\d+)\s*条附英文名')]))
     E.append(('术语覆盖篇数', f['term_cover'], [(rd, r'与\s*(\d+)\s*篇知识点建立'), (gen, r'/ (\d+) 篇')]))
+    E.append(('术语分义档数', f['term_staged'], [(rd, r'其中\s*(\d+)\s*条[^。]*?按学段分义')]))
     E.append(('外部图解总数', f['mif'], [(rd, r'外部图解\s*(\d+)')]))
     E.append(('外部图解 小学', f['mif_p'], [(rd, r'小学\s*(\d+)\s*/\s*初中\s*77')]))
     E.append(('外部图解 初中', f['mif_j'], [(rd, r'小学\s*68\s*/\s*初中\s*(\d+)')]))
@@ -334,6 +336,38 @@ def check():
         fails.append('patch/hub_shell.html 的 details#thread-fold 带了 open，7×6 矩阵应默认折叠')
     else:
         rows.append('  %-14s 展示页无「算早/算晚」；中枢 7×6 默认折叠' % '文案红线')
+
+    # R14：术语分学段——「小学档查到的释义必须是小学口径」（见 DEVELOPING 约定）：
+    #   ① defn_by 的每个学段键都得在该词 st 里，否则那个学段按学段筛时看不见这档；
+    #   ② st 含 p 的词只要带 defn_by，就必须有 p 档——小学要么用小学单列口径，
+    #      要么回落 defn；不能出现「小学看初中分义」的半截覆盖；
+    #   ③ 小学可见定义（defn_by.p 或回落的 defn）不得出现初/高中专有词；
+    #   ④ use 不得回退到审计前的冲突说法（长方体「六个面都是长方形」等）。
+    qr_terms = {t['w']: t for t in load('quickref.json')['terms']}
+    term_bad = []
+    for w, t in qr_terms.items():
+        st = set(t.get('st') or [])
+        by = t.get('defn_by') or {}
+        extra_keys = sorted(set(by) - st)
+        if extra_keys:
+            term_bad.append('%s 的 defn_by 键 %s 不在 st %s 里' % (w, extra_keys, sorted(st)))
+        if 'p' in st and by and 'p' not in by:
+            term_bad.append('%s 小学可见却缺 p 档分义（会直接显示初/高中定义）' % w)
+        pdef = by.get('p') or t.get('defn') or ''
+        if 'p' in st:
+            hitw = [x for x in ('圆周角', '刚体', '非负度量', '直四棱柱', '旋转体',
+                                '平面直角坐标系', '矩阵', '⌈', '有理数', '无理数',
+                                '全等', '集合', '有限可加') if x in pdef]
+            if hitw:
+                term_bad.append('%s 的小学可见定义出现越级词 %s' % (w, hitw))
+        for bad in ('，六个面都是长方形，', '也就是无理数', '不一定是全局最高或最低'):
+            if bad in (t.get('use') or ''):
+                term_bad.append('%s 的 use 仍是已修掉的冲突说法「%s」' % (w, bad))
+    if term_bad:
+        fails.extend(['术语分学段：' + x for x in term_bad])
+    else:
+        rows.append('  %-14s %d 条分义档（含 p 档的词都齐），小学可见定义无越级词'
+                    % ('术语分学段', f['term_staged']))
 
     # 手机版结构图的桥汇总行（gen.py 的 bridges 条）：84 / 91 / 10 / 全站 185 一次校全
     gm = texts.get('assets/gen.py') or ''

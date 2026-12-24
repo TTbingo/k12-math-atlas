@@ -18,8 +18,9 @@
   （数与运算 / 图形与几何…），glossary_extra 的「性质」分类另存 cat，
   两者语义不同，不共用字段。
 
-  学段分义是「稀疏覆写」：只有概念真发生跃迁的词才写 defn_by {p|j|s}，
-  没写到的学段回落到 defn（所以 defn 必须是能独立看懂的全貌说法）。
+  学段分义是「稀疏覆写」：小学口径与后续定义不同（概念跃迁，或小学只认
+  直观口径）的词才写 defn_by {p|j|s}（现 27 条），没写到的学段回落到 defn
+  （所以 defn 必须是能独立看懂的全貌说法）。
   5 条超纲词另带 tag（高阶拓展徽章），避免初中生误以为必考。
 
   关联篇目做「排序 + 折叠」而不是删：terms.json 的全站高召回关联一条不动
@@ -550,7 +551,7 @@ def main(argv=None):
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）。
     # 必须递归——只判 isinstance(v, str) 会跳过 defn_by 这种嵌套字典，
-    # 分义档里的转义就成了门禁盲区（14 条现测 0 泄漏，但增补分义时拦不住）。
+    # 分义档里的转义就成了门禁盲区（27 条现测 0 泄漏；增补分义时递归扫才不漏）。
     def latex_paths(v, path=''):
         if isinstance(v, dict):
             for k, x in v.items():
