@@ -12,6 +12,7 @@
 3. 产物写 dist/，可反复重建；构建失败立即中止，不产出半成品
 """
 import io, os, re, sys, json
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -444,6 +445,14 @@ def check_quickref(qr):
         c = f.get('c') or ''
         if re.search(r'<[a-zA-Z/]', c) or re.search(r'&(gt|lt|amp|quot|nbsp);', c):
             fails.append('第 %d 行条件列残留标签/实体：%s' % (i + 1, c[:40]))
+    # 公式显式 id（审查 M3）：必须每行都有且唯一，契约锁键直接用它
+    fids = [(f.get('id') or '').strip() for f in forms]
+    if any(not x for x in fids):
+        fails.append('有 %d 行公式缺显式 id（重跑 build/gen_quickref.py）'
+                     % sum(1 for x in fids if not x))
+    fid_dup = [k for k, n in Counter(x for x in fids if x).items() if n > 1]
+    if fid_dup:
+        fails.append('公式显式 id 重复：%s' % fid_dup[:5])
     for t in terms:
         for key in ('defn', 'use'):
             v = t.get(key) or ''

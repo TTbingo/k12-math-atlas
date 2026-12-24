@@ -11,9 +11,9 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 |---|---|
 | `atlas-graph.json` | 自描述契约：216 节点 + 185 桥 + 205 术语 + 435 公式 + 7 轴 + 6 级 |
 | `atlas-examples.json` | 957 道小初例题（695 / 262），列序 `scene/context/question/answer/solution`；**高中例题未收录** |
-| `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式键，**只增不删**；键唯一，公式同节重名时第 2 条起加 `#2`/`#3` 后缀（导出时断言 216/205/435 条一一对应） |
+| `ids.lock.json` | 冻结清单：节点 id / 术语词 / 公式 id，**只增不删**；公式锁键用源数据显式 id（高中 `hs-f-NNN`、小初 `pj-NNN`，与顺序无关，插入/删除同名公式不会让其他键漂移）；导出时断言 216/205/435 条一一对应 |
 
-例题为什么单独一个文件：383.0 KB，是主契约（417.0 KB）的 92%。合成一个文件，任何只要结构的调用都得背这个体积；分开后消费方按需取，且例题换了不影响 `graph_version`（它有独立的 `examples_version`）。
+例题为什么单独一个文件：383.0 KB，是主契约（423.7 KB）的 90%。合成一个文件，任何只要结构的调用都得背这个体积；分开后消费方按需取，且例题换了不影响 `graph_version`（它有独立的 `examples_version`）。
 
 **例题的授权与结构契约不同**，这条最容易被想当然：小学/初中例题由作者原创、随仓库 MIT，可以整段给；高中例题在第三方正文里，未收录、不得转载或改写，只能链过去。契约不给高中例题，不是遗漏。
 
@@ -43,13 +43,13 @@ python build/export_graph.py --check   # CI：产物是否最新、有无删除�
 
 **term**：必有 `w` 词、`stages` 可查学段、`domain` 领域（数与运算/图形与几何…）、`category` 性质（核心概念/定理与不等式…）、`defn` 全貌定义、`use` 一句白话、`nodes` 关联篇目、`core` 核心篇目数；可选 `en` 英文名、`defnBy` 学段分义（可缺档，缺档回落 `defn`）、`tag` 超纲提示、`firstChapter` 首次定义章（`{key, section}`）——可选字段**有才出现**，读之前先判断键在不在。
 
-**formula**：必有 `formulaHtml`（含 `.math-inl` 标记的富文本，文字输出要自行转 Unicode 上下标）、`condition`、`stages`；可选 `chapter`（`{key, section}`，高中附录 A 的公式行带它）、`name` 条目名、`domain` 领域、`nodes` 关联篇目。`chapter` 与 `name`/`domain`/`nodes` 互斥：高中行只有 `chapter`，小学/初中行才有 `name`/`domain`/`nodes`——显示名用 `name || condition`，不要假设每条都有 `name`。
+**formula**：必有 `formulaHtml`（含 `.math-inl` 标记的富文本，文字输出要自行转 Unicode 上下标）、`condition`、`stages`；可选 `id`（显式稳定 id：高中 `hs-f-NNN`、小初 `pj-NNN`，与数组顺序无关，可作为消费方锚点/映射键）、`chapter`（`{key, section}`，高中附录 A 的公式行带它）、`name` 条目名、`domain` 领域、`nodes` 关联篇目。`chapter` 与 `name`/`domain`/`nodes` 互斥：高中行只有 `chapter`，小学/初中行才有 `name`/`domain`/`nodes`——显示名用 `name || condition`，不要假设每条都有 `name`。
 
 **`atlas-examples.json`**：`schema`、`columns`（固定列序 `scene` / `context` / `question` / `answer` / `solution`，`by_node` 的行按此下标取）、`graph_version`（与主契约同一次导出）、`examples_version`（本文件内容哈希，不含自身）、`counts`（`p` / `j` / `total`）、`by_node`（键为带学段前缀的 `ref`，值是例题行数组，只收有例题的节点）、`license`（授权边界）。
 
 ## 消费方义务
 
-1. **不要整份读进上下文**。417.0 KB 全塞进对话既贵又干扰推理，必须用切片脚本取「1 篇 + 前后站 + 本学段术语 + 深链」这类小切片。
+1. **不要整份读进上下文**。423.7 KB 全塞进对话既贵又干扰推理，必须用切片脚本取「1 篇 + 前后站 + 本学段术语 + 深链」这类小切片。
 2. **按 `stages` + `defnBy` 取档**：讲初中「抛物线」要给 `defnBy.j`，不是 `defn`。
 3. **版权**：`notice` 字段不是装饰。高中章节正文与 492 张配图来自第三方（踏雪寻牛·多练网），不在 MIT 内、仅个人非商业。消费方只能**链过去**，不得缓存、内嵌、改写成教学内容。
 4. **深链默认 GitHub Pages**：`workbuddy.host` 子页有 sharecode cookie 门禁，直链会 403。`anchor.note` 里写了当前已上线的锚点语法，未上线的一律不要生成。

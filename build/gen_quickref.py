@@ -34,12 +34,13 @@
 
 用法：python build/gen_quickref.py
 """
-import io, os, re, sys, json, base64, zlib, html
+import io, os, re, sys, json, base64, zlib, html, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, 'src')
 DATA = os.path.join(HERE, 'data')
+FORMULA_IDS = os.path.join(DATA, 'formula_ids.json')
 
 
 def senior_bodies():
@@ -183,8 +184,63 @@ def rich_to_plain(s):
     return re.sub(r'[ \t\u00a0]+', ' ', s).strip()
 
 
+def _formula_sig(row):
+    raw = '%s|%s|%s|%s' % (row.get('h', ''), row.get('p', ''),
+                           row.get('f', ''), row.get('c', ''))
+    return hashlib.sha1(raw.encode('utf-8')).hexdigest()[:16]
+
+
+def assign_formula_ids(rows):
+    """给高中附录 A 的每条公式分配显式稳定 id（审查 M3）。
+
+    旧锁键用「章|节|名称或条件前 40 字」，同节重名再按出现顺序加 #2/#3：
+    在重名组中间插入/删除一条，后面的键就会指向另一条公式。这里把 id 落到源数据
+    formula_ids.json（hs-f-NNN），与顺序无关：
+      1. 先按内容签名（h|p|f|c）精确复用旧 id——公式重排、别处增删都不影响；
+      2. 改了一个错别字导致签名变化时，按同 (h,p) 未匹配项顺序配对，仍保留原 id；
+      3. 真正新增的行分配下一个未用序号。
+    返回 (rows_with_id, entries)；entries 即 formula_ids.json 的 items。
+    """
+    old = []
+    if os.path.exists(FORMULA_IDS):
+        old = json.load(io.open(FORMULA_IDS, encoding='utf-8')).get('items') or []
+    out = [dict(r) for r in rows]
+    ids = [None] * len(out)
+    used = set()
+    by_sig = {}
+    for e in old:
+        by_sig.setdefault(e.get('sig'), []).append(e)
+    for i, r in enumerate(out):            # 1) 精确签名
+        for e in by_sig.get(_formula_sig(r)) or []:
+            if e['id'] not in used:
+                ids[i] = e['id']; used.add(e['id']); break
+    for i, r in enumerate(out):            # 2) 同章同节配对（改字保留 id）
+        if ids[i]:
+            continue
+        for e in old:
+            if e['id'] in used:
+                continue
+            if e.get('h') == r.get('h') and e.get('p') == r.get('p'):
+                ids[i] = e['id']; used.add(e['id']); break
+    mx = 0
+    for e in old:                          # 3) 新增行
+        m = re.match(r'hs-f-(\d+)$', e.get('id') or '')
+        if m:
+            mx = max(mx, int(m.group(1)))
+    for i in range(len(out)):
+        if not ids[i]:
+            mx += 1
+            ids[i] = 'hs-f-%03d' % mx
+    entries = []
+    for r, fid in zip(out, ids):
+        r['id'] = fid
+        entries.append({'id': fid, 'sig': _formula_sig(r),
+                        'h': r.get('h', ''), 'p': r.get('p', '')})
+    return out, entries
+
+
 def formulas(bodies):
-    """附录 A：38 张小表，每行 = 公式 + 条件 + 出处。"""
+    """附录 A：38 张小表，每行 = 公式 + 条件 + 出处（显式 id 由 assign_formula_ids 分配）。"""
     out = []
     a = bodies['hs-48']
     for table in re.findall(r'<table>[\s\S]*?</table>', a):
@@ -528,7 +584,8 @@ def main(argv=None):
     check = '--check' in argv
     bodies = senior_bodies()
     t_pj, f_pj = glossary_pj()
-    data, merged = merge(terms(bodies), formulas(bodies), t_pj, f_pj)
+    f_hs, f_entries = assign_formula_ids(formulas(bodies))
+    data, merged = merge(terms(bodies), f_hs, t_pj, f_pj)
     filled_extra, staged_n, tagged_n = backfill_extra_defs(data['terms'])
     k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))
     fixed = refine_stages(data['terms'], k12['items'], set(appendix_b(bodies)))
@@ -549,6 +606,17 @@ def main(argv=None):
                          '「只在正文顺带提及」。' % (len(bare), '、'.join(bare[:12])))
     path = os.path.join(DATA, 'quickref.json')
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+
+    # 公式显式 id 映射（审查 M3）：与 quickref.json 一起构成源数据，必须一起提交
+    ids_obj = {
+        'note': ('高中附录 A 公式的稳定显式 id（与顺序无关）：'
+                 'sig=sha1(h|p|f|c) 前 16 位，用于重排/改字后仍复用原 id；'
+                 '由 gen_quickref.py 自动维护，不要手改。'),
+        'items': f_entries,
+    }
+    ids_text = json.dumps(ids_obj, ensure_ascii=False, indent=1) + '\n'
+    old_ids = (io.open(FORMULA_IDS, encoding='utf-8').read()
+               if os.path.exists(FORMULA_IDS) else '')
     # 强断言：文案值里不得出现 LaTeX 反斜杠（扫解析后的值，不扫 JSON 转义串）。
     # 必须递归——只判 isinstance(v, str) 会跳过 defn_by 这种嵌套字典，
     # 分义档里的转义就成了门禁盲区（27 条现测 0 泄漏；增补分义时递归扫才不漏）。
@@ -576,10 +644,15 @@ def main(argv=None):
             raise SystemExit('!! quickref.json 与重算结果不一致（旧 %d 词 / 新 %d 词，'
                              '旧 %d 字节 / 新 %d 字节）。请重跑：python build/gen_quickref.py'
                              % (a, len(data['terms']), len(old), len(payload)))
-        print('quickref.json 与重算结果一致（%d 词 / %d 行）'
-              % (len(data['terms']), len(data['formulas'])))
+        if old_ids != ids_text:
+            raise SystemExit('!! formula_ids.json 与重算结果不一致（公式显式 id 映射'
+                             '过期，%d 条）。请重跑：python build/gen_quickref.py'
+                             % len(f_entries))
+        print('quickref.json 与重算结果一致（%d 词 / %d 行，公式显式 id %d 条）'
+              % (len(data['terms']), len(data['formulas']), len(f_entries)))
     else:
         io.open(path, 'w', encoding='utf-8').write(payload)
+        io.open(FORMULA_IDS, 'w', encoding='utf-8', newline='\n').write(ids_text)
     print('速查数据：术语 %d 词 / 公式 %d 行 / %.1f KB'
           % (len(data['terms']), len(data['formulas']), len(payload.encode('utf-8')) / 1024))
     print('  小初并入 %d 条，重名合并 %d 条，有英文名 %d 条'

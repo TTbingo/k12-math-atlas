@@ -24,9 +24,10 @@
    守卫在两处：导出时（`gone` 且无 `--allow-drop` → 拒绝写入），以及 `--check`
    时（`gone` → 退出 1）。只守 `--check` 是无效的——导出时锁已被重写，`gone`
    恒为空，冻结就名存实亡。
-   锁键必须唯一：公式键同节重名时第 2 条起加 `#2`/`#3`（见 `formula_lock_keys`），
-   导出前由 `assert_lock_unique` 断言键不重复且条数对得上；`diff_lock` 用
-   `Counter` 比多重集，旧锁带重复时删掉一条也能检出。
+   锁键必须唯一：公式锁键用源数据显式 id（高中 `hs-f-NNN` / 小初 `pj-NNN`，
+   见 `formula_lock_keys`），不再按同节重名顺序加 `#2`/`#3`——插入/删除同名
+   公式不会让后面的键飘到另一条上（审查 M3）。导出前由 `assert_lock_unique`
+   断言键不重复且条数对得上；`diff_lock` 用 `Counter` 比多重集。
 
 用法
 ----
@@ -183,27 +184,25 @@ def build_examples(ex, ver, refs):
     return payload
 
 
-def _formula_base_key(f):
-    """公式锁键的基键：章|节|名称或条件前 40 字。"""
-    return '%s|%s|%s' % ((f.get('chapter') or {}).get('key', ''),
-                        (f.get('chapter') or {}).get('section', ''),
-                        (f.get('name') or f.get('condition') or '')[:40])
-
-
 def formula_lock_keys(formulas):
-    """生成与 formulas 一一对应的锁键，保证唯一。
+    """公式锁键＝源数据显式 id（审查 M3），与数组顺序无关。
 
-    同一节里多条公式共用名称/条件时会撞基键（例：「任意角」下 3 行、「裂项」下
-    3 行）。撞车的一组保留首条基键，第 2 条起加 `#2`、`#3`…，顺序即契约数组
-    顺序（排序稳定，不随无关公式增删漂移）。只给重复项加后缀，是为了让「往某节
-    里新增一条撞键公式」只表现为新增，而不是把旧基键顶成「已删除」。
+    旧实现按「章|节|名称或条件前 40 字」取键、同节重名再按出现顺序加 `#2`/`#3`：
+    在重名组中间插入或删除一条，后面的键会指向另一条公式，改条件里的错别字也会
+    被当成删一条、加一条。现在每条公式在源数据里就有显式 id（高中 `hs-f-NNN`
+    由 gen_quickref.py 的 formula_ids.json 维护，小初 `pj-NNN` 来自词表），
+    锁键直接用它；缺失或重复直接拒绝导出。
     """
-    seen = Counter()
-    keys = []
+    keys, missing = [], []
     for f in formulas:
-        b = _formula_base_key(f)
-        seen[b] += 1
-        keys.append(b if seen[b] == 1 else '%s#%d' % (b, seen[b]))
+        fid = (f.get('id') or '').strip()
+        if not fid:
+            missing.append((f.get('chapter') or {}).get('key') or f.get('name') or '?')
+        else:
+            keys.append(fid)
+    if missing:
+        raise SystemExit('!! %d 条公式缺显式 id（如 %s）：先跑 python build/gen_quickref.py'
+                         % (len(missing), missing[:5]))
     return keys
 
 
@@ -287,6 +286,8 @@ def build():
             'condition': f.get('c') or '',
             'stages': f.get('st') or [],
         }
+        if f.get('id'):
+            rec['id'] = f['id']
         if f.get('name'):
             rec['name'] = f['name']
         if f.get('d'):
@@ -382,6 +383,35 @@ def diff_lock(prev, cur):
     return out
 
 
+def bridge_changes(old_graph, new_bridges):
+    """对比旧契约与本次重算的桥，返回新增/删除/改判清单（审查 M3）。
+
+    桥不在 ID 锁里：删一条再加一条、总数不变时锁不会报警，--check 之前也只说
+    「不一致」不说改了什么。这里以已提交的 contract/atlas-graph.json 为基线逐条
+    对比 from/to/why/rel，供提交前复核（R6 那类改判桥的改动不再静默）。
+    """
+    old = {}
+    for b in (old_graph or {}).get('bridges') or []:
+        old[(b.get('from'), b.get('to'))] = b
+    new = {(b['from'], b['to']): b for b in new_bridges}
+    out = []
+    for key in sorted(set(new) - set(old)):
+        b = new[key]
+        out.append('新增 %s → %s [%s]' % (key[0], key[1], b.get('rel')))
+    for key in sorted(set(old) - set(new)):
+        out.append('删除 %s → %s [%s]' % (key[0], key[1], old[key].get('rel')))
+    for key in sorted(set(old) & set(new)):
+        a, b = old[key], new[key]
+        diffs = []
+        if a.get('why') != b.get('why'):
+            diffs.append('why')
+        if a.get('rel') != b.get('rel'):
+            diffs.append('rel %s→%s' % (a.get('rel'), b.get('rel')))
+        if diffs:
+            out.append('改判 %s → %s（%s）' % (key[0], key[1], '、'.join(diffs)))
+    return out
+
+
 def read(path):
     if not os.path.exists(path):
         return ''
@@ -408,8 +438,21 @@ def main(argv=None):
     old_lock = read(LOCK)
     prev = json.loads(old_lock) if old_lock else None
 
+    old = read(GRAPH)
+    try:
+        old_doc = json.loads(old) if old else None
+    except ValueError:
+        old_doc = None
+    changes = bridge_changes(old_doc, payload['bridges'])
+    if changes:
+        print('%s桥变更（相对已提交的 atlas-graph.json，共 %d 条）：'
+              % ('注意：' if check else '  ', len(changes)))
+        for line in changes[:20]:
+            print('   -', line)
+        if len(changes) > 20:
+            print('   … 另 %d 条' % (len(changes) - 20))
+
     if check:
-        old = read(GRAPH)
         if old != text:
             raise SystemExit('!! contract/atlas-graph.json 与重算结果不一致。'
                              '改了 build/data 就重跑：python build/export_graph.py')

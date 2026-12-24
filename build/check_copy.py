@@ -582,7 +582,8 @@ def check():
         if not t:
             continue
         # 旧总数 215 在宣传面上任何写法都算残留；94 只在口径短语里算（94vw 是 CSS 宽度）
-        old = re.findall(r'(?<![\d.])215(?![\d.])'
+        # 前置排除连字符/字母：公式显式 id（hs-f-215）里的数字不是旧口径
+        old = re.findall(r'(?<![\w.-])215(?![\d.])'
                          r'|94\s*(?:篇|个知识点)|/\s*94(?![\d.vw])|小学\s*94', t)
         if old:
             fails.append('dist/%s 残留旧口径 %d 处：%s'
