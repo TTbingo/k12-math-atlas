@@ -13,6 +13,9 @@
     j: { name: '初中', file: 'junior.html' },
     s: { name: '高中', file: 'senior.html' }
   };
+  // 对外分享一律用 GitHub Pages 基址：workbuddy.host 子页有 sharecode cookie 门禁，
+  // 用当前地址拼链接发给别人会 403；file:// 打开时也不能把本地路径发出去。
+  var SHARE_BASE = 'https://ttbingo.github.io/k12-math-atlas/';
   var D = window.K12 || {};
   var LEVELS = D.levels || [];
   var LINKS = D.links || {};
@@ -603,8 +606,8 @@
   });
 
   function shareOf(it) {
-    var base = location.href.split('#')[0];
-    return base + '#open=' + encodeURIComponent(it.id);
+    var page = stageFile(it.st);
+    return SHARE_BASE + page + '#open=' + encodeURIComponent(it.id);
   }
 
   function buildCard(it) {

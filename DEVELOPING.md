@@ -190,9 +190,9 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3224.5 KB | +704.7 KB |
-| junior.html | 2056.4 KB | 2762.8 KB | +706.5 KB |
-| senior.html | 3199.7 KB | 3892.9 KB | +693.3 KB |
+| primary.html | 2519.9 KB | 3224.8 KB | +704.9 KB |
+| junior.html | 2056.4 KB | 2763.1 KB | +706.7 KB |
+| senior.html | 3199.7 KB | 3893.2 KB | +693.5 KB |
 | index.html | — | 643.0 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 217.7 KB，四份产物各内嵌一份。
@@ -271,7 +271,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 - **分义档的键名是封闭集合**：`defn_by` 只认 `p/j/s`，多一个 `k`（初中？）或写 `junior` 都会在 `gen_quickref.py` 中止，因为前端是 `t.defn_by[STAGE]` 直接取键，写错的档会静默不生效。断言放在生成期而非渲染期，就是为了让错在构建时炸，而不是等用户点开看见旧说法。
 - **授权分两层**：`LICENSE` 保持标准 MIT 首行（GitHub 才能识别徽章），第三方素材的边界写在 `NOTICE`，避免因拼接声明把整个协议拖成 NOASSERTION。
 - **课堂三件套挂在坐标卡头部**：`⛶ 全屏 / 🔗 链接 / 🖨 打印` 三个按钮放在 `.k12-band-head` 里，卡片重建就跟着重建，不用单独管生命周期。全屏走 `body.k12-proj` + `requestFullscreen` 双保险：即便浏览器拒绝全屏，也还能进入「投影态」（收起导航与页头、正文放大）；Esc 一定退得出来。
-- **复制链接用 `file://` 也能用的兜底**：优先 `navigator.clipboard`，非安全上下文退回 `textarea + execCommand`，失败就把链接直接显给用户，不做静默失败。
+- **复制链接用 `file://` 也能用的兜底**：优先 `navigator.clipboard`，非安全上下文退回 `textarea + execCommand`，失败就把链接直接显给用户，不做静默失败。分享链接的基址固定为 GitHub Pages（`SHARE_BASE`），不用 `location.href`：`workbuddy.host` 子页有 sharecode cookie 门禁，用当前地址拼出的链接发给别人会 403，`file://` 下更会复制出本地路径。
 - **同义词只有一份**：`patch/shared_qr.js` 注入四端（中枢 `__SHARED__`，三站 `k12-qr-shared`），新增词条改这一处即可。原先中枢独有、三站缺失，属于两套抽屉的功能漂移。
 - **册次不重写数据，只在渲染层归一**：小学 `v` 有 30 种写法（`四上` 与 `二下 / 四上` 混排），中枢用正则统一解析成 `{年级, 上/下}` 再筛，`k12.json` 一个字节不动，三站原有册次显示不受影响。
 - **CI 只做门禁不改发布**：`.github/workflows/check.yml` 跑构建 + 两次校验，gh-pages 仍由本地脚本推，避免自动化与手工发布抢同一个分支。
