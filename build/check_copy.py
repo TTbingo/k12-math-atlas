@@ -124,6 +124,33 @@ def facts():
     f['bridge'] = len(k12['bridges'])                     # 185
     f['b_pj'], f['b_js'], f['b_ps'] = bp['pj'], bp['js'], bp['ps']
 
+    # 桥 rel 分布（审查 M5）：改判一条桥后 README / DEVELOPING 的 134/24/19/8 必须同步
+    rels = {'prereq': 0, 'bridge': 0, 'extend': 0, 'analogy': 0}
+    for br in k12['bridges']:
+        rels[br[3]] = rels.get(br[3], 0) + 1
+    for rk, rv in rels.items():
+        f['rel_' + rk] = rv
+    f['rel_weak'] = f['bridge'] - f['rel_prereq']       # 51（三类弱关联合计）
+
+    # 本轴最高落点覆盖：与 k12_runtime.js 的 peakTarget() 同口径——
+    # 同轴比当前 lv 更高的最高篇目，若已在「本篇」出边里就没有次级入口
+    out_by_src = {}
+    for br in k12['bridges']:
+        out_by_src.setdefault(br[0], set()).add(br[1])
+    by_th = {}
+    for x in items:
+        by_th.setdefault(x['th'], []).append(x)
+    peak = 0
+    for it in items:
+        best = None
+        for x in by_th[it['th']]:
+            if x['lv'] > it['lv'] and (best is None or x['lv'] > best['lv']):
+                best = x
+        if best is not None and best['k'] not in out_by_src.get(it['k'], ()):
+            peak += 1
+    f['peak'] = peak                                      # 182
+    f['peak_none'] = f['n'] - peak                        # 34
+
     # 跨学段覆盖口径：向下溯源只算 rel=prereq 入边，向上延伸算任一出边
     pre_in, out = set(), set()
     for br in k12['bridges']:
@@ -234,8 +261,8 @@ def expectations(f):
     E.append(('术语覆盖篇数', f['term_cover'], [(rd, r'与\s*(\d+)\s*篇知识点建立'), (gen, r'/ (\d+) 篇')]))
     E.append(('术语分义档数', f['term_staged'], [(rd, r'其中\s*(\d+)\s*条[^。]*?按学段分义')]))
     E.append(('外部图解总数', f['mif'], [(rd, r'外部图解\s*(\d+)')]))
-    E.append(('外部图解 小学', f['mif_p'], [(rd, r'小学\s*(\d+)\s*/\s*初中\s*77')]))
-    E.append(('外部图解 初中', f['mif_j'], [(rd, r'小学\s*68\s*/\s*初中\s*(\d+)')]))
+    E.append(('外部图解 小学', f['mif_p'], [(rd, r'外部图解[^\n]*?小学\s*(\d+)\s*/\s*初中\s*\d+')]))
+    E.append(('外部图解 初中', f['mif_j'], [(rd, r'外部图解[^\n]*?小学\s*\d+\s*/\s*初中\s*(\d+)')]))
     E.append(('资源入口数', f['res'], [(rd, r'资源入口\s*(\d+)\s*个'), (gen, r'\("(\d+)",\s*"个",\s*"权威资源入口"')]))
     E.append(('实验台总数', f['lab'], [
         (rd, r'\*\*④\s*(\d+)\s*套实验台：真能动手\*\*'),
@@ -305,6 +332,20 @@ def check():
          r'kpi-num teal">(\d+)<', [f['bridge']]),
         ('展示页 桥总数(页脚)', 'dist/showcase.html',
          r'(\d+)\s*条跨学段关联', [f['bridge']]),
+        # 桥 rel 分布（审查 M5）：134/24/19/8 与弱关联合计 51，README 与 DEVELOPING 双处核对
+        ('README 桥 rel 分布', 'README.md',
+         r'其中\s*(\d+)\s*条是真正的前置/衔接关系（[^）]*），其余\s*(\d+)\s*条为工具衔接\s*(\d+)、主题延伸\s*(\d+)、类比\s*(\d+)',
+         [f['rel_prereq'], f['rel_weak'], f['rel_bridge'], f['rel_extend'], f['rel_analogy']]),
+        ('DEVELOPING 桥 rel 分布', 'DEVELOPING.md',
+         r'`prereq`（[^）]*，(\d+)\s*条）、`bridge`（[^）]*，(\d+)\s*条）、`extend`（[^）]*，(\d+)\s*条）、`analogy`（[^）]*，(\d+)\s*条）',
+         [f['rel_prereq'], f['rel_bridge'], f['rel_extend'], f['rel_analogy']]),
+        # 本轴最高落点 182/216 与「剩下 34 篇」（审查 M5），与 peakTarget 口径一致
+        ('README 最高落点', 'README.md',
+         r'(\d+)/(\d+)\s*篇有一个次级入口', [f['peak'], f['n']]),
+        ('README 无最高落点', 'README.md',
+         r'剩下\s*(\d+)\s*篇要么本身就是该轴顶点', [f['peak_none']]),
+        ('DEVELOPING 最高落点', 'DEVELOPING.md',
+         r'本轴最高落点\s*(\d+)/(\d+)\s*篇', [f['peak'], f['n']]),
     )
     for name, fn, pat, wants in cov:
         t = texts.get(fn)
