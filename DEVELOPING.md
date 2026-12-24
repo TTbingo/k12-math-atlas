@@ -79,7 +79,7 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 数据自检：items 216 条、corpus 216 条
 - 关键词覆盖：三站手工标注的 1535 个关键词必须能在本篇语料里搜到，阈值 98%（当前 100.0%）
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 58 项；另含文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 59 项；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -232,7 +232,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 58 项数字对账 + 体积块一致性
+python build/build.py --check      # 结构 + 59 项数字对账 + 体积块一致性
 python build/gen_quickref.py --check  # 速查数据是否与词表同步（幂等）
 python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除
 python build/verify_live.py        # 发布后：双端五页 md5 比对
@@ -250,6 +250,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
   `diff_lock` 用 `Counter` 比多重集（不是 set），删掉旧锁重复组里任意一条也会报 gone；
 - 契约只导出结构、术语与公式，不含章节正文与配图；但术语释义、公式条目与结构
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
+- **契约版本语义（R12）**：`schema` 是整数主版本（当前 1），删字段 / 改语义 / 改列序等破坏性变更才 +1，新增可选字段不增；`graph_version` 是内容哈希、不表达兼容性，兼容性只看 `schema`。`contract/README.md` 必须写全契约 JSON 实际出现的每个字段——`check_copy.py` 逐键核对（少写一个即判红）、`schema` 主版本写错或三份文件不一致也判红；`export_graph.py --check` 时锁文件的 `schema`/`graph_version` 与当前不符同样拒绝。
 - **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（414.6 KB）的 92%，
   合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，
   例题增删不改 `graph_version`。**高中例题不导出**——它们在第三方正文里，

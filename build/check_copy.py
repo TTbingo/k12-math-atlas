@@ -560,6 +560,39 @@ def check():
     rows.append('  %-14s 主契约 %.1f KB / 例题 %.1f KB / %d%%'
                 % ('契约文档体积', gkb, ekb, real_pct))
 
+    # 契约文档对齐（R12）：契约 JSON 实际出现的每个字段都要在 contract/README.md
+    # 以 `字段` 形式写明；`schema` 是整数主版本，文档写的「当前 N」须等于三份产物
+    # 的值且三份一致。新增契约字段忘补文档、升了 schema 忘改文档，都直接判红。
+    gpath = os.path.join(cdir, 'atlas-graph.json')
+    epath = os.path.join(cdir, 'atlas-examples.json')
+    lpath = os.path.join(cdir, 'ids.lock.json')
+    if crm and os.path.exists(gpath) and os.path.exists(epath) and os.path.exists(lpath):
+        gdoc = json.load(io.open(gpath, encoding='utf-8'))
+        edoc = json.load(io.open(epath, encoding='utf-8'))
+        ldoc = json.load(io.open(lpath, encoding='utf-8'))
+        keys = set(gdoc) | set(edoc)
+        for grp in ('nodes', 'bridges', 'terms', 'formulas'):
+            for obj in gdoc.get(grp) or []:
+                keys |= set(obj)
+        missing = sorted(k for k in keys if ('`%s`' % k) not in crm)
+        if missing:
+            fails.append('contract/README.md 未写明契约字段：%s（契约新增字段须补文档）'
+                         % ', '.join(missing))
+        sch = gdoc.get('schema')
+        mschema = re.search(r'`schema`（当前\s*`(\d+)`）', crm)
+        if not mschema:
+            fails.append('contract/README.md 缺少 schema 主版本表述（零匹配）：`schema`（当前 `N`）')
+        elif (not isinstance(sch, int) or isinstance(sch, bool)
+              or int(mschema.group(1)) != sch):
+            fails.append('contract/README.md schema 写 %s，契约实际 %r（应为整数）'
+                         % (mschema.group(1), sch))
+        if not (isinstance(sch, int) and not isinstance(sch, bool)
+                and edoc.get('schema') == sch and ldoc.get('schema') == sch):
+            fails.append('三份契约文件 schema 不一致或非整数：graph=%r examples=%r lock=%r'
+                         % (sch, edoc.get('schema'), ldoc.get('schema')))
+        rows.append('  %-14s 契约 %d 个字段已写入 contract/README.md，schema=%r 三份一致'
+                    % ('契约字段文档', len(keys), sch))
+
     # 信息图哈希：gen.py 与 5 张 PNG 由 assets/gen.manifest.json 绑定；
     # 改了 gen.py 忘重生成、或 PNG 被单独替换，都会在这里红。
     mp = os.path.join(ROOT, 'assets', 'gen.manifest.json')

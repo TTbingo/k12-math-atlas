@@ -9,13 +9,17 @@
 
 所以这里导出一份**自描述的、确定性的**契约：改内部结构只改本脚本，消费方不受影响。
 
-三条硬规则
+四条硬规则
 ----------
 1. **确定性**：排序键 + 无时间戳 + 无环境信息，同一份 build/data 必得同样的字节。
    否则每次导出都产生 diff，消费方的 `graph_version` pin 等于失效。
-2. **graph_version**：内容 SHA-256 前 16 位，覆盖全部内容但不含版本字段本身。
-   消费方 pin 它，就能回答「我现在用的是哪一版图谱」。
-3. **ID 只增不删**：`contract/ids.lock.json` 冻结节点 id / 术语词 / 公式键。
+2. **schema**：整数主版本（当前 `SCHEMA = 1`）。删字段 / 改字段名 / 改类型或语义 /
+   改例题列序等破坏性变更才 +1；新增可选字段不增。消费方读到未知 schema 应拒绝解析
+   （见 contract/README.md 四条规则）。
+3. **graph_version**：内容 SHA-256 前 16 位，覆盖全部内容但不含版本字段本身。
+   它是内容哈希、**不表达兼容性**：不要比较大小或判断能否互读，兼容性只看 schema；
+   消费方 pin 它，回答的是「我现在用的是哪一版图谱」。
+4. **ID 只增不删**：`contract/ids.lock.json` 冻结节点 id / 术语词 / 公式键。
    删 id 等于把别人的深链和映射表打断，必须显式改名 + 留 alias，不能静默删。
    守卫在两处：导出时（`gone` 且无 `--allow-drop` → 拒绝写入），以及 `--check`
    时（`gone` → 退出 1）。只守 `--check` 是无效的——导出时锁已被重写，`gone`
@@ -47,7 +51,7 @@ GRAPH = os.path.join(OUT, 'atlas-graph.json')
 LOCK = os.path.join(OUT, 'ids.lock.json')
 EXAMPLES = os.path.join(OUT, 'atlas-examples.json')
 
-SCHEMA = 1
+SCHEMA = 1  # 整数主版本：删字段/改语义/改列序等破坏性变更才 +1；未知版本消费方应拒绝
 
 # 例题在文件里的列顺序。用数组而不是对象：957 条 × 5 个键名重复，
 # 单是键名就要多花 40 KB，而消费方只会按下标取。
@@ -411,6 +415,13 @@ def main(argv=None):
                              '改了 build/data 就重跑：python build/export_graph.py')
         if not prev:
             raise SystemExit('!! 缺 contract/ids.lock.json，先跑一次 export_graph.py')
+        # 锁里的 schema 是导出时的主版本：不认识的版本直接拒绝，别当旧锁继续比对
+        if prev.get('schema') != SCHEMA or prev.get('graph_version') != ver:
+            raise SystemExit(
+                '!! contract/ids.lock.json 的 schema/graph_version 与当前契约不符'
+                '（锁 %r/%s，当前 %r/%s）。\n'
+                '   锁文件被手改过或导出中断：请重跑 python build/export_graph.py。'
+                % (prev.get('schema'), prev.get('graph_version'), SCHEMA, ver))
         if read(EXAMPLES) != ex_text:
             raise SystemExit('!! contract/atlas-examples.json 与重算结果不一致。'
                              '例题改动后重跑：python build/export_graph.py')
