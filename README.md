@@ -138,7 +138,7 @@
 
 **手机上**：打开 [在线地址](https://ttbingo.github.io/k12-math-atlas/)，浏览器菜单里「添加到主屏幕」，之后像 App 一样点开。
 
-**电脑离线**：把仓库里 `dist/` 的四个 HTML（`index` / `primary` / `junior` / `senior`）复制到同一个文件夹，双击 `index.html`。四个文件放在一起，跨学段跳转才通；单独拷一个也能读，只是跳不出去。当前体积：`primary.html` 3264.5 KB / `junior.html` 2764.8 KB / `senior.html` 3932.9 KB / `index.html` 687.1 KB（含 3D 内核与全部内嵌数据，明细见 DEVELOPING.md）。
+**电脑离线**：把仓库里 `dist/` 的四个 HTML（`index` / `primary` / `junior` / `senior`）复制到同一个文件夹，双击 `index.html`。四个文件放在一起，跨学段跳转才通；单独拷一个也能读，只是跳不出去。当前体积：`primary.html` 3265.0 KB / `junior.html` 2765.3 KB / `senior.html` 3933.4 KB / `index.html` 687.1 KB（含 3D 内核与全部内嵌数据，明细见 DEVELOPING.md）。
 
 **查公式或术语**：四个页面都有「∑ 速查」入口，点开是独立抽屉——术语 205 条、公式 435 行，打开即全量，也可只看本学段；输入关键词或点选即看释义/条件与关联篇目，点篇目直达原文。不碰正文，手机电脑同一手感。
 

@@ -1123,12 +1123,9 @@ body.k12-proj .k12-band { position: static; }
 [data-theme="dark"] .qr-tab.is-on { color: #1C1917; }
 
 @media (max-width: 760px) {
-  /* 跨学段导航固定到底部：不占首屏高度，长文滚动到任何位置都能切换。
-     用 100vw / 100vh 锚到可视视口——三站宿主顶栏在窄屏会横向溢出把布局视口撑宽，
-     fixed 的 bottom:0 / width:100% 会落到可视区之外，必须显式按可视视口定位 */
+  /* 跨学段导航固定到底部：不占首屏高度，长文滚动到任何位置都能切换 */
   .k12-nav {
-    position: fixed; left: 0; top: calc(100vh - 55px - env(safe-area-inset-bottom, 0px));
-    bottom: auto; width: 100vw; z-index: 94;
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 94;
     border-bottom: 0; border-top: 1px solid var(--k12-line);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--k12-bg);
@@ -1142,25 +1139,11 @@ body.k12-proj .k12-band { position: static; }
   }
   .k12-nav .k12-nav-hub { margin-left: 0; }
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
-  .k12-back {
-    bottom: auto;
-    top: calc(100vh - 109px - env(safe-area-inset-bottom, 0px));
-  }
-  .k12-toast {
-    bottom: auto;
-    top: calc(100vh - 122px - env(safe-area-inset-bottom, 0px));
-  }
-  .toast {
-    bottom: auto !important;
-    top: calc(100vh - 122px - env(safe-area-inset-bottom, 0px)) !important;
-  }
+  .k12-back { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  .k12-toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }
   .k12-dr-x { width: 44px; height: 44px; min-height: 44px; }
-  .k12-drawer {
-    left: 0; right: auto; top: 0; bottom: auto;
-    width: 100vw; height: 100vh; height: 100dvh;
-    border-left: 0;
-  }
-  .k12-mask { width: 100vw; height: 100vh; height: 100dvh; }
+  .k12-drawer { width: 100%; border-left: 0; }
   .qr-search { font-size: 16px; min-height: 44px; }
   .k12-tool { min-height: 40px; }
 }
@@ -1170,6 +1153,25 @@ body.k12-proj .k12-band { position: static; }
   .k12-tool[data-tool="fs"] { display: none; }
   .k12-band { padding: 11px 12px; }
   .k12-band-head { margin-bottom: 8px; }
+
+  /* 宿主顶栏收口：三站顶栏在窄屏原本横向溢出（小学 430 / 初中 454 / 高中 556px），
+     会把移动端布局视口撑宽，fixed 底栏与返回胶囊落到可视区外。
+     这里只保留标识与高频按钮：小初藏站名（留角标），高中藏站名与进度胶囊，搜索框允许收缩 */
+  .topbar { padding-left: 10px; padding-right: 10px; gap: 4px; }
+  .topbar .brand { flex-shrink: 0; }
+  .topbar .brand > span:not(.brand-mark):not(.brand-badge) { display: none; }
+  .topbar .prog-pill { display: none; }
+  .topbar .search-wrap { min-width: 0; }
+  .topbar .search-input { font-size: 16px; }
+  .topbar .icon-btn { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+  .topbar .pill-btn { height: 40px; padding: 0 10px; }
+  .topbar .mode-btn { min-height: 36px; }
+}
+@media (max-width: 380px) {
+  .topbar { padding-left: 8px; padding-right: 8px; }
+  .topbar .topbar-spacer { min-width: 0; }
+  .topbar .mode-switch { padding: 2px; gap: 0; }
+  .topbar .mode-btn { padding: 4px 6px; font-size: 11.5px; }
 }
 </style>
 <style id="k12-3d-css">
