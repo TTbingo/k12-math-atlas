@@ -14,6 +14,7 @@
 import io, os, re, sys, json
 from collections import Counter
 from host_fixes import apply_host_fixes
+import math_quality
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -865,6 +866,7 @@ def main(argv):
         corpus, _ = build_corpus(k12)
         aux, quickref, mif, res, models, assets = load_inputs(k12, corpus)
         fails, notes = check_outputs(k12, corpus)
+        fails += math_quality.check()
         lab_fails, lab_note = check_lab_maps(k12)
         fails += lab_fails
         fails += check_quickref(quickref, {'%s:%s' % (it['st'], it['id']) for it in k12['items']})
@@ -929,6 +931,7 @@ def main(argv):
         import gen_sizes
         gen_sizes.write()
         fails, notes = check_outputs(k12, corpus)
+        fails += math_quality.check()
         lab_fails, lab_note = check_lab_maps(k12)
         fails += lab_fails
         notes.append(lab_note)

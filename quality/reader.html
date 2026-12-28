@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>数学图谱 · 内容逐项审定</title>
+<style>
+/*MATH*/
+*{box-sizing:border-box}
+body{background:#f4f4ef;color:#192f32;max-width:1380px;margin:auto;padding:3vw;font:16px/1.75 system-ui,sans-serif}
+h1,h2{font-family:serif;line-height:1.4;margin:.4em 0}
+header b,small{color:#156960;letter-spacing:.06em}
+header p,footer{color:#55686b;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+input,select,button{font:inherit;color:inherit;background:white;border:1px solid #ccd6d2;padding:8px;border-radius:7px;min-width:0}
+input{flex:1 0 180px}main{display:grid;grid-template-columns:32% 1fr;gap:16px}
+aside,article{height:68vh;overflow:auto;background:white;border-radius:12px}
+article{padding:clamp(15px,3vw,40px);overflow-wrap:anywhere}
+button{width:100%;cursor:pointer;display:block;text-align:left;border:0;border-bottom:1px solid #dee4df;border-radius:0;padding:13px 18px}
+button[aria-current=true],button:hover{background:#dcefe9}
+button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#526266}
+section{margin:18px 0;padding:16px;background:#e2f4ec;border-left:4px solid #16766a}
+.warn{color:#8b3917;background:#fff1e3;border-color:#c86936}
+img{width:100%;display:block}figure{margin:15px 0}td,th{padding:4px;border:1px solid #ddd}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15}.fn{border-bottom:1px solid}.m-crows{display:flex;flex-direction:column}
+@media(max-width:760px){main{display:block}aside{height:23vh}article{height:auto;margin-top:12px}select{font-size:14px}}
+</style>
+<header><b>K–12　/　数学图谱</b><h1>数学内容逐项审定</h1>
+<strong id="totals"></strong>
+<p>AI 分学段审查，尚未经教师签审。需修订包括条件不全、推导或图示问题、表述歧义等。下方保留原文，审查意见未写入教材。</p></header>
+<nav>
+<select aria-label="学段"><option value="">全部学段</option><option value="P">小学</option><option value="J">初中</option><option value="S">高中</option></select>
+<select aria-label="类型"><option value="">全部类型</option><option value="E">例题</option><option value="F">配图</option></select>
+<select aria-label="结论"><option>需修订</option><option>通过</option><option>待复核</option><option value="">全部结论</option></select>
+<input type="search" aria-label="检索" placeholder="检索编号、章节、原题或审查依据">
+<b id="count" aria-live="polite"></b></nav>
+<main><aside></aside><article></article></main>
+<script>
+const rows=/*DATA*/;
+const get=s=>document.querySelector(s), list=get('aside'), detail=get('article');
+const [stage,kind,status]=document.querySelectorAll('select');
+const media=new Map(rows.filter(r=>r.image).map(r=>[r.ref,r]));
+const total=f=>rows.filter(f).length;
+get('#totals').textContent='例题 '+total(r=>!r.image)+'　配图 '+media.size+'　｜　通过 '+total(r=>r.status==='通过')+'　需修订 '+total(r=>r.status==='需修订')+'　待复核 '+total(r=>r.status==='待复核');
+function add(parent,tag,text){
+ const node=document.createElement(tag);
+ node.textContent=text;parent.append(node);return node;
+}
+function picture(parent,r){
+ const img=add(parent,'img','');
+ img.alt=r.data.a||r.id;img.src='data:image/svg+xml;base64,'+r.image;
+ parent.prepend(img);
+}
+function original(r,html){
+ const t=document.createElement('template');
+ t.innerHTML=html;
+ for(const el of t.content.querySelectorAll('*')){
+  if(!/^(P|STRONG|SUP|SUB|SPAN|UL|OL|LI|DIV|TABLE|THEAD|TBODY|TR|TD|TH|BR|FIGURE|FIGCAPTION|EM|B|I|H[1-6])$/.test(el.tagName)){
+   el.replaceWith(el.textContent);continue;
+  }
+  for(const attr of el.getAttributeNames()){
+   if(!['class','data-svg','colspan','rowspan'].includes(attr))el.removeAttribute(attr);
+  }
+  if(el.dataset.svg){
+   const fig=media.get(r.ref.split('/E/')[0]+'/F/'+el.dataset.svg);
+   if(fig){picture(el,fig);add(el,'small',fig.id+' · '+fig.status)}
+  }
+ }
+ detail.append(t.content);
+}
+function show(r,button){
+ list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+ button.setAttribute('aria-current','true');
+ detail.replaceChildren();
+ add(detail,'small',r.id+'　/　'+(r.image?'配图':'例题'));
+ add(detail,'h2',r.title);
+ const box=add(detail,'section','');
+ if(r.status!=='通过')box.className='warn';
+ add(box,'b',r.status);add(box,'div',r.evidence);
+ const d=r.data;
+ if(r.image)picture(detail,r);
+ for(const [key,label] of Object.entries({body:'原题与解答',sc:'场景',cx:'背景',q:'题目',so:'解答',an:'答案',c:'图注',a:'替代文本'})){
+  if(d[key]){add(detail,'small',label);original(r,'<div>'+d[key]+'</div>')}
+ }
+ add(detail,'hr','');add(detail,'footer',r.ref+' · SHA-256 '+r.sha256);
+ detail.scrollTop=0;
+}
+for(const r of rows)r.search=[r.id,r.title,r.ref,r.evidence,...Object.values(r.data)].join(' ').toLowerCase();
+function refresh(){
+ const q=get('input').value.trim().toLowerCase();
+ const results=rows.filter(r=>(!stage.value||stage.value===r.id[0])&&(!kind.value||kind.value===r.id[2])&&(!status.value||status.value===r.status)&&(/^[pjs]-[ef][0-9]{3}$/.test(q)?r.id.toLowerCase()===q:r.search.includes(q)));
+ get('#count').textContent=results.length+' 项';list.replaceChildren();
+ for(const r of results){
+  const btn=add(list,'button','');
+  add(btn,'small',r.id+' · '+r.status);add(btn,'div',r.title);add(btn,'span',r.evidence);
+  btn.onclick=()=>show(r,btn);
+ }
+ list.scrollTop=0;
+ if(results.length)list.firstChild.click();
+ else detail.textContent='没有匹配项，请检查筛选条件。';
+}
+get('nav').oninput=refresh;
+refresh();
+</script></html>

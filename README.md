@@ -174,6 +174,8 @@
 
 ## 开发者
 
+[数学内容质量保障与逐项审定记录](quality/README.md) 包含例题、配图的审查依据和离线报告生成方法。
+
 目录结构、构建命令、发布流程、注入点、校验项、数据层全表都在 **[DEVELOPING.md](DEVELOPING.md)**。
 日常只需一条命令：`python build/build.py`。
 
