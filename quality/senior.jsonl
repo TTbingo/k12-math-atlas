@@ -70,7 +70,7 @@
 {"id": "S-E070", "ref": "s:hs-08/E/10", "sha256": "ea2c23c25d96805f636ea236265c2a8021e52197b7ff465886b0fa6d33739971", "status": "通过", "evidence": "2+3/(x−1)不取2，限制后取[3,5]。"}
 {"id": "S-E071", "ref": "s:hs-08/E/11", "sha256": "9d64235b5e174c20d5a82a70bb3dd8af122bf5afc53b7d898223cc1ea3a0adcd", "status": "通过", "evidence": "复合表分别为1,3,2和2,1,3，仅2满足。"}
 {"id": "S-E072", "ref": "s:hs-08/E/12", "sha256": "c6f04a2047089ffaa59402565f10579991777179976713effff00477342c3c02", "status": "通过", "evidence": "k²=4且(k+1)b=3，得(2,1)、(−2,−3)。"}
-{"id": "S-E073", "ref": "s:hs-08/E/13", "sha256": "33c2e57a14af999dfcfeb3db0d788e7e0a7238c1366d4d02bccfa0f2b50b1bb1", "status": "需修订", "evidence": "题设仅确定t≥1时f(t)=t²−1。易错提示误称f只能在此有定义，例如定义于R的f(t)=t²−1同样满足。"}
+{"id": "S-E073", "ref": "s:hs-08/E/13", "sha256": "ff555c5f386835edcdf96ded349c715012efd6cf15eefdc2f7637a0392deb8c0", "status": "通过", "evidence": "题设仅确定 t≥1 时 f(t)=t²−1；定义于 R 的同式函数同样满足，不能断言 f 只能在 x≥1 有定义；易错提示已改为「只能确定 x≥1 上的解析式」。"}
 {"id": "S-E074", "ref": "s:hs-08/E/14", "sha256": "a25d0c79f233f387ac7261d7c6ac074a6545928b3715102575edeca4cf0d4a5f", "status": "通过", "evidence": "与倒数式联立，3f(x)=6x−3/x。"}
 {"id": "S-E075", "ref": "s:hs-08/E/15", "sha256": "4dad4509626ada69b8f3a8e693b084ee229db81311c5f547b196b96e62371730", "status": "通过", "evidence": "(x−1)²=4±m，按负、零、(0,4)、4、>4分别0、2、4、3、2根。"}
 {"id": "S-E076", "ref": "s:hs-08/E/16", "sha256": "769be91f5aba7cd827a7b0f4b637f13ffbbc525d31921e22262aae2974cb7ce0", "status": "通过", "evidence": "依共享分段式值为−1、9/4、−1。"}
@@ -183,7 +183,7 @@
 {"id": "S-E183", "ref": "s:hs-14/E/18", "sha256": "2911dad90ebe6acdaa363ab7d4695fe613d7a1862213aa8de08a44ae8d17586d", "status": "通过", "evidence": "平方相加得sin²B=1/4，钝B迫使钝A故排除，角45°、30°、105°。"}
 {"id": "S-E184", "ref": "s:hs-15/E/1", "sha256": "3b133b76555675d0499c7e51ca9499f84dd72473312c9cf73869e8ea929abf35", "status": "通过", "evidence": "五值1,2,1,0,1，覆盖[0,2]。"}
 {"id": "S-E185", "ref": "s:hs-15/E/2", "sha256": "b9b3729e2e35d4fd0ad53893ecdd8485ce7cde9ec9daa70d73f9230ec793dee9", "status": "通过", "evidence": "单位圆弧[π/6,5π/6]按2π平移。"}
-{"id": "S-E186", "ref": "s:hs-15/E/3", "sha256": "21638b6cc4c1528ed40441498756a36260d3062645a0e074bd0a796eb109d102", "status": "需修订", "evidence": "三根正确，第二正半波仅证至少两根。设g=sinx−lgx，在[2π,13π/6]与[17π/6,3π]上sinx≤1/2<lgx，中段g″=−sinx+1/(x²ln10)<0且中点为正，故恰两根，加首波一根共三。lg曲线误称直线。"}
+{"id": "S-E186", "ref": "s:hs-15/E/3", "sha256": "57235ade443ac5fed8321e8b2f15e824769088d232c5d0a11780d561759c0121", "status": "通过", "evidence": "令 g=sin x−lg x：在 [2π,13π/6] 与 [17π/6,3π] 上 sin x≤1/2<lg x；中段 g″=−sin x+1/(x²ln10)<0 严格凹，g(5π/2)≈0.105>0，故恰两根，加首波一根共 3 根；已改「与直线相交」为「与对数曲线相交」。"}
 {"id": "S-E187", "ref": "s:hs-15/E/4", "sha256": "3b3974f0da4e14291b0e4c6b603ad9ee4252fbafb3856d215f200f5b1466cc75", "status": "通过", "evidence": "前两式相位增2π需4π、π；第三式π为周期且相邻零点间隔π，排除更小正周期。"}
 {"id": "S-E188", "ref": "s:hs-15/E/5", "sha256": "21d2e5abbea26e5c43a166de57bf5cad1a1b1a8345b12c83b55cbb7360d2305e", "status": "通过", "evidence": "相位[−π/2,π/2]逆像[−5π/3,π/3]。"}
 {"id": "S-E189", "ref": "s:hs-15/E/6", "sha256": "390ada696cc31fcab2308f126e294b6ec3885f6b142beb4656f8c942fa95a554", "status": "通过", "evidence": "正弦增，余弦化3π/5与π/4，分别>、<。"}
@@ -243,7 +243,7 @@
 {"id": "S-E243", "ref": "s:hs-19/E/7", "sha256": "0f857aabdc0fec22267cb85aea682026114faff6173ab308c7cd598442eb0be4", "status": "通过", "evidence": "AB与BC夹角120°，点积4cos120°=−2；AD·AB=AD²=3。"}
 {"id": "S-E244", "ref": "s:hs-19/E/8", "sha256": "bc998cec2e594acb2320fab1db08ddf0960aef6d236b241aa7469bed41d28458", "status": "通过", "evidence": "点积2+2t，0≤t≤2得[2,6]。"}
 {"id": "S-E245", "ref": "s:hs-19/E/9", "sha256": "39a72746b4d3288f727b84f61f2857f591f15f53fea85f4d0771b6a47d40818a", "status": "通过", "evidence": "投影系数(2−3)/2=−1/2反向。"}
-{"id": "S-E246", "ref": "s:hs-19/E/10", "sha256": "d4afbe1a4fc3805543a9a061ad3d5fef88b0693bd5d960bc9fcda8b9072e878d", "status": "需修订", "evidence": "若∠ABC=90°，O=N，直线ON未定义。改由OA²=OB²=OC²推出AO·AB=8，AO·AC=18，故AO·BC=10。"}
+{"id": "S-E246", "ref": "s:hs-19/E/10", "sha256": "de24c752c06a70389f73b175907e75d5442181cfb6a61cec144ad59e6307f19c", "status": "通过", "evidence": "由 |OA|²=|OB|²=|OC|²，展开 |AB−AO|²=|AO|² 得 AO·AB=|AB|²/2=8，同理 AO·AC=|AC|²/2=18，故 AO·BC=10；∠ABC=90° 时 O=N 仍成立，已删去对 ON 方向的依赖并同步图注。"}
 {"id": "S-E247", "ref": "s:hs-19/E/11", "sha256": "86b3fcb4b6ab7dc2bc930603e3a7bfaaf5bacf7baa24459f504a7b0f8f88268f", "status": "通过", "evidence": "余弦5/√50，夹角π/4。"}
 {"id": "S-E248", "ref": "s:hs-19/E/12", "sha256": "f7fa29971a079481e6a21e5bc1930b4a491de82152e7601152cc604554da5f8d", "status": "通过", "evidence": "10(k−3)−4(2k+2)=0得19。"}
 {"id": "S-E249", "ref": "s:hs-19/E/13", "sha256": "b52626b6b909189f1185a929cfb9c1980bf4df860bd6525412cce3d371fc72c2", "status": "通过", "evidence": "点积−1，模方4+4+4=12。"}
@@ -507,7 +507,7 @@
 {"id": "S-E507", "ref": "s:hs-37/E/5", "sha256": "a9ecac452a46550715788b2dedef2f96adab763bda68d3e00fc2797482f37660", "status": "通过", "evidence": "纵半轴5横半轴4，焦半距3，轴长10与8。"}
 {"id": "S-E508", "ref": "s:hs-37/E/6", "sha256": "0e5a44a665710f0c857f88c265ff8e605e23eba57e47f270c5d3110807dca512", "status": "通过", "evidence": "横半轴2，纵半轴可为1或4。"}
 {"id": "S-E509", "ref": "s:hs-37/E/7", "sha256": "db2d3d6d8466a0d1d7da8a6c177ee5518f1e20f2006f0094fa18b70c9b3c246c", "status": "通过", "evidence": "距平方3(x−4/3)²/4+2/3，最小距√(2/3)，最大3。"}
-{"id": "S-E510", "ref": "s:hs-37/E/8", "sha256": "3018fd7ab5097b51030d2144009da755814f1445522e97508a07eebaa77d0eb8", "status": "需修订", "evidence": "x轴这一过心直线使四点共线，不能一概称平行四边形。用中心对称直接得和8，非退化时面积上界4√3。"}
+{"id": "S-E510", "ref": "s:hs-37/E/8", "sha256": "91241b868b09e6415b7f1277a2c5658aea397dab4f26cdf4553a5c6e0615b821", "status": "通过", "evidence": "中心对称把 BF 映到 AF′，得 |BF|=|AF′|，故 |AF|+|BF|=2a=8；过心直线为 x 轴时四点共线退化，已排除「一概称平行四边形」；S=c|y₀|≤4√3 不变，图注同步。"}
 {"id": "S-E511", "ref": "s:hs-37/E/9", "sha256": "73e7e5786f01aee4fde5f8370fcb5a0e6a1f5971e7b615e76c974a0ac66ff146", "status": "通过", "evidence": "a²=9,b²=5，离心率2/3。"}
 {"id": "S-E512", "ref": "s:hs-37/E/10", "sha256": "cd245b66ea136918f0b57599250e032094ef3d36d33b5c9267a615073379ea79", "status": "通过", "evidence": "b²/a=2c/√3，正根e=1/√3。"}
 {"id": "S-E513", "ref": "s:hs-37/E/11", "sha256": "832c3ebaf39da01441938a7d381342f6066ba00e2b4af94dddf53c09586aacc8", "status": "通过", "evidence": "焦点直径圆半径c，存在交点需b≤c<a，即1/√2≤e<1。"}
@@ -801,7 +801,7 @@
 {"id": "S-F175", "ref": "s:hs-19/F/dot-square.BEZPvjPX_ZAgoeo.svg", "sha256": "5aad2677c7c948b03e02f32ff6a89408acfe6c7ac4460dc660c43ba083d99dd5", "status": "通过", "evidence": "E在上边中点(1,2)，P在右边x=2，0≤t≤2"}
 {"id": "S-F176", "ref": "s:hs-19/F/dot-projection-acute.CtFYurK1_1nk186.svg", "sha256": "0a045f58cd9a9e8b38f20d0716ef6bdf059d2e270242fd418914027b9d4cb8ee", "status": "通过", "evidence": "锐角数量投影正，垂足在b正向一侧"}
 {"id": "S-F177", "ref": "s:hs-19/F/dot-projection-obtuse.gS_tBzTR_Z21ijRD.svg", "sha256": "00e761ebaba664c025f0745084ccc729fa4fcf8065c44ff088301533a08f42b5", "status": "通过", "evidence": "钝角余弦为负，投影箭头反向"}
-{"id": "S-F178", "ref": "s:hs-19/F/dot-circumcenter.D7uI9p-p_Tvt2d.svg", "sha256": "854701c6ee05d090a70ce529ff53e00ff2474bc3d1fc7cc4b35d7811df6510d1", "status": "通过", "evidence": "圆心到弦的垂线平分弦，投影长度AB/2"}
+{"id": "S-F178", "ref": "s:hs-19/F/dot-circumcenter.D7uI9p-p_Tvt2d.svg", "sha256": "d208dae4ca776a7acd872b8909e6022bcd20c51c85ef227ce3ade4e7c6362029", "status": "通过", "evidence": "对应 S-E246 配图图注随例题独立复算更新：由 |OA|=|OB|=|OC| 得 AO·AB=|AB|²/2=8，不依赖 ON 方向；图注指纹同步。"}
 {"id": "S-F179", "ref": "s:hs-19/F/dot-angle-flow.DxwOBsSb_rEBOz.svg", "sha256": "998fef20e228f630a51b32fa68dce4507d606d8d6c81a52e76fee51cc160b3e9", "status": "通过", "evidence": "点积判正负后排除平行的0°与180°，流程完整"}
 {"id": "S-F180", "ref": "s:hs-19/F/dot-rhombus.D0WN8-_I_Z1oX3tb.svg", "sha256": "1199fa3cde322d53b3ae8314c1925e38f142bdf727e313b006407a6b85322a17", "status": "通过", "evidence": "两单位向量夹120°，和的模平方2+2cos120°=1"}
 {"id": "S-F181", "ref": "s:hs-19/F/dot-parallelogram.2z4V-mb3_Z21rwSz.svg", "sha256": "c483f0830554568929baeb6765f5a06cf309fed79ea44401e858fdfb7f67cd10", "status": "通过", "evidence": "底边向量减斜边向量沿绿箭头，和沿红箭头"}
@@ -1013,7 +1013,7 @@
 {"id": "S-F387", "ref": "s:hs-37/F/ell-focal-triangle.Bfyy7viU_Z1SUfvV.svg", "sha256": "72f422e965b53c391204ca20cf88453839c733e91b4ae60c8153b10a80325d2f", "status": "通过", "evidence": "m+n=2a且底边2c，图上两斜边和约268，与长轴相等。"}
 {"id": "S-F388", "ref": "s:hs-37/F/ell-properties.BHEqoZ-__1FbzYw.svg", "sha256": "2bd2f262380464607580932c530d340c0acc4214e255b0a2275db664ab857da7", "status": "通过", "evidence": "a=5、b=3得c=4，三角形两直角边3、4，斜边5。"}
 {"id": "S-F389", "ref": "s:hs-37/F/ell-dist-range.B5Arux2B_Z2bCBmq.svg", "sha256": "18ba36bd995ce15fd358ba20348baa9fc599124abf4f394c111ad810c7f96eb3", "status": "通过", "evidence": "距离平方为3x²/4−2x+2，最小在4/3，最大在−2。"}
-{"id": "S-F390", "ref": "s:hs-37/F/ell-symmetry.jTgxfhRV_Z2gwL0I.svg", "sha256": "063241f965700d67bc372b22814af1351a85c84f841330a61cecd444ae532106", "status": "通过", "evidence": "AB与FF′中点均为O，四边形AFBF′对角线互平分，BF=AF′。"}
+{"id": "S-F390", "ref": "s:hs-37/F/ell-symmetry.jTgxfhRV_Z2gwL0I.svg", "sha256": "fda7f9aec25e9aa14e33c89115a21efa7ad861c81872fbb0c9beaab694e5f457", "status": "通过", "evidence": "对应 S-E510 配图图注随例题独立复算更新：中心对称保证 BF 与 AF′ 等长，直线与 x 轴重合时四点共线退化；图注指纹同步。"}
 {"id": "S-F391", "ref": "s:hs-37/F/ell-stretch.BINtbHyP_1ipQtN.svg", "sha256": "f095a26c45afd73793f560bc12addab2859c555000c7321296012c2d5dcc0e05", "status": "通过", "evidence": "原圆纵坐标减半即x²+4y²=16，顶点±4、±2正确。"}
 {"id": "S-F392", "ref": "s:hs-37/F/ell-ecc-flow.X5wUSTx5_sw88N.svg", "sha256": "25eef14674eea8d7450a24b95b10c682534c5f32b3fb6a006f1e30d9e5aa3cd0", "status": "通过", "evidence": "e=c/a 及消元正确；直接除以 a² 仅适用于二次齐次式，应按齐次次数归一化（二次除以 a²），并限制 0<e<1。SVG 标签与图注已更正。"}
 {"id": "S-F393", "ref": "s:hs-37/F/ell-ecc-30.CwyJ9DMl_ZKrsHf.svg", "sha256": "e617e02ef5bda795f1aa36ebf1d05c4eeba0493c62adfc28d6784a2ee2629854", "status": "通过", "evidence": "x=c代入得y=b²/a，30°所对边、斜边、邻边比1:2:√3。"}
@@ -1032,7 +1032,7 @@
 {"id": "S-F406", "ref": "s:hs-38/F/hyp-equal-axis.DnrRq2-1_Z1xgeBq.svg", "sha256": "e4eeec61956eae5cb550de4ffbf7ff5dbb8ec0a0185cf479cdd43d34f0cdc5e2", "status": "通过", "evidence": "a=b=1故c=√2，渐近线斜率积−1。"}
 {"id": "S-F407", "ref": "s:hs-38/F/hyp-focus-asym.DnCtweZe_tIcf1.svg", "sha256": "88a8a517e2e8ace3f2b3b9495d3bb05ee0712facd1ef521f077f58c9b3764f06", "status": "通过", "evidence": "F(c,0)到bx−ay=0距离bc/√(a²+b²)=b，余边a。"}
 {"id": "S-F408", "ref": "s:hs-38/F/hyp-set-equation.BCq9NpLd_wPdh5.svg", "sha256": "7a907fbf6c903a51acfcd2938b42d41c7206a43d50075c390a3be5801baec8ae", "status": "通过", "evidence": "mn<0给异号二次项，共渐近线形式λ≠0，正负决定实轴方向。"}
-{"id": "S-F409", "ref": "s:hs-38/F/hyp-map.C63GmNBA_aL1Ya.svg", "sha256": "07eba18a6b82781e24bd2da817c363e2093077be2c1f3c78307634ef645fa7dd", "status": "需修订", "evidence": "e²=1+b²/a²及焦点三角形面积正确，共渐近线方程漏λ≠0，零时退化为两直线。"}
+{"id": "S-F409", "ref": "s:hs-38/F/hyp-map.C63GmNBA_aL1Ya.svg", "sha256": "c8d6889811ea7e051af9d91466e6bf6351d56b9fb5a8cad2798a9852892a38cf", "status": "通过", "evidence": "共渐近线族 x²/a²−y²/b²=λ 在 λ=0 时退化为两条渐近线，SVG 标签已补「λ≠0」。"}
 {"id": "S-F410", "ref": "s:hs-39/F/para-definition.CSpRTK65_Zr7Yb9.svg", "sha256": "c64221148bafcec814ba4a15d0304caa0cf02ac12766a0888f08b9f06faeb9ca", "status": "通过", "evidence": "F与准线关于顶点等距，水平MN与斜线MF实长均约93像素。"}
 {"id": "S-F411", "ref": "s:hs-39/F/para-form-right.BUOeF_rT_Z27y5R9.svg", "sha256": "114e7b09b561cf8704bb7f52604c12033effcd8d2bbeeff3dfd618bd7abd2deb", "status": "通过", "evidence": "y²=2px的F(p/2,0)和x=−p/2分置顶点两侧，向右开口。"}
 {"id": "S-F412", "ref": "s:hs-39/F/para-form-left.B79tLCiZ_Z27y5R9.svg", "sha256": "e259e721258ae25d9e4922909153536eb1d4d56a03e033676b968a7025d107c8", "status": "通过", "evidence": "关于纵轴反射得F(−p/2,0)、准线x=p/2，左开口。"}
