@@ -5,13 +5,13 @@ README 只讲产品；这份文档讲怎么改、怎么发、怎么校验。
 ## 四层结构
 
 ```
-src/     三份原始 HTML 的只读副本（冻结基线，已剥掉成品包自带的融合层）
+src/     三份学段 HTML 的知识内容源（已剥掉成品包自带的融合层）
 patch/   注入模块（样式 / 运行时 / 中枢骨架与逻辑）
 build/   Python 构建管线 + 数据真相源
 dist/    产物：五份自包含 HTML，可直接发布
 ```
 
-`src/` 视为只读。要改行为，改 `patch/`；要改数据，改 `build/data/`；要换整包基线，重跑 `extract.py` + `strip_v4.py`。
+改例题、答案、图注或 SVG 走 `src/`（重建 `dist/`，不手改产物）；改宿主融合层行为走 `patch/`；改结构数据走 `build/data/`；要换整包基线，重跑 `extract.py` + `strip_v4.py`。`.gitattributes` 固定 `assets/gen.py`、`src/*.html`、`dist/*.html`、`contract/*.json` 为 LF；Windows 上 `core.autocrlf=true` 会检出 CRLF，导致 `gen.py` 哈希与纯净基线体积对账失败，须归一化 LF 并 `git add --renormalize` 刷新索引（无内容变更）。
 
 ### 宿主修正与浏览器回归
 
@@ -102,7 +102,11 @@ python build/release.py --dry-run   # 只跑本地构建与全部门禁，不碰
 python build/release.py --no-wait   # 线上核验只查一次，不等待 Pages 部署
 ```
 
-脚本会拒绝：工作区不干净、不在 `main`、构建后 `dist/` 或 `DEVELOPING.md` 出现未提交变化、任一 `--check` 失败、HEAD 未推送到 `origin/main`、`gh-pages` 出现五页 `.nojekyll` 之外的文件、线上 md5 不一致。手动推送只作兜底（脚本不可用时）：
+脚本会拒绝：工作区不干净、不在 `main`、构建后 `dist/` 或 `DEVELOPING.md` 出现未提交变化、任一 `--check` 失败、HEAD 未推送到 `origin/main`、`gh-pages` 出现五页 `.nojekyll` 之外的文件、线上 md5 不一致。
+
+**三端同步**：`main` + `gh-pages` + `workbuddy.host` 必须对齐。备用线路用 `workbuddy_sites_deploy` 重发 `dist/`（`entryHtml=index.html`、`language=static`，沿用 appId `wbapp_Js08pT7Mi1Rqz29VGF5gq8` 与分享码 `K5PTXXUQ3N`），随后 `python build/verify_live.py --no-wait` 核验双端五页 md5 与本地逐字节一致。发布同意不跨轮次，只有用户当轮明确要求同步/发布时才覆盖线上链接。
+
+手动推送只作兜底（脚本不可用时；若远端 `gh-pages` 已有他人提交，改为基于 `origin/gh-pages` 增量提交，勿 force 覆盖）：
 
 `gh-pages` 用独立目录推送，不经 `main` 分支，也不碰工作区：
 
@@ -302,7 +306,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
 - **字段类型快照（审查 A1）**：`contract/field-types.json` 记录契约各组字段的 `types` / `optional`；删字段、改类型、改可选性属破坏性变更，`SCHEMA` 未 +1 时 `export_graph.py` 拒绝写出、`--check` 判红；新增可选字段无需升版，重跑导出更新快照即可。
 - **契约版本语义（R12）**：`schema` 是整数主版本（当前 1），删字段 / 改语义 / 改列序等破坏性变更才 +1，新增可选字段不增；`graph_version` 是内容哈希、不表达兼容性，兼容性只看 `schema`。`contract/README.md` 必须写全契约 JSON 实际出现的每个字段——`check_copy.py` 逐键核对（少写一个即判红）、`schema` 主版本写错或三份文件不一致也判红；`export_graph.py --check` 时锁文件的 `schema`/`graph_version` 与当前不符同样拒绝。
-- **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（426.0 KB）的 90%，
+- **例题单独一份**（`atlas-examples.json`，957 道小初）：396.0 KB，是主契约（426.0 KB）的 93%，
   合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，
   例题增删不改 `graph_version`。**高中例题不导出**——它们在第三方正文里，
   只能链过去，`--check` 会同时比对这份文件。
@@ -351,4 +355,4 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
 
 ## 数学内容变更
 
-完整构建及 `--check` 会校验[逐项审定记录](quality/README.md)。修改例题、解答、图注或 SVG 后，须对出现变化的条目复审。运行 `python build/math_quality.py --strict` 可另行检查是否已消除全部未通过项。
+完整构建及 `--check` 会校验[逐项审定记录](quality/README.md)。修改例题、解答、图注或 SVG 后，须先独立复算、只更新对应条目的 `ref`/`sha256`/`status`/`evidence`，不得批量沿用旧指纹或整表置「通过」；关联例题内嵌配图变化时同步该例题指纹。`python build/math_quality.py --strict` 要求 2279 条全部「通过」（2026-12-28 `aff04c8` 起为全绿）。
