@@ -45,4 +45,4 @@ python build/math_quality.py --strict
 - 答案/条件硬错：P-E001、P-E050、P-E253、P-E596、P-E649、J-E038、J-E180、J-E230、J-E250、S-E550、S-E551、S-E624、S-E625；
 - 图示与图注：P-F070、P-F108、J-F030、J-F034、J-F066、S-F032、S-E047、S-F424、S-F428。
 
-当前台账 2279 条：`通过` 2023、`需修订` 256（B/C/D 档仍待后续批次与教师签审）。`python build/math_quality.py --strict` 在全部修订清零前仍会返回非零，属预期。
+首轮修复批次结束时，台账中 2,023 项通过，256 项需修订。随后完成余下批次，并补正 S-F095 的对数比较条件、S-F490 的检验结论及 S-E410 的单侧差商。当前状态统计由 `python build/math_quality.py` 读取台账生成。

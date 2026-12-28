@@ -407,7 +407,7 @@
 {"id": "S-E407", "ref": "s:hs-30/E/6", "sha256": "d1055c7e5fcd7f83c41b2f0df8cd0d2e2848018ef335f3f8dd0c37c7d20bf77f", "status": "通过", "evidence": "斜率3−2=1，过(1,−1)得y=x−2。"}
 {"id": "S-E408", "ref": "s:hs-30/E/7", "sha256": "bdd0f22dc020df8e927de43f3054ba14efcc1a6d38d832f300ee44a3801f4420", "status": "通过", "evidence": "切点横坐标满足(t−1)²(2t+1)=0，两斜率3与3/4。"}
 {"id": "S-E409", "ref": "s:hs-30/E/8", "sha256": "83fcd59de8def8683e50fc191809f9ad2ee13dfcc5f67fb91dbd09ea95eb8e7e", "status": "通过", "evidence": "a+b=−2，3a+b=2，得2、−4。"}
-{"id": "S-E410", "ref": "s:hs-30/E/9", "sha256": "5fdc5c7cb365f97b2ea4b22ef0398fefe231686f62247c30d3d81b93c47e5f8c", "status": "通过", "evidence": "(1) y=x^(5/2) 定义域 x≥0，0 处只有右导数；(2) y=x⁻³ 定义域 x≠0；(3) y=x^(2/3) 在 0 有定义但导数趋于 +∞ 不可导，求导式在 x≠0 成立。解析已补三式定义域与 0 处口径。"}
+{"id": "S-E410", "ref": "s:hs-30/E/9", "sha256": "fe0111b5dd976fd5814e57c73c58d579f7841961ac14590e0f2af020d0350db2", "status": "通过", "evidence": "x^(5/2) 在 0 的右差商 h^(3/2)→0。|x|^(2/3) 在 0 的差商为 sgn(h)|h|^(-1/3)，左侧趋于 −∞，右侧趋于 +∞，两侧均无有限导数。"}
 {"id": "S-E411", "ref": "s:hs-30/E/10", "sha256": "359aa6951d5e17e0a904053ea50c67da5f14beecaced760aff8003fb90c6db47", "status": "通过", "evidence": "在1处分别为2ln2、1/ln3。"}
 {"id": "S-E412", "ref": "s:hs-30/E/11", "sha256": "15319df6f6aeb108b180e714497a73dbaedcde24a6d872e1a4359ecea92a57ff", "status": "通过", "evidence": "斜率1/2，截距√3/2−π/6。"}
 {"id": "S-E413", "ref": "s:hs-30/E/12", "sha256": "ba5ef0134f5f721e8f793bbdf0ddb5031fe0436c1ac2d95b6f43fbf980846e2c", "status": "通过", "evidence": "B正确，其他应为0、3ˣln3、−sinx。"}
@@ -718,7 +718,7 @@
 {"id": "S-F092", "ref": "s:hs-12/F/log-scale.CgjL6HAI_Z2GTv9.svg", "sha256": "d21fbbb7dd5d9718674ec0f6465883f6e17068f4a93852a4692c244003f5c450", "status": "通过", "evidence": "lg20−lg2=1，红点间距等于一个十倍刻度"}
 {"id": "S-F093", "ref": "s:hs-12/F/log-graphs.D5nj4cHL_lze7H.svg", "sha256": "3913d9cedcdfc850dae91305494bd2e5a1b84396d4e80c061fadfe56d9342073", "status": "通过", "evidence": "底2和1/2的对数互为相反数，共过(1,0)"}
 {"id": "S-F094", "ref": "s:hs-12/F/log-bases.DfwfGnMo_9W4F7.svg", "sha256": "0ec2ea64897efea202e9665210044e738ee7ac0165c75d4385c58328935b5cb2", "status": "通过", "evidence": "logₐa=1，四交点横坐标与底数顺序一致"}
-{"id": "S-F095", "ref": "s:hs-12/F/log-compare-flow.ZkBrmKhy_sqi1i.svg", "sha256": "383f2f1e8bc28e1a6751edc00436dc0582400cc67edb979c7409c0b26c3b9dd3", "status": "通过", "evidence": "底数不同时「底数大的图像低」仅当真数同在 1 的同一侧成立（真数>1 时底数大图低，0<真数<1 时反之）；跨 1 时 log₂2=1>log₀.₅2=−1。SVG 标签、底部提示与图注已更正。"}
+{"id": "S-F095", "ref": "s:hs-12/F/log-compare-flow.ZkBrmKhy_sqi1i.svg", "sha256": "ac22fe4ae0fb4418d30adf77209025486f4d705124f4401bc03523c9afa775b1", "status": "通过", "evidence": "同一真数 x>0 时，以 u=ln a 表示 log_a x=ln x/u。在 u 的正、负半轴上分别单调，x>1 时随 a 递减，0<x<1 时递增，x=1 时恒为 0。底数分居 1 两侧时可先比较符号。SVG 节点、反例与图注一致。"}
 {"id": "S-F096", "ref": "s:hs-12/F/log-compare-bases.DgT2fIEY_20Q9X6.svg", "sha256": "2dd9664312e8711e15a8bbca48e53dbf516dc0af6fa61e164fda5eedc59482ff", "status": "通过", "evidence": "三底均大于1，x=2时依次log₃2>log₅2>log₇2"}
 {"id": "S-F097", "ref": "s:hs-12/F/log-ineq.CShb2Rh-_1GkeVo.svg", "sha256": "92fdc42ecec37b039210c256af64a34e417f841d4b69a7d899f213dd0f3ad0b4", "status": "通过", "evidence": "0<x−1<2，所以1<x<3，两端开"}
 {"id": "S-F098", "ref": "s:hs-12/F/log-fixed.Dw7aq31B_ZULKc2.svg", "sha256": "ce3f9636355ff482e93da9202a69d35448955740e3459181c067d80c579ba2fc", "status": "通过", "evidence": "x=−1时真数1，三图均经(−1,−1)"}
@@ -1113,6 +1113,6 @@
 {"id": "S-F487", "ref": "s:hs-46/F/pair-residual-plot.CdaG5kZG_2gu1Ej.svg", "sha256": "75dadd4fd5054d66d664475b3a534c3b3b052a07f16875450f82fe45727ccad0", "status": "通过", "evidence": "残差0.8、−0.1、−1、−0.9、1.2，和为0，两端为正而中间为负。"}
 {"id": "S-F488", "ref": "s:hs-46/F/pair-exp-linearize.B9SdaZy-_Z1t6jlR.svg", "sha256": "3cdd6cf2ff8f43097036fb5b6f7022161bfea960526a73d83893b1bbcc76cd0b", "status": "通过", "evidence": "x=1至5的拟合对数值1、1.5、2、2.5、3均接近图示数据，反变换得指数函数。"}
 {"id": "S-F489", "ref": "s:hs-46/F/pair-ls-residual.DV91ZEZt_LBHs6.svg", "sha256": "470e748796566d3394f3e68d9e038cdacc6b36eee9d0ff48895b148a4c9f0296", "status": "通过", "evidence": "中心(3,5)，斜率19/10，截距−0.7，残差平方和0.64+0.01+1+0.81+1.44=3.9。"}
-{"id": "S-F490", "ref": "s:hs-46/F/pair-test-steps.BbMJl8Wf_uXpDs.svg", "sha256": "790212ac3091fafcc3e353841071d4b24ffd985933af3cbc56abe386aab16d48", "status": "通过", "evidence": "图中两节点措辞与人教 A 版选择性必修第三册 8.3.2 教材原文一致（χ²≥xα 推断 H₀ 不成立、犯错误的概率不超过 α；χ²<xα 没有充分证据推断 H₀ 不成立、可以认为独立），审定意见与教材口径不符，节点文字保留；图注已补「未拒绝 H₀ 只说明本次数据证据不足，不等于证明独立」，图注指纹同步。"}
+{"id": "S-F490", "ref": "s:hs-46/F/pair-test-steps.BbMJl8Wf_uXpDs.svg", "sha256": "f82737270aa500005e1e80aaa8a23502c21f1decd0119477e4b42d786dcbf981", "status": "通过", "evidence": "在 H₀ 成立时，按 α 选临界值来控制名义第一类错误率。观察值达到临界值则拒绝 H₀，低于临界值则证据不足、未拒绝 H₀。流程两分支与图注口径一致。"}
 {"id": "S-F491", "ref": "s:hs-46/F/pair-stacked-bar.BUqYINsa_Z2spGJz.svg", "sha256": "a3056dd91873d71200e894ad444373cfc247b33bda66e5d100113e7e93f2b573", "status": "通过", "evidence": "两柱60%+40%与35%+65%均100%，近视率相差25个百分点。"}
 {"id": "S-F492", "ref": "s:hs-46/F/pair-map.C5KJcbyP_2k5snm.svg", "sha256": "d3a1a700884b502fb6c2621c31c16bc8912662d909d481956de7fbaa61b39037", "status": "通过", "evidence": "散点图与r检验线性趋势，回归残差检查拟合，分类数据列联表用χ²检验独立性。"}
