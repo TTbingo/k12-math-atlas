@@ -2888,7 +2888,17 @@ function drawAverageLab() {
 
 function drawTreeLab() {
   const kind = STATE.trKind, L = STATE.trLen, g = STATE.trGap;
-  const segs = Math.max(1, Math.round(L / g));
+  if (L % g !== 0) {
+    document.getElementById('l-trl').textContent = L + ' 米';
+    document.getElementById('l-trg').textContent = g + ' 米';
+    svgHelper('lab-svg')('text', { x: 320, y: 100, 'text-anchor': 'middle',
+      fill: 'var(--title)', 'font-size': 22 }).textContent =
+      L + ' 米 = ' + Math.floor(L / g) + ' × ' + g + ' 米 + ' + (L % g) + ' 米';
+    document.getElementById('lab-out').textContent =
+      '总长不能按当前间距等分，请调整总长或间距后再计算棵数。';
+    return;
+  }
+  const segs = L / g;
   const trees = kind === 'both' ? segs + 1 : kind === 'none' ? Math.max(0, segs - 1) : segs;
   document.getElementById('l-trl').textContent = `${L} 米`;
   document.getElementById('l-trg').textContent = `${g} 米`;
@@ -3939,10 +3949,29 @@ document.addEventListener('DOMContentLoaded', () => {
     reader.onload = () => {
       try {
         const obj = JSON.parse(String(reader.result || '{}'));
-        const p = obj.progress && typeof obj.progress === 'object' ? obj.progress : obj;
-        const clean = {};
-        Object.entries(p).forEach(([k, v]) => { if (PMAP[k] && (v === 'mastered' || v === 'review')) clean[k] = v; });
-        STATE.progress = clean; saveProgress(); updateStats();
+        const wrapped = Object.hasOwn(obj, 'progress');
+        const clean = wrapped ? obj.progress : obj;
+        if ((wrapped && obj.app !== 'primary-math-atlas-complete') || !clean || typeof clean !== 'object' ||
+            Array.isArray(clean) || (!wrapped && !Object.keys(clean).length) ||
+            Object.entries(clean).some(([id, status]) => !Object.hasOwn(PMAP, id) ||
+              !['mastered', 'review'].includes(status))) throw new Error('invalid');
+        const key = 'math_atlas_complete_prog';
+        try {
+          const old = localStorage.getItem(key);
+          if (old !== null) {
+            if (!confirm('将用 ' + Object.keys(clean).length + ' 条记录覆盖本学段现有进度，继续吗？')) {
+              impInput.value = '';
+              return;
+            }
+            localStorage.setItem(key + '_before_import', old);
+          }
+          localStorage.setItem(key, JSON.stringify(clean));
+        } catch (err) {
+          showToast('无法保存，原进度未更改');
+          impInput.value = '';
+          return;
+        }
+        STATE.progress = clean; updateStats();
         renderAtlasSVG(); renderSwimlane(); renderInspector();
         showToast(`📥 已恢复 ${Object.keys(clean).length} 条学习进度`);
       } catch (err) { showToast('⚠️ JSON 文件格式无效，无法导入'); }

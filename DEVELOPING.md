@@ -13,6 +13,12 @@ dist/    产物：五份自包含 HTML，可直接发布
 
 `src/` 视为只读。要改行为，改 `patch/`；要改数据，改 `build/data/`；要换整包基线，重跑 `extract.py` + `strip_v4.py`。
 
+### 宿主修正与浏览器回归
+
+`build/host_fixes.py` 在内存中修正冻结基线的植树、函数绘图和单站进度导入逻辑。换基线时每个替换位置必须唯一，若上游已修复则移除相应补丁。中枢导入逻辑在 `patch/hub_app.js`。覆盖已有记录前会提示确认，并将最近一次原值保存在本地存储。中枢使用 `k12_progress_before_import`（按 p/j/s 保存原始字符串或 null），小学与初中使用原键加 `_before_import`。
+
+构建后运行 `python tests/test_p0.py`。测试依赖 Python Playwright 和 Chromium，可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 安装。测试拦截页面请求读取本地 dist，使用独立浏览器上下文。
+
 ## 目录
 
 ```
@@ -205,10 +211,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3265.0 KB | +745.2 KB |
-| junior.html | 2018.3 KB | 2765.3 KB | +746.9 KB |
+| primary.html | 2519.9 KB | 3266.3 KB | +746.5 KB |
+| junior.html | 2018.3 KB | 2766.3 KB | +747.9 KB |
 | senior.html | 3199.7 KB | 3933.4 KB | +733.7 KB |
-| index.html | — | 687.1 KB | — |
+| index.html | — | 688.9 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.2 KB，四份产物各内嵌一份。
 
@@ -222,7 +228,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
 | 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.4 KB | 270 KB |
 | 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 430.6 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 648.2 KB | 690 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 649.9 KB | 690 KB |
 
 中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.4 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.4 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 
@@ -230,10 +236,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 页面 | 实测 | 上限 |
 |---|---|---|
-| primary.html | 3265.0 KB | 3500 KB |
-| junior.html | 2765.3 KB | 2950 KB |
+| primary.html | 3266.3 KB | 3500 KB |
+| junior.html | 2766.3 KB | 2950 KB |
 | senior.html | 3933.4 KB | 4200 KB |
-| index.html | 687.1 KB | 730 KB |
+| index.html | 688.9 KB | 730 KB |
 | showcase.html | 25.5 KB | 32 KB |
 <!-- AUTO:sizes:end -->
 

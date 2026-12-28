@@ -2342,7 +2342,7 @@ function drawLinear() {
   add('circle', { cx: ox, cy: oy - b*sc, r: 5.5, fill: 'var(--err)' });
   if (k !== 0) add('circle', { cx: ox + (-b/k)*sc, cy: oy, r: 5.5, fill: 'var(--m2)' });
   const trend = k > 0 ? 'y 随 x 增大而增大（递增）' : k < 0 ? 'y 随 x 增大而减小（递减）' : '水平常函数（k=0）';
-  const xInt = k !== 0 ? `(${(-b/k).toFixed(2)}, 0)` : '无（平行于 x 轴）';
+  const xInt = k !== 0 ? `(${(-b/k).toFixed(2)}, 0)` : b === 0 ? '有无穷多个（与 x 轴重合）' : '无（平行于 x 轴）';
   document.getElementById('lab-out').innerHTML = `解析式：<strong>y = ${k}x ${b>=0?'+ '+b:'- '+Math.abs(b)}</strong> ｜ 与 y 轴交点 (0, ${b})，与 x 轴交点 ${xInt} ｜ ${trend}。`;
 }
 
@@ -2389,12 +2389,12 @@ function drawDiscriminant() {
   document.getElementById('l-da').textContent = a; document.getElementById('l-db').textContent = b; document.getElementById('l-dc').textContent = c;
   const add = svgHelper('lab-svg'), ox = 320, oy = 135, sc = 26;
   drawAxes(add, ox, oy, sc, sc, 640, 220);
-  let d = '';
-  for (let x = -9; x <= 9; x += 0.1) {
-    const y = a*x*x + b*x + c, sx = ox + x*sc, sy = oy - y*sc;
-    if (sy >= 6 && sy <= 214) d += (d ? ' L' : 'M') + sx.toFixed(1) + ',' + sy.toFixed(1);
-  }
-  if (d) add('path', { d, fill: 'none', stroke: 'var(--m1)', 'stroke-width': 2.6 });
+  // 在 [-r,r] 上用精确二次贝塞尔曲线表示抛物线，由 SVG 视口裁切。
+  // 两端切线交于 (0, c-a*r²)，即控制点。r=9 覆盖所有可选参数的可见曲线。
+  const r = 9;
+  const point = x => (ox + x*sc) + ',' + (oy - (a*x*x + b*x + c)*sc);
+  const d = 'M' + point(-r) + ' Q' + ox + ',' + (oy - (c-a*r*r)*sc) + ' ' + point(r);
+  add('path', { d, fill: 'none', stroke: 'var(--m1)', 'stroke-width': 2.6 });
   let msg = '';
   if (D > 0) {
     const r1 = (-b - Math.sqrt(D)) / (2*a), r2 = (-b + Math.sqrt(D)) / (2*a);
@@ -3905,10 +3905,29 @@ document.addEventListener('DOMContentLoaded', () => {
     reader.onload = () => {
       try {
         const obj = JSON.parse(String(reader.result || '{}'));
-        const p = obj.progress && typeof obj.progress === 'object' ? obj.progress : obj;
-        const clean = {};
-        Object.entries(p).forEach(([k, v]) => { if (PMAP[k] && (v === 'mastered' || v === 'review')) clean[k] = v; });
-        STATE.progress = clean; saveProgress(); updateStats();
+        const wrapped = Object.hasOwn(obj, 'progress');
+        const clean = wrapped ? obj.progress : obj;
+        if ((wrapped && obj.app !== 'junior-math-atlas-complete') || !clean || typeof clean !== 'object' ||
+            Array.isArray(clean) || (!wrapped && !Object.keys(clean).length) ||
+            Object.entries(clean).some(([id, status]) => !Object.hasOwn(PMAP, id) ||
+              !['mastered', 'review'].includes(status))) throw new Error('invalid');
+        const key = 'junior_math_atlas_prog';
+        try {
+          const old = localStorage.getItem(key);
+          if (old !== null) {
+            if (!confirm('将用 ' + Object.keys(clean).length + ' 条记录覆盖本学段现有进度，继续吗？')) {
+              impInput.value = '';
+              return;
+            }
+            localStorage.setItem(key + '_before_import', old);
+          }
+          localStorage.setItem(key, JSON.stringify(clean));
+        } catch (err) {
+          showToast('无法保存，原进度未更改');
+          impInput.value = '';
+          return;
+        }
+        STATE.progress = clean; updateStats();
         renderAtlasSVG(); renderSwimlane(); renderInspector();
         showToast(`📥 已恢复 ${Object.keys(clean).length} 条学习进度`);
       } catch (err) { showToast('⚠️ JSON 文件格式无效，无法导入'); }

@@ -7,12 +7,13 @@
 
 设计原则
 --------
-1. src/ 三份原始 HTML 只读冻结，只在其上追加三处注入点，不改任何业务代码
+1. src/ 三份原始 HTML 只读冻结，先在内存应用 host_fixes，再注入共享层
 2. 数据只有一份真相源（build/data/*.json），三站与 hub 共用
 3. 产物写 dist/，可反复重建；构建失败立即中止，不产出半成品
 """
 import io, os, re, sys, json
 from collections import Counter
+from host_fixes import apply_host_fixes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -283,7 +284,7 @@ def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref,
     # 公式与术语速查：149 词 + 391 行，独立抽屉共用，不进正文 DOM
     payload['qr'] = quickref
     src = read(SRC, SRC_FILE[stage])
-    out = inject_site(src, stage, dump(payload), css, js, shared, has_hub,
+    out = inject_site(apply_host_fixes(src, stage), stage, dump(payload), css, js, shared, has_hub,
                       three_css if own_models else '',
                       three_b64 if own_models else '',
                       three_js if own_models else '')

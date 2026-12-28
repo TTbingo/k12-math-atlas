@@ -988,12 +988,44 @@ function showToast(msg) {
         try {
           var obj = JSON.parse(String(reader.result || '{}'));
           var prog = obj && obj.progress;
-          if (!prog || typeof prog !== 'object') throw new Error('invalid');
-          ['p', 'j', 's'].forEach(function (st) {
-            if (prog[st] && typeof prog[st] === 'object') {
-              localStorage.setItem(keys[st], JSON.stringify(prog[st]));
-            }
+          var stages = Object.keys(keys);
+          var isMap = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
+          if (obj.version !== 1 || !isMap(prog) || Object.keys(prog).length !== stages.length)
+            throw new Error('invalid');
+          // 附录和导读也能标记进度，但不计入核心篇目掌握数。
+          var allowedSenior = new Set(AUX.map(function (a) { return a.id; }));
+          var size = 0;
+          stages.forEach(function (st) {
+            if (!isMap(prog[st])) throw new Error('invalid');
+            Object.keys(prog[st]).forEach(function (id) {
+              if (!set[st].has(id) && !(st === 's' && allowedSenior.has(id))) throw new Error('id');
+              if (prog[st][id] !== 'mastered' && prog[st][id] !== 'review') throw new Error('status');
+              size++;
+            });
           });
+          var before = {}, written = [];
+          try {
+            stages.forEach(function (st) { before[st] = localStorage.getItem(keys[st]); });
+            if (stages.some(function (st) { return before[st] !== null; })) {
+              if (!confirm('将用 ' + size + ' 条记录覆盖小学、初中和高中的全部现有进度，继续吗？')) return;
+              localStorage.setItem('k12_progress_before_import', JSON.stringify(before));
+            }
+            stages.forEach(function (st) {
+              localStorage.setItem(keys[st], JSON.stringify(prog[st]));
+              written.push(st);
+            });
+          } catch (err) {
+            var restored = true;
+            written.reverse().forEach(function (st) {
+              try {
+                if (before[st] === null) localStorage.removeItem(keys[st]);
+                else localStorage.setItem(keys[st], before[st]);
+              } catch (rollbackError) { restored = false; }
+            });
+            renderProgress();
+            showToast(restored ? '保存失败，原进度未更改' : '恢复未完成，请检查浏览器存储和导入前备份');
+            return;
+          }
           var total = renderProgress();
           showToast('进度已恢复：当前已掌握 ' + total + ' / 216');
         } catch (e) {
