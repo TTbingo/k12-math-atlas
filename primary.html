@@ -969,7 +969,7 @@ body.k12-proj .k12-band { position: static; }
 /* ===== 公式排版类（速查抽屉 / 详情速查卡专用）=====
    来源：src/senior.html 的 .m-* 系列（高中站正文自用）。小初站与中枢自身不产
    公式 HTML，但速查抽屉会把 391 行高中公式渲染进来：缺 .m-frac 时分子分母并排
-   内联，\frac{1}{a} 会读成 1a——除法直接变乘法。
+   内联，分数可能被误读成乘积。
    只作用于 .k12-dr-body / .k12-refs，不覆盖宿主站自己的同名类。
    与 senior.html 的唯一差别：颜色改用 opacity，避免依赖各站不同的变量名。 */
 .k12-dr-body .math-inl, .k12-refs .math-inl {
