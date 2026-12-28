@@ -1,4 +1,4 @@
-{"id": "P-E001", "ref": "p:m1-01-01-number-classify/E/1", "sha256": "c2f421dcce8cb149256949ea1ab7709bb8f0f991f5224d0ecde0163768a4be12", "status": "需修订", "evidence": "漏答门槛50为整数。9折等于90%，12.80+8.50=21.30"}
+{"id": "P-E001", "ref": "p:m1-01-01-number-classify/E/1", "sha256": "d07ef85f67ef956450e46e1a8dc569179bf85a02afd938b861d471421fd965eb", "status": "通过", "evidence": "50 为整数，12.80、8.50 为小数（分母 100），9 折=90% 为百分数；12.80+8.50=21.30<50 不打折，答案已补齐四类。"}
 {"id": "P-E002", "ref": "p:m1-01-01-number-classify/E/2", "sha256": "94e7cbbbeb2cde27b1f50474ecd6425a48b9d3d47965a2130506ce710395d0bd", "status": "通过", "evidence": "148/100=37/25，前二为小数，2100为整数"}
 {"id": "P-E003", "ref": "p:m1-01-01-number-classify/E/3", "sha256": "dbdd307e16f658edab8a63e5c0ab469d543b6ef01e04355b3175ccb9b12faa19", "status": "通过", "evidence": "250×0.032=8克"}
 {"id": "P-E004", "ref": "p:m1-01-01-number-classify/E/4", "sha256": "0ed9ca337a071b03d7cab9d2448ee2e78d8f2cdcc582a73bddba614f69309b36", "status": "需修订", "evidence": "128也应列为整数，18.5为小数，3/8为分数，128×3/8=48GB"}
@@ -47,7 +47,7 @@
 {"id": "P-E047", "ref": "p:m1-01-08-big-number/E/3", "sha256": "0b0ae83dc2dd804eb0d3bd8ce262424b207a402cf8081b267c8e04e9f2665467", "status": "通过", "evidence": "80500+2000=82500册"}
 {"id": "P-E048", "ref": "p:m1-01-08-big-number/E/4", "sha256": "aa06b85efb94f0eb0ae99750c2c381d8ea668b4d55e9c3fe0e7b633c032da10c", "status": "通过", "evidence": "38万+4000=384000"}
 {"id": "P-E049", "ref": "p:m1-01-09-fraction-meaning-and-property/E/1", "sha256": "f3aed8549fbdc65241a8a762fce3e3b52cd0f7270f9993b5ef88b6386bddf124", "status": "通过", "evidence": "3/8含3个1/8"}
-{"id": "P-E050", "ref": "p:m1-01-09-fraction-meaning-and-property/E/2", "sha256": "4df767e01f728bdf3f13ea84fcc797a2755a2330c4fff67f30547ddedf8d3b02", "status": "需修订", "evidence": "5÷8=5/8米。解法中应为每组从5米各得1/8米，不能说5米等于5个1/8米"}
+{"id": "P-E050", "ref": "p:m1-01-09-fraction-meaning-and-property/E/2", "sha256": "5840b55a590786ec6049d5ad1a339f1a7e6c61b0c094440c5f891c12378d8be2", "status": "通过", "evidence": "5÷8=5/8 米；把 5 米平均分 8 份，每份取 5 个 1/8 米=5/8 米，措辞已纠正。"}
 {"id": "P-E051", "ref": "p:m1-01-09-fraction-meaning-and-property/E/3", "sha256": "1bf99621fc821d680d8b4c6ff8d4cebecdecd64b5a3dc04eb7870c56252631c4", "status": "通过", "evidence": "4÷5=4/5升，占总量1/5"}
 {"id": "P-E052", "ref": "p:m1-01-09-fraction-meaning-and-property/E/4", "sha256": "f739c287da998ac0592af10f86b27dea135d54dd77370830d6c3e27607e99b2f", "status": "通过", "evidence": "12×1/3=4>12×1/4=3"}
 {"id": "P-E053", "ref": "p:m1-01-09-fraction-meaning-and-property/E/5", "sha256": "26b0c1872e461fe13151d705f366f6e20f310b72830863a726e11d29231f80d1", "status": "通过", "evidence": "同杯量下6/8约分得3/4"}
@@ -250,7 +250,7 @@
 {"id": "P-E250", "ref": "p:m1-06-18-fraction-add-sub/E/2", "sha256": "07314e5b283e8e4fe4fd9d983949cb879cd0b080c3360d7dc25732f5ce645ca8", "status": "通过", "evidence": "用(3+4)/10=7/10，余3/10"}
 {"id": "P-E251", "ref": "p:m1-06-18-fraction-add-sub/E/3", "sha256": "cf39ab772b2a45ce50dda116c8d10b93d75c885b84d26dceb779d3e077126885", "status": "需修订", "evidence": "共7/9，多全长的1/3。若问比第一周多几分之几，应以第一周为基准得3/2，须明确"}
 {"id": "P-E252", "ref": "p:m1-06-18-fraction-add-sub/E/4", "sha256": "33d65e9b2e949d3d36cc3cbada790d38dde99e74df9f201ca2a1b7a09144f434", "status": "通过", "evidence": "同以满壶量为基准，(5+7)/12=1，余0"}
-{"id": "P-E253", "ref": "p:m1-06-18-fraction-add-sub/E/5", "sha256": "87d832adf6364b81666be8dd3f1abc17f1aad67d781158726753461ff213f117", "status": "需修订", "evidence": "1/2+1/3=5/6，5和6有公因数1，应为没有大于1的公因数"}
+{"id": "P-E253", "ref": "p:m1-06-18-fraction-add-sub/E/5", "sha256": "2ca033152071d9a01d2ad2519cb87a8876de2e5014ff6334c4932c5f333e9011", "status": "通过", "evidence": "1/2+1/3=3/6+2/6=5/6；5 与 6 除 1 外无公因数（互质），不必约分。"}
 {"id": "P-E254", "ref": "p:m1-06-18-fraction-add-sub/E/6", "sha256": "756a4ca70f08123255925fe3d9e0985b53eb32163c693b4bacfc1cbb963fa29b", "status": "需修订", "evidence": "1/4+1/6=5/12，5和12的公因数为1，非没有公因数"}
 {"id": "P-E255", "ref": "p:m1-06-18-fraction-add-sub/E/7", "sha256": "df581db1057c87da7fdf9b0f6ab00890bdcd7aee46759adc50839ef4b34698cc", "status": "需修订", "evidence": "1/2+1/4=3/4，3和4有公因数1，应称互质"}
 {"id": "P-E256", "ref": "p:m1-06-18-fraction-add-sub/E/8", "sha256": "1b8b360a97ee208123fb3eecc6141e531e564cbfd423b856b04779b56cd8298c", "status": "需修订", "evidence": "1/2+4/3=11/6>1，分一张饼不可能，改为分多张饼"}
@@ -593,7 +593,7 @@
 {"id": "P-E593", "ref": "p:m2-04-01-position-and-route/E/1", "sha256": "e538a75a51b3edad50453a90cada256d5f1a2edd787f78bb90ebea7b472cbf0c", "status": "通过", "evidence": "从北顺时针转30°再取150米"}
 {"id": "P-E594", "ref": "p:m2-04-01-position-and-route/E/2", "sha256": "fe79f6b47bddbed4a6b0e0dc488b3451a7ebf737cf97e30dd05095d11222ce0a", "status": "通过", "evidence": "从正东向南转25°"}
 {"id": "P-E595", "ref": "p:m2-04-01-position-and-route/E/3", "sha256": "e3a0f01896a9e7b515b8a80e796a5122e43b50dbe409e33cd5ddf7f07c8476b5", "status": "通过", "evidence": "反向加180°，北偏东40°变南偏西40°"}
-{"id": "P-E596", "ref": "p:m2-04-01-position-and-route/E/4", "sha256": "2e2322cb7afdbbc9b72303f9ab26ce00def1b14b9f911e4caf59aa819fe2d679", "status": "需修订", "evidence": "以学校为观测点已明确，缺距离。若保持正东，例子应为正东300米，勿擅改为东偏北"}
+{"id": "P-E596", "ref": "p:m2-04-01-position-and-route/E/4", "sha256": "497d3a3221496d750894da3cb71d2e4bbbe2706516485c157c37348bde8fd782", "status": "通过", "evidence": "以学校为观测点、方向正东已给出，仅缺距离；示例改为「学校正东方向 300 米」，不再擅改方向。"}
 {"id": "P-E597", "ref": "p:m2-04-01-position-and-route/E/5", "sha256": "332261fbb075aa46f67cc099a66b769fba1e4e588698149f09f0c69ba988d3e4", "status": "通过", "evidence": "按列、行记作(4,3)及第5列第2行"}
 {"id": "P-E598", "ref": "p:m2-04-01-position-and-route/E/6", "sha256": "22ebb23ac0db7e8b1d5421e1e6046b190a652d93aabb456484582fdb0efcc10b", "status": "通过", "evidence": "约定横为号纵为排，(9,6)"}
 {"id": "P-E599", "ref": "p:m2-04-01-position-and-route/E/7", "sha256": "4bdddc004a87dd60bf13aeffeb7b0436ca5e1e824ad4bffa9fe379ca6eed0794", "status": "通过", "evidence": "先列后层，(2,4)与(4,2)互换位置"}
@@ -646,7 +646,7 @@
 {"id": "P-E646", "ref": "p:m4-01-01-thinking-methods/E/2", "sha256": "9bf820e9be08915c7bf81fb10b215eea837475fa265e8a65df875673899e71f3", "status": "通过", "evidence": "8+6×2+500÷50=30分钟"}
 {"id": "P-E647", "ref": "p:m4-01-01-thinking-methods/E/3", "sha256": "8af912a5ea580c6d86e3c2f46a472293b0a6911a53dbc27dc25c8a18da7178a8", "status": "通过", "evidence": "8²÷16=4行"}
 {"id": "P-E648", "ref": "p:m4-01-01-thinking-methods/E/4", "sha256": "07a8befd7f9dbb99f797a09e780da3e992aba3c69eae3b4220ce8987f1f93901", "status": "通过", "evidence": "15×3+7×5=80元"}
-{"id": "P-E649", "ref": "p:m4-02-01-pattern-arith-sequence-cycle/E/1", "sha256": "fea0dd1b51d5ba28fce622215730e61f229e5600300e350c3380aaf4a42da2fd", "status": "需修订", "evidence": "1111²按位相乘的贡献项数为1、2、3、4、3、2、1，无进位，原解个位4等错误"}
+{"id": "P-E649", "ref": "p:m4-02-01-pattern-arith-sequence-cycle/E/1", "sha256": "619c8c7bf0148747999dde3f0bd305a9057396ed2c397d8d128022b64408af75", "status": "通过", "evidence": "1111×1111=1234321；按位 1×1 的贡献项数 1,2,3,4,3,2,1，无进位，旧逐位乘法已重写。"}
 {"id": "P-E650", "ref": "p:m4-02-01-pattern-arith-sequence-cycle/E/2", "sha256": "a1542e53c661abe59204f13f575489fe77f95ea1d720e8a486b235341f79a603", "status": "通过", "evidence": "10000−200+1=9801"}
 {"id": "P-E651", "ref": "p:m4-02-01-pattern-arith-sequence-cycle/E/3", "sha256": "43cbf19c305a3d0734f750c209ab2df56fc35c0f92cd3aa0acb546d2141ca7d4", "status": "需修订", "evidence": "111²=12321约1.2万，原解“三个1相乘”得1，应写111自乘"}
 {"id": "P-E652", "ref": "p:m4-02-01-pattern-arith-sequence-cycle/E/4", "sha256": "2351c856f111e923fed5c5b03a4f5842571cf417ed0df7621e54e411802a0744", "status": "通过", "evidence": "33×(30+4)=1122，333×334=111222"}
@@ -762,7 +762,7 @@
 {"id": "P-F067", "ref": "p:m2-01-05-area-and-rect-area/F/g03-s2-u04-area-grid.svg", "sha256": "2934e979c0677e6e213a79332ccb36066df55841096dbb5fc51f09c37d22b8be", "status": "通过", "evidence": "6列4行共24平方厘米，行列单位一致"}
 {"id": "P-F068", "ref": "p:m2-01-05-area-and-rect-area/F/g03-s2-u04-unit-convert.svg", "sha256": "225497cd071fdbe675e2c4513c0156311f3f082c7e5379b3eb3e7f757cc8b23e", "status": "通过", "evidence": "10行10列给100平方厘米，公顷换算正确"}
 {"id": "P-F069", "ref": "p:m2-01-05-area-and-rect-area/F/g03-s2-u04-rect-formula.svg", "sha256": "06430a4dd8b6d32a879bca9d17c90aea39d37ed5843b0200c411c1372320e91c", "status": "通过", "evidence": "5×3=15，4×4=16，正方形满足长方形面积式"}
-{"id": "P-F070", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/F/g04-s1-u05-parallel-perpendicular.svg", "sha256": "f5d0f306fb9f1165540091da8d751315b58259fa94d20eb59206e2313068f1c6", "status": "需修订", "evidence": "两种位置关系应为平行与相交，垂直只是相交特例，补画斜交并限定两直线不同"}
+{"id": "P-F070", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/F/g04-s1-u05-parallel-perpendicular.svg", "sha256": "08f590744824052923a3095b5e295ec99c25782539c1ecd52a77fc556b217405", "status": "通过", "evidence": "总标题改为「同一平面内，两条不同直线：平行或相交」，右半补蓝色斜交线并注明垂直只是相交特例，图注与 a 描述同步。"}
 {"id": "P-F071", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/F/g04-s1-u05-quad-compare.svg", "sha256": "04a4de391e6c87159d5b18b8fa0f4c01baa9b8cb68cb996ed3c9cd043a4f5742", "status": "通过", "evidence": "两组对边平行与仅一组平行正确区分，伸缩架边长约束相符"}
 {"id": "P-F072", "ref": "p:m2-01-07-triangle/F/g04-s2-u03-triangle-classify.svg", "sha256": "6593594575371c6ba84f6539eb508ea2da37ece5c4370e6be33ac6c5e6a13961", "status": "需修订", "evidence": "等腰类应注明非等边时一条对称轴；等边属于等腰，按边互斥划分需限定"}
 {"id": "P-F073", "ref": "p:m2-01-07-triangle/F/g04-s2-u03-triangle-angle-sum.svg", "sha256": "bf120db699cd40db5821d19d6dc9e672883da03708815b9137876cd71c822453", "status": "通过", "evidence": "三角形角约66°、53°、61°拼成平角，已提示实验非证明"}
@@ -800,7 +800,7 @@
 {"id": "P-F105", "ref": "p:m3-02-02-pie-chart-and-choice/F/m3-02-03-pie-chart-example.svg", "sha256": "87b1240aa2be36cfee7f8360bff7542e5467534e6de7c24a9dc684238b91663b", "status": "通过", "evidence": "25%、30%、20%、15%、10%合100%，人数合40"}
 {"id": "P-F106", "ref": "p:m3-02-02-pie-chart-and-choice/F/m3-02-04-chart-choice-example.svg", "sha256": "a4ea1e617052aa22b9c6ac8ca8fb6b40b8398c85526c8bf60d3d44e0f6399a85", "status": "通过", "evidence": "两图同为96、98、97、99，纵轴起点0与95明确不同"}
 {"id": "P-F107", "ref": "p:m3-03-01-average-meaning/F/g04-s2-u06-average-leveling.svg", "sha256": "f5a42a2b4b4439b81790305a8a1bdfe654b768dcef16f816a3a1403eb7f3c12b", "status": "通过", "evidence": "四人共480次，移动30和10后每人120"}
-{"id": "P-F108", "ref": "p:m3-04-01-digital-code/F/g03-s1-digital-code.svg", "sha256": "f401a1fdaab96e8ad5e30d956384a0db9c5989d01cc43321094d7de52f023721", "status": "需修订", "evidence": "示例前17位按加权模11校验应为8，图示X不匹配，建议改用明确标注的虚拟示意"}
+{"id": "P-F108", "ref": "p:m3-04-01-digital-code/F/g03-s1-digital-code.svg", "sha256": "2fdcee80d0c062581f3b83d597186f62d25e56a62998f1fd26955baa07b73962", "status": "通过", "evidence": "前 17 位 11010520160901023 加权和 169，169 mod 11=4，对应校验码 8；图中 X 已改 8，并标注虚拟示意号码。"}
 {"id": "P-F109", "ref": "p:m3-04-02-certainty-and-possibility/F/m3-04-01-certainty-boxes.svg", "sha256": "62b78ff12df43b39e97a4bd908915b102c68837ba1aebf4438328d9183f30d2e", "status": "通过", "evidence": "全红、混合、无红分别必然、可能、不可能抽到红色"}
 {"id": "P-F110", "ref": "p:m3-04-02-certainty-and-possibility/F/m3-04-02-possibility-example.svg", "sha256": "8ef254d3f8ffcc5c8d3e6ca337e8c180dc273a1ca76efabaf7289442572ea284", "status": "通过", "evidence": "等可能抽取时A袋红球5/6，B袋3/6，图示频数非理论概率"}
 {"id": "P-F111", "ref": "p:m4-01-01-thinking-methods/F/g06-s2-thinking-methods.svg", "sha256": "e4cafe11d032a80593428affd3ae5bb755637839ab70661b07e9d390e57d88a2", "status": "通过", "evidence": "分类避免遗漏重复，鸡兔假设法及割补实例与标签对应"}

@@ -1,10 +1,23 @@
 """python tests/test_p0.py — Playwright + Chromium，使用隔离存储和本地 dist。"""
 import json
+import os
 import shutil
 import unittest
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+
+def find_chromium():
+    """CI 用 chromium；本机（含 Windows）回退到系统 Chrome，避免依赖已下载的 Playwright 浏览器。"""
+    exe = shutil.which('chromium') or shutil.which('chromium-browser') or shutil.which('chrome')
+    if exe:
+        return exe
+    for path in (r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+                 r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'):
+        if os.path.isfile(path):
+            return path
+    return None
 
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 KEYS = ['math_atlas_complete_prog', 'junior_math_atlas_prog', 'senior_math_atlas_progress_v1']
@@ -19,7 +32,7 @@ class BrowserCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pw = sync_playwright().start()
-        cls.browser = cls.pw.chromium.launch(executable_path=shutil.which('chromium'))
+        cls.browser = cls.pw.chromium.launch(executable_path=find_chromium())
 
     @classmethod
     def tearDownClass(cls):

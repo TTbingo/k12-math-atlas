@@ -35,7 +35,7 @@
 {"id": "J-E035", "ref": "j:m1-04-02-algebraic-notation/E/1", "sha256": "0e081f00a14af6f3b2506777030f5668288d11afdd16e868263bca50fb75b5eb", "status": "通过", "evidence": "数字系数前置，带分数变 3/2，重复因子写平方，单位作用于整个和。"}
 {"id": "J-E036", "ref": "j:m1-04-02-algebraic-notation/E/2", "sha256": "e56858fe9260d254dcbb2b963fe345fb22db48290c269cbc5e61c209a5f64a0f", "status": "通过", "evidence": "八折后 2.4x+1.6y=0.8(3x+2y)。"}
 {"id": "J-E037", "ref": "j:m1-04-02-algebraic-notation/E/3", "sha256": "47a363bea7c6cec90bf8e677e1ad4914e01d3056e80f84e168cbe0d77d49fb18", "status": "通过", "evidence": "宽 a−3>0，周长 4a−6、面积 a²−3a。"}
-{"id": "J-E038", "ref": "j:m1-04-02-algebraic-notation/E/4", "sha256": "147a5768d5532803b343a996427946b3d70e75704c605fcee0533e8030a2d455", "status": "需修订", "evidence": "900/75=12 分钟。斜杠 s/v 是有效线性记法，应限定为本课纸面排版推荐横分数线，不能判斜杠数学错误。"}
+{"id": "J-E038", "ref": "j:m1-04-02-algebraic-notation/E/4", "sha256": "82971ef126954d6c8fe7d1d2a9e000ac25df1e79a580d29658ec7e53c80f4e99", "status": "通过", "evidence": "900÷75=12 分钟；已改为「本课纸面推荐横分数线」，不再把 s/v 判为数学错误。"}
 {"id": "J-E039", "ref": "j:m1-04-03-column-expression/E/1", "sha256": "b49c7b5a6bd490ee4f3fe8896b95b5fa35f46717b6e110c960c35cf0a16f9195", "status": "通过", "evidence": "返程速度 v−c>0，耗时 t(v+c)/(v−c)，样例 36/12=3。"}
 {"id": "J-E040", "ref": "j:m1-04-03-column-expression/E/2", "sha256": "0fc565439bcb080bdd3e2a9dedc960ebc8ab1deebc66da7a5f9b5ca6a882d863", "status": "需修订", "evidence": "原答只含 m≥125，漏 0≤m<125 时应付 0.8m。应指明满减只执行一次。"}
 {"id": "J-E041", "ref": "j:m1-04-03-column-expression/E/3", "sha256": "bb48b7122b6d2d52ff32c3929029992f87cd87b81a86ec223545f0f3f487f3b9", "status": "通过", "evidence": "b<a/2 保证四角互不重叠，剩余 a²−4b²。"}
@@ -87,14 +87,14 @@
 {"id": "J-E087", "ref": "j:m1-02-02-linear-system/E/2", "sha256": "17cab19d927292c1f3ac2a42339f9cf4065637115f8430294f636093c5f14e49", "status": "通过", "evidence": "单价和 150、差 50，篮球 100 足球 50。"}
 {"id": "J-E088", "ref": "j:m1-02-02-linear-system/E/3", "sha256": "2ab9e1a4528c8ce5cb1e36bd7f50b92467838a3e025111b5d4224972b1ca4a42", "status": "通过", "evidence": "速度和 36/2=18，差 36/6=6，甲 12 乙 6。"}
 {"id": "J-E089", "ref": "j:m1-02-06-inequality/E/1", "sha256": "23620b6af6bb6aacfd871dbd2244d5cf32a93366c3ae225a13a71cc3175a42b1", "status": "通过", "evidence": "⌊300/24⌋=12，本数增至 13 要 312 元。"}
-{"id": "J-E090", "ref": "j:m1-02-06-inequality/E/2", "sha256": "37ba988fd1553ef4477207191d2ba485d9e201cf319275b7fda56037abb81bff", "status": "需修订", "evidence": "解为 (2,4]，题面首式出现残留 gt; 字符，应显示 2x−1>3。"}
+{"id": "J-E090", "ref": "j:m1-02-06-inequality/E/2", "sha256": "c4825b41d085a938dd31c442149b9dfe3e45e72d9c93ec710f73862ebc40e776", "status": "通过", "evidence": "题面首式已修为 2x-1>3；与 2x>4、x≤4 联立得 2<x≤4，无实体残留。"}
 {"id": "J-E091", "ref": "j:m1-02-06-inequality/E/3", "sha256": "bfbba774856f066393a478ae394049753d7c0bb3dbdba7ee6c6f655975cd6628", "status": "通过", "evidence": "两边差与和严格夹住第三边，3<x<13。"}
 {"id": "J-E092", "ref": "j:m1-02-08-inequality-applications/E/1", "sha256": "7d8caee587910017118562c14a559b74412b853ae6cf18aa8a84351c6eaa60c0", "status": "通过", "evidence": "座位 180+15x≥240，x=4、5、6；费用 1680+120x 最小 2160。"}
 {"id": "J-E093", "ref": "j:m1-02-08-inequality-applications/E/2", "sha256": "767ffb168e877220511296c784e45e77a135487840bb67f0a23ff85330227143", "status": "通过", "evidence": "单本毛利 4，400/4=100 本保本。"}
 {"id": "J-E094", "ref": "j:m1-02-08-inequality-applications/E/3", "sha256": "d009eb213046fa796d9e6cd398933516d93d5c9c5a4a1b3409d0db490676541b", "status": "通过", "evidence": "15 个排球基价对应 750 元，余 250 每增加篮球花 30，共 8 个，990 元。"}
 {"id": "J-E095", "ref": "j:m1-03-01-coordinates-and-function/E/1", "sha256": "00113f960a6f57f255da536b78d5a35709fa71eaa60dd3186e522df758114247", "status": "通过", "evidence": "水平、竖直直角边长 3、4，面积 3×4/2=6。"}
 {"id": "J-E096", "ref": "j:m1-03-01-coordinates-and-function/E/2", "sha256": "de5ef4daba5f9dfa649b8c51f63199c09f340345b6c6e066032f1f0c08b61af2", "status": "需修订", "evidence": "四次采样只能确定记录中最大 8℃、最小 −1℃，未测时段可能超出。应将问题限定为这四次观测。"}
-{"id": "J-E097", "ref": "j:m1-03-01-coordinates-and-function/E/3", "sha256": "ac4b1a989bd53605be2cd39583eebfc057ab22dac5f5cb009c91691a01e13e0b", "status": "需修订", "evidence": "分段计费结果正确，5 千克为 16 元；答案与解析的分段式出现 amp;、lt;、gt; 残留，须修正符号。"}
+{"id": "J-E097", "ref": "j:m1-03-01-coordinates-and-function/E/3", "sha256": "5929501c3eb34e0f35c3493846dd48ba15852835e00c7bfca4cb70f8c487adc4", "status": "通过", "evidence": "分段式残留已修为 8 (0<x≤1) 与 2x+6 (x>1)；x=5 时 2×5+6=16 元，与首重 8+续重 8 一致。"}
 {"id": "J-E098", "ref": "j:m2-01-03-parallel-lines/E/1", "sha256": "3b5ab0166a6600e4258d8e4f52f42fac2028a5d26210bc4279ddff2ea9f551fb", "status": "通过", "evidence": "点到直线垂线段唯一且最短，斜距会高估。"}
 {"id": "J-E099", "ref": "j:m2-01-03-parallel-lines/E/2", "sha256": "12f9feaf9fc65719572dcb0cfb83ee95f14d2dd7955bbfbc2f272576f5bdb56f", "status": "需修订", "evidence": "同旁内角是一对，分别为 65°、115°，互补的是这对同旁内角。应问与 65° 内角同旁的另一个内角。"}
 {"id": "J-E100", "ref": "j:m2-01-03-parallel-lines/E/3", "sha256": "77fafeaf43a9cda467630b15aaa5cb924bc1f07ccb2ef341f784cfb770a2c16e", "status": "通过", "evidence": "两光线各与法线成 55°，夹角为 110°。"}
@@ -177,7 +177,7 @@
 {"id": "J-E177", "ref": "j:m3-01-03-central-tendency/E/2", "sha256": "4b62c12ebfd5571a2a84755ea35e2ed442cd6d7bf59cd0953ad54c6fcfa78102", "status": "通过", "evidence": "均值 90/5→150/6，中位数 18→19，后者受新增高值影响更小。"}
 {"id": "J-E178", "ref": "j:m3-01-03-central-tendency/E/3", "sha256": "3f8fb66376342dee652340566be63ef9052eaaa84903c463331d464523508d64", "status": "通过", "evidence": "0.3×(85+90)+0.4×78=83.7 分。"}
 {"id": "J-E179", "ref": "j:m3-01-04-variance/E/1", "sha256": "896ae7154bfe411dc19896157cccd7ddf9b74c75c3cb041668493d7eb82aef44", "status": "需修订", "evidence": "精确方差 7.36，题设要求一位小数，答案应同时给出方差约 7.4、标准差约 2.7。"}
-{"id": "J-E180", "ref": "j:m3-01-04-variance/E/2", "sha256": "8953a0369107885c70a20eeee3bb861a185651748afbba7419373c6822f44ca4", "status": "需修订", "evidence": "甲均值 8.8、乙 9，与解析末句「平均环数相同」矛盾。乙方差为甲的 9/0.36=25 倍。"}
+{"id": "J-E180", "ref": "j:m3-01-04-variance/E/2", "sha256": "955f240efe8c8cc0e9af427c898cf57a6a337f3f387275275fd15cc55ba40ca5", "status": "通过", "evidence": "甲均值 8.8、方差 0.36；乙均值 9、方差 9（25 倍）；已改「平均成绩接近、只差 0.2 环」，消除矛盾。"}
 {"id": "J-E181", "ref": "j:m3-01-04-variance/E/3", "sha256": "eef8f2a25bbd0e6bbf2ed087246e7269b38d88c150fb61aca370a0082514ad47", "status": "需修订", "evidence": "题称均值相同，但 45/5=9 与 46/5=9.2 不等。方差 0.4 与 0.96 正确，按稳定性选甲。"}
 {"id": "J-E182", "ref": "j:m3-01-05-sample-estimation/E/1", "sha256": "93a36a75ec4bb2ac0fd752f0145bfeafea4e1ce90f406c4bf8372784fb33db34", "status": "需修订", "evidence": "点估计 35 正确，实际误差可能为零。增样可降低随机波动，不能说增样必使系统偏差放大。"}
 {"id": "J-E183", "ref": "j:m3-01-05-sample-estimation/E/2", "sha256": "d0773f949e2611180eb318d8e6a0607aded16156cd839b02f33a2e00431313d5", "status": "通过", "evidence": "120/200=0.6，据此估计 50000×0.6=30000 人。"}
@@ -227,7 +227,7 @@
 {"id": "J-E227", "ref": "j:m2-06-04-geometric-extremum/E/1", "sha256": "923542eef048845441c9c3bfa8936e3bec85e7967c564abedbedcbbfc7a45eca", "status": "通过", "evidence": "镜像 A′(0,−1) 至 B 距离 5，连线 y=0 处 x=4/3。"}
 {"id": "J-E228", "ref": "j:m2-06-04-geometric-extremum/E/2", "sha256": "8f1e8d3003329b699e44dee1a98530aa0adb9fdeb66524d8752b4d2c7ad85ba8", "status": "通过", "evidence": "下移 B 得 (6,5)，连 A 长 10，路长加 2 得 12，交点横坐标 6×3/8=9/4。"}
 {"id": "J-E229", "ref": "j:m2-06-04-geometric-extremum/E/3", "sha256": "a8aac6385003ba5a3e8414133a881474f3135eaad48819cd221078bf2c73cf9e", "status": "需修订", "evidence": "极值 7、1 正确。最远点 (0,−3) 在射线 QO 过 O 的延长部分，非原文「反向延长线」；最近点在 O、Q 之间。"}
-{"id": "J-E230", "ref": "j:m2-05-01-proportional-segments/E/1", "sha256": "fe5b077cff1bcb263c16ba222dfd39aa74834f64b807e0a8559a2057f9bb055d", "status": "需修订", "evidence": "连线若与板边平行就无法截两边。应为三条互相平行的线分别截两边于 A、B、C 和 D、E、F，再由比例求得 7.5。"}
+{"id": "J-E230", "ref": "j:m2-05-01-proportional-segments/E/1", "sha256": "bf2af3b59ea1470ec6768523f201bb3c05e2e81885966a24496347e9ce4ea5d2", "status": "通过", "evidence": "改为过相邻孔心的三条平行线分别截两边于 A、B、C 与 D、E、F；3/5=4.5/EF 得 EF=7.5 厘米。"}
 {"id": "J-E231", "ref": "j:m2-05-01-proportional-segments/E/2", "sha256": "a0f0722084fc9b44dee1147a8a2be408ef23ae629281f53329cbd7ce41be5956", "status": "通过", "evidence": "AD/DB=2/3=3.6/EC，故 EC=5.4，AC=9。"}
 {"id": "J-E232", "ref": "j:m2-05-01-proportional-segments/E/3", "sha256": "ca690f8e677af18636a89e323fb1679016073ff7438b4ea01f5cbc1d251fee5a", "status": "需修订", "evidence": "梯形上底不会把自身的腰分段，A 未定义。需说明延长两腰相交于 A，D、E 分别位于 AB、AC，才有 12×2/5=4.8。"}
 {"id": "J-E233", "ref": "j:m2-05-02-similar-triangles/E/1", "sha256": "94c32ab8302cedab2f93d3cbfbf0fdc84342e5f0bdc060364b219e1886ff9df9", "status": "需修订", "evidence": "EF=9×4/6=6。需改 Brightarrow E 为 B→E，明确 DEF:ABC=2:3，按题中 ABC:DEF 顺序则为 3:2。"}
@@ -235,7 +235,7 @@
 {"id": "J-E235", "ref": "j:m2-05-02-similar-triangles/E/3", "sha256": "471effc7d58d2896cbf1ed24f4a8ae910741acec9b80f4fc83222c2cc1a3cc5e", "status": "需修订", "evidence": "应说明物面与屏平行、孔为投影中心，不是两个三角形的公共顶点。此时面积为 8×(5/2)²=50。"}
 {"id": "J-E236", "ref": "j:m2-05-03-similar-models/E/1", "sha256": "8c07f45fd7fa4ad1ca5ba248af7d2fa96981fd39ae465fb04b6a163e2f99bf18", "status": "通过", "evidence": "同一水平面、同向平行光下，树高 15×1.6/2=12 米。"}
 {"id": "J-E237", "ref": "j:m2-05-03-similar-models/E/2", "sha256": "cc3f138ec1188fa909b2f5603bf764946311a9fe235c937fbba40c3713e91aaf", "status": "通过", "evidence": "高 √16=4，邻边平方 20、80，和 100=BC²。"}
-{"id": "J-E238", "ref": "j:m2-05-03-similar-models/E/3", "sha256": "968d08907bb13dd41c9f0efd047686a21a244b7d7b5c304b583f6b241454b83f", "status": "需修订", "evidence": "BD·DC=9 且和为 10，故为 1 和 9；解析中 why 与 ABrightarrow DC、BDrightarrow CE 残留，应直接写角和边的对应关系。"}
+{"id": "J-E238", "ref": "j:m2-05-03-similar-models/E/3", "sha256": "f76c3f7dc0c4420014f4354ca98ef7bb76a848ebc2e7dd5067c3eed68fcd30b1", "status": "通过", "evidence": "已删 why 与 rightarrow 残留，直接写 ∠ADB=∠DEC、∠ABD=∠DCE=90° 与对应边 AB↔DC、BD↔CE；BD·DC=9、BD+DC=10 得 {1,9}。"}
 {"id": "J-E239", "ref": "j:m2-05-04-homothety/E/1", "sha256": "bad8b8b48b508677828da58660d739f6fa234ed5e4df62e1b043c55d87d9b49c", "status": "通过", "evidence": "坐标乘 2，底与高各 4，面积 8。"}
 {"id": "J-E240", "ref": "j:m2-05-04-homothety/E/2", "sha256": "45ff8d04358b087b53b6074cc0ca98861bebdffe5dd8bdd0a80607df0ec3b4f8", "status": "通过", "evidence": "k=1/2 时为与中心所连各线段中点，得 (2,2)、(4,2)、(3,3.5)。"}
 {"id": "J-E241", "ref": "j:m2-05-04-homothety/E/3", "sha256": "9ff987c713a02e71fd2035837776ed10fdc817878ca386b8e9b1538eab4ade78", "status": "需修订", "evidence": "与前题 k=2 的有向约定不一致，求两组应明确 |k|=2 或「相似比 2，方向不限」，再将原坐标同乘 ±2。"}
@@ -247,7 +247,7 @@
 {"id": "J-E247", "ref": "j:m2-07-01-trig-ratios/E/3", "sha256": "4517aed782e78049ea0d7499ec78bd36a77f5272621fc2437097eb46084abd6f", "status": "通过", "evidence": "A 对邻斜 8、6、10，三比为 4/5、3/5、4/3，B 互余故依次 3/5、4/5、3/4。"}
 {"id": "J-E248", "ref": "j:m2-07-02-solving-right-triangle/E/1", "sha256": "bc41669b369e0471094804d83664a7fb372dbdaed4ea96c91bbc49bd4e68de31", "status": "通过", "evidence": "20sin30°=10，20cos30°=10√3。"}
 {"id": "J-E249", "ref": "j:m2-07-02-solving-right-triangle/E/2", "sha256": "6e4d260b3ab462222b57ea757e6a40c3bfa87bb9e749753194a6a8e2f63cb59f", "status": "通过", "evidence": "两直角边同为 6，斜边 √72=6√2。"}
-{"id": "J-E250", "ref": "j:m2-07-02-solving-right-triangle/E/3", "sha256": "e72c09db6474d0d231df88e2a71f3eeacd4b6e6f2fb06685db76237cfc532dbe", "status": "需修订", "evidence": "题称同样高度却给竖直边 5、8，矛盾。删除同高条件，则斜边 13、17，8/15>5/12，后者陡。"}
+{"id": "J-E250", "ref": "j:m2-07-02-solving-right-triangle/E/3", "sha256": "5ef298273adbb97fb514a1a90ddf198bd4d85ad554fd1b8db89a97610390fd3e", "status": "通过", "evidence": "删「同样高度」，标明竖直 5/8 米、水平 12/15 米；斜边 13、17，tanα=5/12<8/15，第二段更陡。"}
 {"id": "J-E251", "ref": "j:m2-07-03-trig-applications/E/1", "sha256": "15d61cd1c9e09054437512e8a58cc0f7352de8f9e68ea8b807b781c52b413661", "status": "通过", "evidence": "树高 20tan45°+1.6=21.6 米。"}
 {"id": "J-E252", "ref": "j:m2-07-03-trig-applications/E/2", "sha256": "b362f2b2eb98e1ed6898faa85af825268e969c18b66bb809a595a7a5e0ce4be9", "status": "通过", "evidence": "上下高差相加 100(tan30°+tan45°)≈157.7 米。"}
 {"id": "J-E253", "ref": "j:m2-07-03-trig-applications/E/3", "sha256": "62e85d516e06f8e7549914713a87f2bda0b40372077170feb9a9bc84e5b42b1f", "status": "通过", "evidence": "高水平比 3:4，斜面 100 则直角边 60、80，正弦 0.6，余弦 0.8。"}
@@ -289,11 +289,11 @@
 {"id": "J-F027", "ref": "j:m1-02-06-inequality/F/solution-numberline.svg", "sha256": "23b64a57a386d6d614f2961fa279e640927299ccac19de08c80d042c6cd1e99f", "status": "通过", "evidence": "2x−1>3 与 x−3≤1 交集 (2,4]，两端空实相符。"}
 {"id": "J-F028", "ref": "j:m1-02-08-inequality-applications/F/integer-solutions.svg", "sha256": "a2fbffdb5fda7afdc35920ee06d2f55f293a34f8150e8b195fed7d977c86804b", "status": "通过", "evidence": "[4,6] 中可行整数 4、5、6，空点与实点区分一致。"}
 {"id": "J-F029", "ref": "j:m1-03-01-coordinates-and-function/F/coordinate-plane.svg", "sha256": "ff47ee85d533f620dd387cd2ef9e928dd019c2ccacb2de1b31a9e530169e21db", "status": "通过", "evidence": "A(3,2)、B(−2,1)、C(0,−3) 与象限、轴标吻合。"}
-{"id": "J-F030", "ref": "j:m2-01-03-parallel-lines/F/parallel-angles.svg", "sha256": "f34e832eaa739608cb58278e78c99d7e63a8cbed8943b33d0544e5597105389d", "status": "需修订", "evidence": "同旁内角应为约44°与136°，Q处蓝弧仅约60°且未接截线，需从左上截线画至右侧水平线。"}
+{"id": "J-F030", "ref": "j:m2-01-03-parallel-lines/F/parallel-angles.svg", "sha256": "72d7473609314e673a86b6cfcacbd6cf2719f16ae8080608da7dd3ed306abd86", "status": "通过", "evidence": "截线斜率 240/250，倾角约 44°；同位角 44°=44°，内错角 136°=136°，蓝色同旁内角重画为 P 处 44°、Q 处 136° 且两端接截线与平行线。"}
 {"id": "J-F031", "ref": "j:m2-01-04-propositions-proof/F/counterexample.svg", "sha256": "a1575027b12112b91872305379c3e4c5879513ae45d6feb2e25fca06f9b575f3", "status": "通过", "evidence": "反例两个 30° 邻角共边非对顶，左侧对顶角相等。"}
 {"id": "J-F032", "ref": "j:m2-06-03-transform-coordinates/F/transform-coordinates.svg", "sha256": "1f067e2f3c7f126e2307ba5727341b5c4c4c25bdd5f36a2835424471125f4c83", "status": "通过", "evidence": "对 x、y 轴分别取纵、横反号，关于原点均反号，矩形四点坐标对应。"}
 {"id": "J-F033", "ref": "j:m3-01-01-data-collection/F/data-collection.svg", "sha256": "cd199f1b774931284a8df1aefe467233bcfe518c1e83ecb90a13347eae3fc43b", "status": "需修订", "evidence": "普查仅突出3点，抽样突出5点，同一总体的图例比例冲突。普查应涂满，抽样可用120点取5点表示50/1200。"}
-{"id": "J-F034", "ref": "j:m3-01-02-statistical-charts/F/statistical-charts.svg", "sha256": "f00b94be978e2f48caae8fd33324a7ab6c770648285acfb5adc23406913142ad", "status": "需修订", "evidence": "柱高16:10:8:6与扇形角144°、90°、72°、54°一致。折线基线 y=280，首项2对 y=264，每度8，5、6月22、26应为 y=104、72，实为108、80。"}
+{"id": "J-F034", "ref": "j:m3-01-02-statistical-charts/F/statistical-charts.svg", "sha256": "47754dba3ae2d44825fbb9de68a275ba333f16c28015eb814122e2fbd3271384", "status": "通过", "evidence": "折线基线 y=280、每度 8；5 月 22→y=104、6 月 26→y=72，折线点与数值标注同步修正；柱高与扇形角原本一致。"}
 {"id": "J-F035", "ref": "j:m1-01-02-integral-expressions/F/square-formula.svg", "sha256": "907f2ef4613e550f53612bf72a7ab7886688bc35067b0fddffaf3c7ac813c148", "status": "通过", "evidence": "左图 a=100、b=60 分成 a²+2ab+b²，右拼合宽160高40即(a+b)(a−b)。"}
 {"id": "J-F036", "ref": "j:m1-01-03-factorization/F/factor-rect.svg", "sha256": "7b8f3166531afe68ef5d47a95d5386729305adf809a46a5a5117d98e5dde86d3", "status": "通过", "evidence": "x²、3x、2x、6 区块拼成 (x+3)(x+2)，展开还原 x²+5x+6。"}
 {"id": "J-F037", "ref": "j:m1-01-04-algebraic-fractions/F/fraction-basics.svg", "sha256": "83f2776719a26862fd429654402c8973451bc0e7a7ed9803ae64f9cf1c4b9198", "status": "通过", "evidence": "6x/(9x²)=2/(3x)须 x≠0，1/(x−2)在2处排除正确。"}
@@ -325,7 +325,7 @@
 {"id": "J-F063", "ref": "j:m1-03-05-quadratic-function/F/parabola-basic.svg", "sha256": "520713eb677a4e118927efd829c9c0f976dd0ae38dd0b14fe519bf67e41ba0ee", "status": "通过", "evidence": "(x−1)²−4的零点−1、3关于1对称，顶点(1,−4)。"}
 {"id": "J-F064", "ref": "j:m1-03-06-quadratic-function-equation/F/parabola-roots.svg", "sha256": "2a20ddabda5d639f73c310cdad1372c2aed3eb87b6d107a46e4849a6ca9e7fe1", "status": "通过", "evidence": "开口向上时顶点在轴下、轴上、轴上方分别有2、1、0个交点。"}
 {"id": "J-F065", "ref": "j:m1-03-07-quadratic-function-applications/F/parabola-max.svg", "sha256": "657b14b17cfdbe3419de94c2edc920916b6acf2edaff38968ba002a9d28ab541", "status": "需修订", "evidence": "S=−2(x−10)²+200顶点正确，但图注说0<x<20，实线包含两端，应空心标出。"}
-{"id": "J-F066", "ref": "j:m2-04-01-circle-properties/F/circle-perpendicular.svg", "sha256": "631d35f68bf0dbbeb806c72bc96ba19fb02ee860f6a54cf4e31d704294a47a5f", "status": "需修订", "evidence": "桥拱图圆心在弦上方，h>R，弦心距应为h−R，平方关系不变。"}
+{"id": "J-F066", "ref": "j:m2-04-01-circle-properties/F/circle-perpendicular.svg", "sha256": "bf001b5fac041e5e990ff39a752700e3e9d58c41a8d9856d9df4034acc297470", "status": "通过", "evidence": "右图拱高 h=175>R=100，圆心在弦上方，弦心距 h−R=75；图注公式与说明均改为 (h−R)，平方关系不变。"}
 {"id": "J-F067", "ref": "j:m2-04-02-central-inscribed-angles/F/central-inscribed.svg", "sha256": "6c6807c88838e5ea81983815207d9d28b08a8ad08504f9c75413f725048ac710", "status": "通过", "evidence": "2arctan(91.9/77.1)约100°，同弧圆周角50°，直径所对角90°。"}
 {"id": "J-F068", "ref": "j:m2-04-03-circle-position/F/circle-position.svg", "sha256": "6d9e3488b8468b435f3cc740d7f9588a1e35d4bf3a7147e557b0395265c67545", "status": "通过", "evidence": "依次比较距离与半径，直线交点数2、1、0符合图示。"}
 {"id": "J-F069", "ref": "j:m2-04-04-tangent-lines/F/tangent-lines.svg", "sha256": "35d541a487de4e840e56088d485620f8bc17e85e629ac66266357acdec5b078b", "status": "通过", "evidence": "半径垂直切线，两直角三角形斜边共用且半径相等，HL得切线等长。"}

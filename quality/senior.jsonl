@@ -44,7 +44,7 @@
 {"id": "S-E044", "ref": "s:hs-06/E/1", "sha256": "9b27c4b85595d5ef7cd387738e5508cf896dfe8e408e999349389708fb33e476", "status": "通过", "evidence": "a=−12,b=2，和−10，次式根−3、2取内。"}
 {"id": "S-E045", "ref": "s:hs-06/E/2", "sha256": "8fa9a563365aacb639b8281a95f50e9887e4b663aedf11419bc5b8662e0069f4", "status": "通过", "evidence": "线性m=0，二次相切m=1。"}
 {"id": "S-E046", "ref": "s:hs-06/E/3", "sha256": "cfcb93972381b0cec6800158a71fce29ecfb5d4a21ea00357da986f5ea735382", "status": "通过", "evidence": "和3积−5，平方和19、倒数和−3/5、根距√29。"}
-{"id": "S-E047", "ref": "s:hs-06/E/4", "sha256": "18280309b9a557b95fed4a7399565ea042c55da48861090747c62d89a3547cc3", "status": "需修订", "evidence": "答案(0,1]成立。图注需兼顾m=1重正根，顶点可在轴上，Δ≥0。"}
+{"id": "S-E047", "ref": "s:hs-06/E/4", "sha256": "d8ad55e4e7960d48d9e0b9eb5ceefaa65630b9ab6d7e3114f4b9121c8c5051b0", "status": "通过", "evidence": "答案 0<m≤1 复算成立（Δ=(m−1)(m−9)≥0、3−m>0、m>0）；关联图 S-F032 图注已改 Δ≥0 并区分 m=1 重根，本题仅随图更新指纹。"}
 {"id": "S-E048", "ref": "s:hs-06/E/5", "sha256": "64692d5433f366b6a085ce5d66beec6b7790a6b6a0402c8a72c138509453971f", "status": "通过", "evidence": "根−3/2和2取闭区间；配方恒正；平方为零仅1/2。"}
 {"id": "S-E049", "ref": "s:hs-06/E/6", "sha256": "970a68f5e636dc57617cf32fce2aac05f1642da7ee1bc9e39e82d48dd52567e8", "status": "通过", "evidence": "(x−4)/(x+3)≥0，−3排除而4保留。"}
 {"id": "S-E050", "ref": "s:hs-06/E/7", "sha256": "770d301bcabb4696e5b84166507face1982a22211fd3ec6241a7825ac6f471a5", "status": "通过", "evidence": "(−2,3)与两外侧交为[1,3)。"}
@@ -547,8 +547,8 @@
 {"id": "S-E547", "ref": "s:hs-40/E/5", "sha256": "fe1d42d0d78e2230e559124e36e564066d8a16403c7e687479fd9664bd18a2c1", "status": "通过", "evidence": "7x²−8x−8=0，横距12√2/7，弦长24/7。"}
 {"id": "S-E548", "ref": "s:hs-40/E/6", "sha256": "3f89e008c0f98495263e39b6b385875be38d2d52123166b0ccaf8a585c8f64ce", "status": "通过", "evidence": "弦长4√(2(5−m²))/5，代入长度得m=±1。"}
 {"id": "S-E549", "ref": "s:hs-40/E/7", "sha256": "fdd0d68eca624235396c4801b2120e053b11a8f9ac8481498883d2d16fa05eb6", "status": "通过", "evidence": "面积2/|sinθ|=2√2，斜率±1且过(1,0)。"}
-{"id": "S-E550", "ref": "s:hs-40/E/8", "sha256": "103c39bc633d92cc1f61592fcd987c4d70887d12effb9a44904eb4b6393311ed", "status": "需修订", "evidence": "除以横坐标差前需排除竖弦。若横坐标相同则点差式迫使纵坐标也相同，与两端不同矛盾。直线x+2y=4两端(0,2)、(4,0)符合。"}
-{"id": "S-E551", "ref": "s:hs-40/E/9", "sha256": "b00340a7fc7aeac0e6829372bee9ace5a55620abbd61dec9b0a24f596b702eea", "status": "需修订", "evidence": "需说明x₁=x₂将迫使4(y₁−y₂)=0，与两点不同矛盾，故斜率为2。y=2x−2代入得x²−4x+1=0，确有两交点。"}
+{"id": "S-E550", "ref": "s:hs-40/E/8", "sha256": "652b0d48e6a0a2ec736f2fce47fb9be4c6d05497d66810a18a46dc0eb03b7d76", "status": "通过", "evidence": "已补 x₁=x₂ 时点差式迫使 4(y₁−y₂)=0 与 A≠B 矛盾，故可除以 x₁−x₂；k=−1/2，直线 x+2y−4=0，与椭圆交于 (0,2)、(4,0)。"}
+{"id": "S-E551", "ref": "s:hs-40/E/9", "sha256": "1dd0300a4e106040361551aa71aac9ebb2c6784d2914d6afe2e620e70c956f0d", "status": "通过", "evidence": "已补 x₁=x₂ 矛盾推导；k=2，直线 2x−y−2=0；回代 y²=8x 得 x²−4x+1=0，Δ=12>0，确有两交点。"}
 {"id": "S-E552", "ref": "s:hs-40/E/10", "sha256": "dd1bb92f85d1ce0935ae508147201fb8643bbd3785c5f51ee4656f4c9aa6d110", "status": "通过", "evidence": "y=2x−1代入得2x²−4x+3=0，判别式负，无实根。"}
 {"id": "S-E553", "ref": "s:hs-40/E/11", "sha256": "97fe6a9c2a303a58a397d576aa2b0d6bbe1436ef4cc1e80d85d4e70c6c822f6d", "status": "需修订", "evidence": "必要条件x+2y=0、x²/2<1正确。补逆向，直线参数(x+t,y+t/2)代椭圆得t²=2−x²>0，两相反根保证给定点确为弦中点。"}
 {"id": "S-E554", "ref": "s:hs-40/E/12", "sha256": "5ae87a9e33d7498f01b0b6b51d1e4a805ee3ff86d13921f09605f03a55ab6e3c", "status": "通过", "evidence": "以(t²,2t)参数化，垂直给t₁t₂=−4，弦截x轴于4。"}
@@ -621,8 +621,8 @@
 {"id": "S-E621", "ref": "s:hs-46/E/6", "sha256": "c4ae0ecf4aacdbee8f46ee121a6782ff22a4c7f27954a467363da0c3a34b0907", "status": "通过", "evidence": "残差0.8、−0.1、−1、−0.9、1.2，平方和3.9，R²=0.9025；模型②平方和0.8656更小。"}
 {"id": "S-E622", "ref": "s:hs-46/E/7", "sha256": "d072963cc4e504cd8b8f28790b51c21a9ea906c7bec62acf98ecb3f8de212016", "status": "需修订", "evidence": "应明确按表中舍入到一位小数的lny值拟合，方得斜率0.5、截距0.5、预测约3310个；按未舍入值离差积和约4.9573，预测约3288个。"}
 {"id": "S-E623", "ref": "s:hs-46/E/8", "sha256": "8bc8a14ff5a9245a5e84bebb15767e33b82b88fa9b8c678bdddac1cb38d04e7d", "status": "通过", "evidence": "两组近视率分别60/100与35/100，相差25个百分点，提示关联。"}
-{"id": "S-E624", "ref": "s:hs-46/E/9", "sha256": "3c076a02fefd08aa23647370a5e5bcc40f576ef93b459d54b9a1c769d652319f", "status": "需修订", "evidence": "χ²=12.531>10.828，拒绝独立假设。α指H₀成立时检验的名义误拒率，不能解释为此次判断错误的概率。"}
-{"id": "S-E625", "ref": "s:hs-46/E/10", "sha256": "55f3bed27a607471b1c161d3013d8bf60b8b02149921a3b207dbadcf02d174ab", "status": "需修订", "evidence": "χ²=4介于3.841和6.635之间，5%水平拒绝独立假设，1%水平未能拒绝，不能据此断定独立。α也不是本次推断的错误概率。"}
+{"id": "S-E624", "ref": "s:hs-46/E/9", "sha256": "ff18d5f151f33e618c711c030ffb9621a90a5e546fbd3157bcbff80883fa9031", "status": "通过", "evidence": "χ²=12.531>10.828，在 α=0.001 下拒绝 H₀；已改为 α 是 H₀ 成立时的名义误拒率，不作本次推断的错误概率。"}
+{"id": "S-E625", "ref": "s:hs-46/E/10", "sha256": "8156090d4fbef6409d42a5f5410be8c883222f26dc564c318338e92850dbb39c", "status": "通过", "evidence": "χ²=4 介于 3.841 与 6.635；5% 水平拒绝 H₀，1% 水平证据不足、不能断定独立；两处 α 解释已更正。"}
 {"id": "S-E626", "ref": "s:hs-46/E/11", "sha256": "abc40b16fb67581b99922c67237d2a0f411bf4566a7693e08c2b58b6b443a154", "status": "需修订", "evidence": "样本等比例减半使χ²由4降至2<3.841，只能说在5%水平证据不足，不能据此确认独立。"}
 {"id": "S-F001", "ref": "s:hs-02/F/part1-map.Ie3aASlI_15aAxr.svg", "sha256": "5723d3539ef7cc1a6624af96517162f57d29ea3c023056f1b735a99b8722d908", "status": "通过", "evidence": "集合与逻辑、不等式指向二次问题与函数，符合先修顺序"}
 {"id": "S-F002", "ref": "s:hs-03/F/sets-interval.CFegmU8b_TAlSK.svg", "sha256": "2d11648f04500d07799f297588c2e39bf1783608d65f18c90f6467558843d501", "status": "通过", "evidence": "−1空心、2实心，区间左开右闭"}
@@ -655,7 +655,7 @@
 {"id": "S-F029", "ref": "s:hs-06/F/quad-delta-pos.B_2FXeBd_Z1w5UhG.svg", "sha256": "499568be9697aa4e9774b06164c4c22c244e8b8725a2b71b33d4643bd9760eae", "status": "通过", "evidence": "正文限定开口向上，Δ>0时两根之间为负"}
 {"id": "S-F030", "ref": "s:hs-06/F/quad-delta-zero.D56tLRb1_Z1w5UhG.svg", "sha256": "cdc8c8e7c493baaa4b5850dae702403511c8df8bc584d47bdc7ba975f67d6423", "status": "通过", "evidence": "a>0且Δ=0，仅顶点取零"}
 {"id": "S-F031", "ref": "s:hs-06/F/quad-delta-neg.9BXxP2vI_Z1w5UhG.svg", "sha256": "fdeec54fc299cfb385a53e50376699f48cba3878b14a51bcdb9cb7ef65f78367", "status": "通过", "evidence": "a>0且Δ<0，全图在横轴上方"}
-{"id": "S-F032", "ref": "s:hs-06/F/quad-roots-positive.CM5ZNnUu_Z1PR2QA.svg", "sha256": "cf5accbaa5c72aca555b9709ab0a42b4dd384682357da85e5db26fde0b402217", "status": "需修订", "evidence": "只画两不等正根未注明特例。S-E047允许m=1重正根，顶点可在轴上，条件应为Δ≥0"}
+{"id": "S-F032", "ref": "s:hs-06/F/quad-roots-positive.CM5ZNnUu_Z1PR2QA.svg", "sha256": "32e8fa390bfabead47061961fd5e36ad93a7fae50a3e7af75561f9118560d89c", "status": "通过", "evidence": "图注改为 Δ≥0，并注明两不等正根时顶点在轴下方、m=1 重正根时顶点恰在 x 轴上；与 S-E047 答案一致。"}
 {"id": "S-F033", "ref": "s:hs-06/F/quad-ineq-solve.1b0prTHE_Z1BiuWQ.svg", "sha256": "c991b2c746fa70ec78144a9a626738b2e1efb38642d927f8f01664e723448f27", "status": "通过", "evidence": "2x²−x−6=(2x+3)(x−2)，两零点和闭端点正确"}
 {"id": "S-F034", "ref": "s:hs-06/F/quad-system.B8uQI5hm_ZPHWNX.svg", "sha256": "eca9cb8d8d2e7e1bad6a0058c884e7349463448f7ab1b2ea5315e1c2c453d164", "status": "通过", "evidence": "左支止于−3无交集，右支与A交于[1,3)"}
 {"id": "S-F035", "ref": "s:hs-06/F/quad-param-flow._ay4Uiuv_ZBHYdJ.svg", "sha256": "494ed5c3a802819e2deded946859b83eb8e877983c1234a0ce969d772d9afd61", "status": "通过", "evidence": "含参先查二次项、再看根与根序，有降次分支"}
@@ -1047,11 +1047,11 @@
 {"id": "S-F421", "ref": "s:hs-39/F/para-bridge.Cf3JcgD7_2gkNDn.svg", "sha256": "de095037a6afe5fd54347002de4d27664feeae68b8ce2eba55ba79cb7885943f", "status": "通过", "evidence": "y=−2、−3时代入分别得x=±2、±√6，宽4、2√6。"}
 {"id": "S-F422", "ref": "s:hs-39/F/para-latus.BucfgEJl_2dlcHy.svg", "sha256": "3ab7b75d498c62e9b2453bb38f0928c691c4443ded9573946021b50f33ad07f5", "status": "通过", "evidence": "令x=p/2得y=±p，通径2p且到准线距离p。"}
 {"id": "S-F423", "ref": "s:hs-39/F/para-focal-chord.CGoNrLCI_Tvt2d.svg", "sha256": "89aa90ccf0fa0f36eb969f86b12dd1a8562f49644e17471c266969a7d63576a7", "status": "通过", "evidence": "焦点位于AB之间，各端点到竖直准线水平距离等于对应焦半径。"}
-{"id": "S-F424", "ref": "s:hs-39/F/para-chord-choose.3fIUgPGd_Zc0hhx.svg", "sha256": "064efa40b046d0af7e8d21bda362eda5664571613ccfb28ae57397c5640c33b2", "status": "需修订", "evidence": "AB=2p/sin²θ及倒数和2/p正确。图写x₁+x₂=2pm²+p需明确m为dx/dy，若是通常斜率应为2p/m²+p，面积需指明△OAB。"}
+{"id": "S-F424", "ref": "s:hs-39/F/para-chord-choose.3fIUgPGd_Zc0hhx.svg", "sha256": "b09f00f1a0d9b8da07eb4ab663b1dcba2927b76d5b67bfd495a3104e8b58b660", "status": "通过", "evidence": "│AB│=2p/sin²θ、S△OAB=p²/(2 sinθ) 已标明三角形；斜率记 k 时 x₁+x₂=2p/k²+p（k≠0），与原图的 dx/dy 记法区分。"}
 {"id": "S-F425", "ref": "s:hs-39/F/para-chord-circle.sUC3GtNq_Tvt2d.svg", "sha256": "eb207bf852a0096a09b7f2d8857c5f8082e7b9c25c47f68532dd571d41d7caae", "status": "通过", "evidence": "MM₁=(AA₁+BB₁)/2=(AF+BF)/2=AB/2，圆与准线相切。"}
 {"id": "S-F426", "ref": "s:hs-39/F/para-map.CkhJC3s7_1l9sKy.svg", "sha256": "c89bfe08772b1a59ead8958ceb8d6fc61aa5bd6cbef5f6519fe6a02fc17da87f", "status": "需修订", "evidence": "四种开口下列同一焦半径易混，x₀+p/2及y₁y₂=−p²只适用于右开口焦点弦情形，应注明。"}
 {"id": "S-F427", "ref": "s:hs-40/F/cl-three-positions.LDYvGvfW_Z1zrxXT.svg", "sha256": "97e52cea41a2d0e14e932b207233b518d222ebdeead0b09ea703873627063399", "status": "通过", "evidence": "代入得5x²+8mx+4m²−4=0，Δ=16(5−m²)，三个取值分别割、切、离。"}
-{"id": "S-F428", "ref": "s:hs-40/F/cl-skeleton.DVi3eBuA_Z1zxi4z.svg", "sha256": "cc4dfd5e87e5c36540936c43eb505f92159411ee819070ba595e0711eaa7de85", "status": "需修订", "evidence": "二次项消失时不必有一个交点，如x²−y²=1与y=x无解，须再判线性项与常数。"}
+{"id": "S-F428", "ref": "s:hs-40/F/cl-skeleton.DVi3eBuA_Z1zxi4z.svg", "sha256": "0a2d262caed1d289bcb966dd1dde885986e021c90df5e8363b665581d4c0109f", "status": "通过", "evidence": "二次项消失时改判一次方程与交点个数，补反例 x²−y²=1 与 y=x 无解，不再断言必有一个交点。"}
 {"id": "S-F429", "ref": "s:hs-40/F/cl-hyperbola-one.quX3DcrF_Tvt2d.svg", "sha256": "4fc9d0c76d8cdbe983cd90ef532c67204e0fa18e0387fe1c82be75d56a6bbf6a", "status": "通过", "evidence": "k=1给x=−1唯一交点，k=√2给重根−√2，切左支。"}
 {"id": "S-F430", "ref": "s:hs-40/F/cl-chord-length.5Z7g8_xu_2uE8YU.svg", "sha256": "4c39a848665341ace04ffd2f95e146dfc46b5045f425458a4688d5ada7b2de9e", "status": "通过", "evidence": "直角边为|Δx|及|kΔx|，斜边长√(1+k²)|Δx|。"}
 {"id": "S-F431", "ref": "s:hs-40/F/cl-parabola-area.DESQnPnK_1Qvjpf.svg", "sha256": "b1489c05477bcc2a113cd00d0e1c2cba221af1aa5b8fc74e1e014441f1707a53", "status": "通过", "evidence": "F在AB上，OAF与OBF共底OF，高分别为两端点纵坐标绝对值。"}
