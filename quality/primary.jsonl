@@ -36,7 +36,7 @@
 {"id": "P-E036", "ref": "p:m1-01-06-fraction-intro-and-division/E/8", "sha256": "5480bb81b30d17199c29f9fdd0703d1b49879d1783ef2bcc49e05f565da2409a", "status": "通过", "evidence": "12÷3=4支"}
 {"id": "P-E037", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/1", "sha256": "049da0fac747190d2b8f46a4dde5867de36f0ae12a99ad6d859efaf4794d978c", "status": "通过", "evidence": "142厘米=100+40+2厘米"}
 {"id": "P-E038", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/2", "sha256": "b617a8b428cd461e8169583e3ca2eeb4a9abe7c7f6668323718c6c9e38d7a365", "status": "通过", "evidence": "12.30=12.3元"}
-{"id": "P-E039", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/3", "sha256": "75b7f8fa2df6f6f7c28e082ecf0588d30f45fa173e3adb4116c5013c3cad0c03", "status": "需修订", "evidence": "问法改为记录数值是原数值的几倍。25÷2.5=10，温差22.5℃，摄氏温度不能直接解释为冷热倍数"}
+{"id": "P-E039", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/3", "sha256": "f3a18eee388c5db27deafacbe5108cd61031292c0c44b484f12e8ea736522431", "status": "通过", "evidence": "摄氏温度属定距数据（0℃ 不是温度零点，比例无物理意义），只能说相差多少度、不能说几倍；2.5→25 是小数点右移一位，数值扩大到原来的 10 倍，25−2.5=22.5。题干改问「抄成的数是原数的多少倍」与「两个数相差多少」，解答与答案已明确 10 倍只指记录数值、并补温差 22.5℃。"}
 {"id": "P-E040", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/4", "sha256": "32c156954c33461bcaa56482d8b5354b07b3a25c46447f3251deeda48066f157", "status": "通过", "evidence": "550=500+50毫升"}
 {"id": "P-E041", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/5", "sha256": "6412183eea1e01307e35a8ecdb08a08596b5bea91ce994f30d7526b351618f0d", "status": "通过", "evidence": "12.50=12元5角0分，小数读五零"}
 {"id": "P-E042", "ref": "p:m1-01-07-decimal-intro-and-meaning/E/6", "sha256": "00ca537ee742935489a4222c41863429de2ff12198dd4f79188683fa65728b1d", "status": "通过", "evidence": "135=100+30+5厘米"}
@@ -424,7 +424,7 @@
 {"id": "P-E424", "ref": "p:m1-10-04-rmb/E/6", "sha256": "0bc5ee130b881152aa57a081fa7f8259d8dc99384c17b551e61184517e35779c", "status": "通过", "evidence": "2×2.5+4=9元，找11元"}
 {"id": "P-E425", "ref": "p:m1-10-04-rmb/E/7", "sha256": "0c4b99cc791630e41fbbbbd27ebdf6e7a1e75b705d2a5cd5ade619c2b0d40b5a", "status": "通过", "evidence": "48−45=3角，乙便宜"}
 {"id": "P-E426", "ref": "p:m1-10-04-rmb/E/8", "sha256": "5652b6f5bc17d3c6fdfe9480e8feeb18a90bd75057f720f01f4d051b1496e188", "status": "通过", "evidence": "3.5+2+4.5=10 元，5 个上学日平均 10÷5=2 元；题干与答案已限定只统计 5 个上学日，并注明按 7 天为 10/7 元。"}
-{"id": "P-E427", "ref": "p:m2-01-01-plane-shapes/E/1", "sha256": "d796d0dfe2fed7b56727d20f743049c91ef678a382e919dae321165ee9f91fa0", "status": "需修订", "evidence": "盒子外形和指定面未给定，无法判定。常见长方体或正方体有六面而非四面"}
+{"id": "P-E427", "ref": "p:m2-01-01-plane-shapes/E/1", "sha256": "972e6faa530209d8bdc45d5528067cc9bf7da092369de6f53c7554d9ef1a35a8", "status": "通过", "evidence": "教材口径：长方体由 6 个长方形（特殊情况两个相对面为正方形）围成，正方体由 6 个完全相同的正方形围成，原「四个面摊平」与「四个面」均错且盒子外形未定。题干已指明长方体牛奶盒与正方体巧克力盒，解答与答案改为「每个面」的长方形/正方形。"}
 {"id": "P-E428", "ref": "p:m2-01-01-plane-shapes/E/2", "sha256": "55df0789368d96423cb5381bbe26be181d5039306175ecd01ce68687d445bf7e", "status": "通过", "evidence": "2+3=5块"}
 {"id": "P-E429", "ref": "p:m2-01-01-plane-shapes/E/3", "sha256": "4b7703bacdaeb0acc473ed0484abdd021d528bbb894d9d9d3b28837b0cd1de0b", "status": "通过", "evidence": "按题设四类分，长方形一堆限定为非正方形的长方形"}
 {"id": "P-E430", "ref": "p:m2-01-01-plane-shapes/E/4", "sha256": "727ce8cbc6c34cf9f64f721fb7e249fe0b13b94f1f949c428613813594971ac1", "status": "通过", "evidence": "将笔筒视为圆柱，两个底面为等圆"}
@@ -479,7 +479,7 @@
 {"id": "P-E479", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/3", "sha256": "17c0272e7a643a0cff54bb74b635a495cc0ca45118785f01ec971fbd8c773143", "status": "通过", "evidence": "垂线段比斜线段短，取点到直线距离"}
 {"id": "P-E480", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/4", "sha256": "12ef438d0a06eb6d1a0a3e0489aa8c53a731b18539395fcf3745a62aa08ed4ab", "status": "通过", "evidence": "同一平面内直轨段、初始轨距 1435 毫米时，平行保证轨距处处相等；已补适用范围，并说明弯轨等距及平行本身不给具体数值。"}
 {"id": "P-E481", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/5", "sha256": "0c75b733b8acc8dfe8c19123ff0378ae3bf19d03318416ad1c4456b7e41cca80", "status": "通过", "evidence": "平行四边形边长固定、邻角互补，一个角增大则相邻角减小，不会四角同时增减；解析已更正。"}
-{"id": "P-E482", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/6", "sha256": "5a61852bc1e17cf6ad09e85caa56140bd81dd327510b888b95fbe7cf2ac9a2c6", "status": "需修订", "evidence": "三边定形适用于边长不变的理想框架，不能断言真实材料受力也不变形"}
+{"id": "P-E482", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/6", "sha256": "c9c2dd90fb384a6ab874e37c090c519512b0a0df8f74894569ec5db58494869d", "status": "通过", "evidence": "人教版八年级上册 11.1.3 教材原文为「只要三角形三条边的长度固定，这个三角形的形状和大小也就完全确定」，稳定性实质是边长定则形状大小定，不含「受力也不变形」。解答与答案已按教材口径改写，四边形保留「边长固定仍可扭动变形」。"}
 {"id": "P-E483", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/7", "sha256": "8f0a6d642c28657291933c81c38269952fb02fdce30538eedf3894c1e859e0f2", "status": "通过", "evidence": "2×(8+5)=26米"}
 {"id": "P-E484", "ref": "p:m2-01-06-parallel-perpendicular-quadrilateral/E/8", "sha256": "709304bdcdf9239dc44dc6dddf0ef601e68a134b2035db5f73aac0ccdbc64264", "status": "通过", "evidence": "两水平底边平行且不等长，故另两边不平行"}
 {"id": "P-E485", "ref": "p:m2-01-07-triangle/E/1", "sha256": "f3ef87e6364edd19b8b2d34db439db3065b1c57bfcf6361468605f80aa0c9bc8", "status": "通过", "evidence": "60²+60²=7200<100²=10000，顶角为钝角，等腰钝角三角形；已用数值判定替代目测。"}
@@ -564,7 +564,7 @@
 {"id": "P-E564", "ref": "p:m2-02-05-cylinder-cone-and-surface/E/4", "sha256": "93652edecc070e650a12cd9dd42379ac95bb1b58858b17a46ba27fe2395f52f7", "status": "通过", "evidence": "以 31.4 厘米长边围成底面一圈时，取 π≈3.14 得直径约 10 厘米、高 10 厘米；题干已明确卷法（不反卷）。"}
 {"id": "P-E565", "ref": "p:m2-02-05-cylinder-cone-and-surface/E/5", "sha256": "c804483519847eef95a9b6dc63be4819a5bf9d386911f8013584c19fe6bef058", "status": "通过", "evidence": "S侧=πdh=80π 平方厘米，取 π≈3.14 约 251.2 平方厘米；已标近似。"}
 {"id": "P-E566", "ref": "p:m2-02-05-cylinder-cone-and-surface/E/6", "sha256": "c57346c8c57c0ba08fbc316166778e97dab55969ddf4bacd52825562ae30bb1a", "status": "通过", "evidence": "10 节通风管侧面积精确值 12π 平方米，取 π≈3.14 约 37.68 平方米；已注明至少备料不能用偏小近似值保证够用。"}
-{"id": "P-E567", "ref": "p:m2-02-05-cylinder-cone-and-surface/E/7", "sha256": "5d8024efd92c6636e555526d00d1c270e8a372e06af05af992eeb6aa75d07458", "status": "需修订", "evidence": "侧面加底为112π平方厘米，约351.68按π取3.14，不能作为保证够用的下界备料"}
+{"id": "P-E567", "ref": "p:m2-02-05-cylinder-cone-and-surface/E/7", "sha256": "f506319c697574f605a45f74ca868d5f0c08f1708980b9fb989060603eaacb4b", "status": "通过", "evidence": "侧面 2π×4×12=96π，底面 π×4²=16π，合计 112π 平方厘米；取 π≈3.14 得 351.68，而 π 的真值更大（112π≈351.86），351.68 不能作「至少」的下界。答案改为精确值 112π 并注明 π≈3.14 的近似值与备料需留余量。"}
 {"id": "P-E568", "ref": "p:m2-02-05-cylinder-cone-and-surface/E/8", "sha256": "8255840e33dc658e1508835295c40736a80e6192554e4773d67bc6bc9661fcd5", "status": "通过", "evidence": "S侧=πdh=300π 平方厘米，取 π≈3.14 约 942 平方厘米；已标近似。"}
 {"id": "P-E569", "ref": "p:m2-02-06-cylinder-and-cone-volume/E/1", "sha256": "4b7f7981087a698d233b6e4729ad61f08aff022726ac39dae733fed1cf81ddc4", "status": "通过", "evidence": "192π毫升约603毫升，按π取3.14为602.88"}
 {"id": "P-E570", "ref": "p:m2-02-06-cylinder-and-cone-volume/E/2", "sha256": "6d3f1b20c602f62a484452e6cb00d783b42377025dd31fb49707767beb2b13ba", "status": "通过", "evidence": "V=πr²h=π×0.4²×3=0.48π 立方米，取 π≈3.14 约 1.5072 立方米；已标近似。"}

@@ -51,7 +51,12 @@ class BrowserCase(unittest.TestCase):
         self.assertFalse(self.errors)
 
     def open(self, stage, topic=''):
-        self.page.goto('https://atlas.test/' + stage + '.html' + ('#open=' + topic if topic else ''))
+        url = 'https://atlas.test/' + stage + '.html' + ('#open=' + topic if topic else '')
+        self.page.goto(url)
+        if topic and self.page.evaluate('() => location.hash').startswith('#open='):
+            # 同一文档只改 hash 的导航不会重跑 k12_runtime 的 readHash（#open= 不会被消费），
+            # 详情页打不开；强制重载一次，让页面在 load 时按初始 hash 路由。
+            self.page.reload()
         if topic and stage != 'senior':
             self.page.wait_for_selector('#lab-out', state='attached', timeout=5000)
 

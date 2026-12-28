@@ -160,9 +160,9 @@
 {"id": "J-E160", "ref": "j:m2-02-05-pythagoras/E/3", "sha256": "28c3eb000b0052f718d62c368227dc239e7c2ef96331b5500c8792ded152a397", "status": "通过", "evidence": "25+144=169，满足勾股逆定理。"}
 {"id": "J-E161", "ref": "j:m2-02-06-triangle-midline/E/1", "sha256": "bd75fab508152d16f549f3e86088c1eb5f77b85a11eb9c62c623e2887360e1f9", "status": "通过", "evidence": "中位线定理 AB=2MN=52 米。"}
 {"id": "J-E162", "ref": "j:m2-02-06-triangle-midline/E/2", "sha256": "f8635f59c7218c27c37a1a26c4aace5d4d691b9554d202a321a8e48222ecb978", "status": "通过", "evidence": "四块的边长均为原三边的一半，SSS 全等，周长比 1/2，面积比 1/4。"}
-{"id": "J-E163", "ref": "j:m2-02-06-triangle-midline/E/3", "sha256": "8d019c589014939581d752207192a512a33db224909343b534293a3960b1ac52", "status": "需修订", "evidence": "BC=2DE=4.8 米；平行不能推出受力方向一致，删去此句。"}
+{"id": "J-E163", "ref": "j:m2-02-06-triangle-midline/E/3", "sha256": "bfa6485cc49a57af2f12fc468e189a320fe0bc5f6128519092897f3c4cb94b6f", "status": "通过", "evidence": "DE 为 △ABC 中位线，BC=2DE=2×2.4=4.8 米；平行不能推出受力方向一致，已删去该句，其余结论不变。"}
 {"id": "J-E164", "ref": "j:m2-03-01-polygon/E/1", "sha256": "ecc6c36bcf4d09582aa93943d9ac52c8c41bb5cdc65c15d1a8a9a24d2c394439", "status": "通过", "evidence": "正五边形每内角 180°−360°/5=108°。"}
-{"id": "J-E165", "ref": "j:m2-03-01-polygon/E/2", "sha256": "e9e27e28fc6b5cd781d938e11bace63687e2b0a408021f250bf899fd0a5c03e4", "status": "需修订", "evidence": "720°−600°=120°。偏差也可能来自测角误差，不能直接断定放线不闭合并返工。"}
+{"id": "J-E165", "ref": "j:m2-03-01-polygon/E/2", "sha256": "95f1bb7ab0be4030540b35c8ebdb7967de9841c7a7899fc0a9ebd05d9eef41a4", "status": "通过", "evidence": "六边形内角和 720°，已量五角和 600°，第六个内角 120°。偏差可能来自测角误差，解答已改为「先复测核对，复测后仍明显偏离才说明放线不闭合需返工」，答案补上「放线合格时第六个角应等于 120°」。"}
 {"id": "J-E166", "ref": "j:m2-03-01-polygon/E/3", "sha256": "b731c6c6460aec55ffdabe5110d97da124dfd501fc0df81be4c1dd103f997d44", "status": "通过", "evidence": "360°÷36°=10 边，每内角 180°−36°=144°；外角相等只保证等角，边长未必相等，已改「正十边形」为「等角十边形」。"}
 {"id": "J-E167", "ref": "j:m2-03-02-parallelogram/E/1", "sha256": "6803e21697a2a318587da31951eacd9e801a5bad3b065078265f382a41171a74", "status": "通过", "evidence": "对角相等、邻角互补，故 B=D=125°、C=55°。"}
 {"id": "J-E168", "ref": "j:m2-03-02-parallelogram/E/2", "sha256": "28afcbf190e88d7c2dabd6794c3a2211663d359fec0ef2699b73b23d091e2f23", "status": "通过", "evidence": "周长 2×13=26，对角线互相平分，各段 5。"}
