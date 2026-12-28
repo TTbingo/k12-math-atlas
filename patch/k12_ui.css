@@ -751,3 +751,33 @@ body.k12-proj .k12-band { position: static; }
   .topbar .mode-switch { padding: 2px; gap: 0; }
   .topbar .mode-btn { padding: 4px 6px; font-size: 11.5px; }
 }
+/* 三站共享的实验图形工具与窄屏导航 */
+.k12-enlarge, .k12-viewer-tools button, .k12-backup summary {
+  color: var(--k12-teal); background: var(--k12-teal-weak); border: 1px solid var(--k12-line);
+  font: 600 13px/1.4 var(--k12-font); border-radius: 10px; cursor: pointer;
+  padding: 7px 12px; min-height: 36px;
+}
+.k12-enlarge { display: block; margin: 10px 0 6px auto; }
+.k12-viewer {
+  margin: auto; width: 96vw; max-width: 1440px; max-height: 96dvh; padding: 12px;
+  background: var(--k12-card); color: var(--k12-ink); border: none; border-radius: 14px;
+}
+.k12-viewer::backdrop { background: rgba(12,15,20,.72); }
+.k12-viewer-tools { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; position: sticky; top: 0; background: var(--k12-card); }
+.k12-viewer-tools button { min-width: 44px; min-height: 44px; font-size: 16px; }
+.k12-viewer-tools button:disabled { opacity: .45; }
+.k12-viewport { overflow: auto; max-height: 68dvh; overscroll-behavior: contain; }
+.k12-viewer p { font-size: 14px; line-height: 1.6; margin: 12px 4px 0; }
+.k12-backup[open] { display: flex; flex-wrap: wrap; gap: 5px; }
+.k12-backup[open] summary { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .hero-strip .hero-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; gap: 8px; }
+  .hero-strip .h-stat { min-width: 0; padding: 9px 5px; }
+  .cmd-right .stat-pill, .cmd-right .k12-backup summary { font-size: 12px; padding: 6px 8px; }
+  .cmd-right { gap: 5px; }
+  .tab-bar[role=tablist], .mobile-toc-bar { scroll-padding-inline: 12px; padding-right: 22px; }
+  .tab-bar[role=tablist] .tab-btn, .mobile-toc-bar .mtoc-pill { min-height: 36px; border-radius: 12px; }
+  .tab-bar[role=tablist]::after { content: '›'; position: sticky; right: -20px; align-self: center;
+    color: var(--k12-teal); background: var(--k12-bg); font-size: 22px; padding: 0 4px; pointer-events: none; }
+}
+.mobile-toc-bar[hidden] { display: none; }

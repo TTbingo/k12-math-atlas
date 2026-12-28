@@ -17,7 +17,9 @@ dist/    产物：五份自包含 HTML，可直接发布
 
 `build/host_fixes.py` 在内存中修正冻结基线的植树、函数绘图和单站进度导入逻辑。换基线时每个替换位置必须唯一，若上游已修复则移除相应补丁。中枢导入逻辑在 `patch/hub_app.js`。覆盖已有记录前会提示确认，并将最近一次原值保存在本地存储。中枢使用 `k12_progress_before_import`（按 p/j/s 保存原始字符串或 null），小学与初中使用原键加 `_before_import`。
 
-构建后运行 `python tests/test_p0.py`。测试依赖 Python Playwright 和 Chromium，可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 安装。测试拦截页面请求读取本地 dist，使用独立浏览器上下文。
+构建后运行 `python -m unittest discover -s tests -v`。测试依赖 Python Playwright 和 Chromium，可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 安装。测试拦截页面请求读取本地 dist，使用独立浏览器上下文。
+
+公式的独立条件维护在 `build/data/formula_conditions.json`，按高中公式稳定 ID 覆盖附录 A 和速查条件。小初条件维护在 `glossary_pj.json`。先执行 `python build/gen_quickref.py`，再执行 `python build/export_graph.py` 和全量构建。圆面积扇形绘制见 `patch/circle_lab.js`。
 
 ## 目录
 
@@ -88,7 +90,7 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 内嵌块与整页体积上限（`gen_sizes.py`，R13/M4）：从四份 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 690 KB）；另给五个产物设整页上限（3500 / 2950 / 4200 / 730 / 32 KB，审查 M4）。应存在的块缺失或解析失败直接判红（不再静默记 0 放行），超限退出 1，内嵌块超限触发即评估 R18「在线版外置 / 离线版内联」
 - 关键词覆盖与底稿回源（审查 M1）：覆盖率量「补词前」底稿 `corpus.json`（当前 1794 个手工 kw 命中 703 = 39.2%，下限 35%）——`build_corpus()` 已并入全部 kw 的派生语料恒为 100%，不再当门禁；另查底稿键与 216 篇一一对应、每篇非空、底稿段落在对应 `src` 正文里能找到的比例 ≥ 85%（当前 88.1%，差的是分数/根式被抽成扁平数字的片段）。两项都在 `--check` 与全量构建执行
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 66 项：另含桥 `rel` 分布 134/24/19/8 与本轴最高落点 182/34、README 离线体积与 DEVELOPING 体积表；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 66 项：另含桥 `rel` 分布 138/29/20/9 与本轴最高落点 182/34、README 离线体积与 DEVELOPING 体积表；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -160,9 +162,9 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 逻辑、计数与建模轴 | 5 | 18 | 1 | 0 | 2 | 3 | 29 |
 | 合计 | 42 | 53 | 33 | 50 | 21 | 17 | 216 |
 
-桥接 185 条：小学→初中 84、初中→高中 91、小学→高中 10。平均每篇 1.71 条直接关联。
+桥接 196 条：小学→初中 92、初中→高中 94、小学→高中 10。平均每篇 1.81 条直接关联。
 
-每条桥是 `[from, to, why, rel]` 四元组。`rel` 决定它在坐标卡里的位置：`prereq`（前置/合理衔接，页面「向下溯源」只读这一类，134 条）、`bridge`（工具/技能/方法衔接，24 条）、`extend`（主题延伸，19 条）、`analogy`（类比/推广/特例，8 条）。后三类只在来源篇目的「向上延伸」里出现，不冒充前置；`build.py` 与 `export_graph.py` 校验枚举。
+每条桥是 `[from, to, why, rel]` 四元组。`rel` 决定它在坐标卡里的位置：`prereq`（前置/合理衔接，页面「向下溯源」只读这一类，138 条）、`bridge`（工具/技能/方法衔接，29 条）、`extend`（主题延伸，20 条）、`analogy`（类比/推广/特例，9 条）。后三类只在来源篇目的「向上延伸」里出现，不冒充前置；`build.py` 与 `export_graph.py` 校验枚举。
 
 轴分布的不对称是知识点本身的结构，不是漏挂：平面与解析几何轴 L4 有 27 篇（初中全等/相似/圆/锐角三角比集中期），L6 仅 6 篇；数的扩充轴 L4、L6 为空（实数运算与复数几何意义各归 L5）。
 
@@ -188,13 +190,13 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 |---|---|---|
 | 核心知识点 | **216** | 小学 95 / 初中 83 / 高中 38 章（导读与附录不计入分母） |
 | 纵贯主线 | **7** | 铺在 6 级坐标（L1–L6）上 |
-| 跨学段桥 | **185** | 小学→初中 84 / 初中→高中 91 / 小学→高中 10 |
+| 跨学段桥 | **196** | 小学→初中 92 / 初中→高中 94 / 小学→高中 10 |
 | 互动实验台 | **90** | 小学 30（站内称「教具」）/ 初中 30 / 高中 30，各站 `LAB_META` 或 `SENIOR_LABS` 逐条计数 |
 | 含实验台引用 | **195** 篇/章 | `k12.json` `lab=1`：小学 74（源页 `POINTS[].lab` 非空）+ 初中 83 + 高中 38（实验台 `chapters` 全覆盖）；是「挂了实验台引用」的布尔标记，不是「有几套」 |
 | 分级例题 | **1583** | 小学 695 / 初中 262 / 高中 626 |
 | 内嵌配图 | **696** | 小学 120 / 初中 84（本站自绘）+ 高中 492（原作者素材）；勿称「原创 696」 |
 | 外部图解与测验 | **145** | Math is Fun，小学 68 / 初中 77（高中无挂载） |
-| 术语速查 | **205** 条 | 1130 条有效关联覆盖 194 篇，38 条附英文名与首次定义章节；来源为高中词表 149 + 小初表 59，3 条重名合并。**学段按证据重标后**（`refine_stages()`，证据＝附录 B／篇目标题命中／`defn_by` 学段键）：小学可查 67 / 初中 82 / 高中 119 |
+| 术语速查 | **205** 条 | 1116 条有效关联覆盖 194 篇，38 条附英文名与首次定义章节；来源为高中词表 149 + 小初表 59，3 条重名合并。**学段按证据重标后**（`refine_stages()`，证据＝附录 B／篇目标题命中／`defn_by` 学段键）：小学可查 67 / 初中 82 / 高中 119 |
 | 公式速查 | **435** 行 | 高中附录 A 表体 391 行 + 小学 23 + 初中 21；高中行内 `math-inl` 另有 1017 个 |
 | 权威资源入口 | **4** | 智慧教育平台 / 可汗 / GeoGebra / Math is Fun |
 
@@ -204,19 +206,19 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 - **配图**：小初取 `POINTS[].md` 槽位数（即每篇实际渲染出的图，本站自绘）；高中取正文 `<figure>` 数，与 `META.chapters[].svgs` 合计一致（492），属「踏雪寻牛 · 多练网」原作者素材。696 是**内嵌配图**总数，不是原创总数——版权声明见 README 末节。
 - **初中 84 而非站内标题的 87**：`MEDIA_SVGS` 共有 87 张，其中 `map-algebra` / `map-geometry` / `map-statistics` 三张是知识地图，未挂到任何篇目，故实际挂载 84 张。
 - **高中 38 章而非站内标题的 50 篇**：高中站含 38 章正文 + 7 篇导读 + 3 篇附录 + 2 篇说明，共 50 个页面；中枢与展示页统一用「38 章」表示核心知识点。
-- **跨学段覆盖**：向下溯源（只计 `rel=prereq`）69 篇（初中 39 / 高中 30）、向上延伸（任一出边）168 篇（小学 87 / 初中 81）、本轴最高落点 182/216 篇；两栏皆无 18 篇（小学 8 / 初中 2 / 高中 8）。任何「每篇都有」的表述都不成立，写文案前先跑一遍统计。
+- **跨学段覆盖**：向下溯源（只计 `rel=prereq`）70 篇（初中 39 / 高中 31）、向上延伸（任一出边）178 篇（小学 95 / 初中 83）、本轴最高落点 182/216 篇；两栏皆无 7 篇（小学 0 / 初中 0 / 高中 7）。任何「每篇都有」的表述都不成立，写文案前先跑一遍统计。
 
 ## 体积
 
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2519.9 KB | 3266.3 KB | +746.5 KB |
-| junior.html | 2018.3 KB | 2766.3 KB | +747.9 KB |
-| senior.html | 3199.7 KB | 3933.4 KB | +733.7 KB |
-| index.html | — | 688.9 KB | — |
+| primary.html | 2519.9 KB | 3273.7 KB | +753.9 KB |
+| junior.html | 2018.3 KB | 2774.2 KB | +755.8 KB |
+| senior.html | 3199.7 KB | 3941.7 KB | +742.0 KB |
+| index.html | — | 691.5 KB | — |
 
-增量全部是内嵌数据（216 篇快照 + 185 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.2 KB，四份产物各内嵌一份。
+增量全部是内嵌数据（216 篇快照 + 196 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.6 KB，四份产物各内嵌一份。
 
 中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
 
@@ -226,20 +228,20 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 |---|---|---|---|
 | 3D 内核 base64（`k12-three-b64`） | 三站各 1 份 | 186.1 KB | 200 KB |
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
-| 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.4 KB | 270 KB |
-| 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 430.6 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 649.9 KB | 690 KB |
+| 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.8 KB | 270 KB |
+| 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 432.6 KB | 460 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 652.3 KB | 690 KB |
 
-中枢内联脚本含 K12 164.3 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.4 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.4 KB 的 `qr`（同一份速查数据四端各嵌一次）。
+中枢内联脚本含 K12 165.9 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.8 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.8 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 
 整页体积上限（审查 M4；含 src 正文、CSS、运行时与全部内嵌块）：
 
 | 页面 | 实测 | 上限 |
 |---|---|---|
-| primary.html | 3266.3 KB | 3500 KB |
-| junior.html | 2766.3 KB | 2950 KB |
-| senior.html | 3933.4 KB | 4200 KB |
-| index.html | 688.9 KB | 730 KB |
+| primary.html | 3273.7 KB | 3500 KB |
+| junior.html | 2774.2 KB | 2950 KB |
+| senior.html | 3941.7 KB | 4200 KB |
+| index.html | 691.5 KB | 730 KB |
 | showcase.html | 25.5 KB | 32 KB |
 <!-- AUTO:sizes:end -->
 
@@ -254,7 +256,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 事实 | 真相源 | 复述点 | 守门方式 |
 |---|---|---|---|
 | 篇数 216（95/83/38） | `k12.json` → `items` 按 `st` 计数 | README、showcase、`assets/gen.py`、`hub_shell.html`、`hub_app.js`、`k12_runtime.js`、`resources.json` | 模板写 `__N_ALL__`/`__N_P__`/`__N_J__`/`__N_S__` 由 `build.py` 注入；`check_copy.py` 禁模板里出现 215/216/94 字面量 |
-| 跨学段桥 185（84/91/10，rel 四类） | `k12.json` → `bridges` 四元组 `[from,to,why,rel]` | 同上 | `__N_BRIDGE__` + check_copy 三项 |
+| 跨学段桥 196（92/94/10，rel 四类） | `k12.json` → `bridges` 四元组 `[from,to,why,rel]` | 同上 | `__N_BRIDGE__` + check_copy 三项 |
 | 例题 1583（695/262/626） | 小初 `POINTS[].ex`、高中 `<strong>例 N</strong>` | README、`assets/gen.py` | check_copy 对账 |
 | 内嵌配图 696（120/84/492） | 小初 `MEDIA_SVGS` 键与 `POINTS[].md` 引用、高中 `<figure>` | README、`assets/gen.py`、showcase 墙 | check_copy 回源现算，并查「无缺图 / 无孤儿配图」 |
 | 公式 435 / 术语 205 | `quickref.json` | README、`assets/gen.py`、抽屉页脚 | check_copy + `check_quickref()` 结构断言 |
@@ -300,7 +302,7 @@ python build/verify_live.py        # 发布后：双端五页 md5 比对
   同样源于第三方附录 A/B，**一律只限非商业引用**（`notice` 字段写死了这句）。
 - **字段类型快照（审查 A1）**：`contract/field-types.json` 记录契约各组字段的 `types` / `optional`；删字段、改类型、改可选性属破坏性变更，`SCHEMA` 未 +1 时 `export_graph.py` 拒绝写出、`--check` 判红；新增可选字段无需升版，重跑导出更新快照即可。
 - **契约版本语义（R12）**：`schema` 是整数主版本（当前 1），删字段 / 改语义 / 改列序等破坏性变更才 +1，新增可选字段不增；`graph_version` 是内容哈希、不表达兼容性，兼容性只看 `schema`。`contract/README.md` 必须写全契约 JSON 实际出现的每个字段——`check_copy.py` 逐键核对（少写一个即判红）、`schema` 主版本写错或三份文件不一致也判红；`export_graph.py --check` 时锁文件的 `schema`/`graph_version` 与当前不符同样拒绝。
-- **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（423.7 KB）的 90%，
+- **例题单独一份**（`atlas-examples.json`，957 道小初）：383.0 KB，是主契约（426.0 KB）的 90%，
   合进去会让每个只要结构的调用都背这个体积；它有自己的 `examples_version`，
   例题增删不改 `graph_version`。**高中例题不导出**——它们在第三方正文里，
   只能链过去，`--check` 会同时比对这份文件。

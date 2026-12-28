@@ -24,5 +24,11 @@
     if (!s) return '';
     return own(s) || own(s.toLowerCase());
   }
-  window.K12QR = { MAP: MAP, pick: pick };
+  function matches(text, word) {
+    if (word === '复数') return /(^|[^重反])复数/.test(text);
+    if (word === '方差') return /(^|[^平])方差/.test(text);
+    if (word === '标准差') return /标准差(?!倍)/.test(text);
+    return text.indexOf(word) >= 0;
+  }
+  window.K12QR = { MAP: MAP, pick: pick, matches: matches };
 })();

@@ -121,16 +121,16 @@ def facts():
         a, b = br[0], br[1]
         pair = ''.join(sorted([a[0], b[0]]))
         bp[norm[pair]] += 1
-    f['bridge'] = len(k12['bridges'])                     # 185
+    f['bridge'] = len(k12['bridges'])                     # 196
     f['b_pj'], f['b_js'], f['b_ps'] = bp['pj'], bp['js'], bp['ps']
 
-    # 桥 rel 分布（审查 M5）：改判一条桥后 README / DEVELOPING 的 134/24/19/8 必须同步
+    # 桥 rel 分布（审查 M5）：改判一条桥后 README / DEVELOPING 的 138/29/20/9 必须同步
     rels = {'prereq': 0, 'bridge': 0, 'extend': 0, 'analogy': 0}
     for br in k12['bridges']:
         rels[br[3]] = rels.get(br[3], 0) + 1
     for rk, rv in rels.items():
         f['rel_' + rk] = rv
-    f['rel_weak'] = f['bridge'] - f['rel_prereq']       # 51（三类弱关联合计）
+    f['rel_weak'] = f['bridge'] - f['rel_prereq']       # 58（三类弱关联合计）
 
     # 本轴最高落点覆盖：与 k12_runtime.js 的 peakTarget() 同口径——
     # 同轴比当前 lv 更高的最高篇目，若已在「本篇」出边里就没有次级入口
@@ -167,7 +167,7 @@ def facts():
     qr = load('quickref.json')
     f['term'] = len(qr['terms'])                          # 205
     f['formula'] = len(qr['formulas'])                    # 435
-    f['term_link'] = sum(len(t.get('a', [])) for t in qr['terms'])   # 1130
+    f['term_link'] = sum(len(t.get('a', [])) for t in qr['terms'])   # 1116
     f['term_en'] = sum(1 for t in qr['terms'] if t.get('en'))        # 38
     f['term_cover'] = len({a for t in qr['terms'] for a in t.get('a', [])})  # 194
     f['term_staged'] = sum(1 for t in qr['terms'] if t.get('defn_by'))  # 27（R14）
@@ -332,7 +332,7 @@ def check():
          r'kpi-num teal">(\d+)<', [f['bridge']]),
         ('展示页 桥总数(页脚)', 'dist/showcase.html',
          r'(\d+)\s*条跨学段关联', [f['bridge']]),
-        # 桥 rel 分布（审查 M5）：134/24/19/8 与弱关联合计 51，README 与 DEVELOPING 双处核对
+        # 桥 rel 分布（审查 M5）：138/29/20/9 与弱关联合计 58，README 与 DEVELOPING 双处核对
         ('README 桥 rel 分布', 'README.md',
          r'其中\s*(\d+)\s*条是真正的前置/衔接关系（[^）]*），其余\s*(\d+)\s*条为工具衔接\s*(\d+)、主题延伸\s*(\d+)、类比\s*(\d+)',
          [f['rel_prereq'], f['rel_weak'], f['rel_bridge'], f['rel_extend'], f['rel_analogy']]),
@@ -410,12 +410,12 @@ def check():
         rows.append('  %-14s %d 条分义档（含 p 档的词都齐），小学可见定义无越级词'
                     % ('术语分学段', f['term_staged']))
 
-    # 手机版结构图的桥汇总行（gen.py 的 bridges 条）：84 / 91 / 10 / 全站 185 一次校全
+    # 手机版结构图的桥汇总行（gen.py 的 bridges 条）：92 / 94 / 10 / 全站 196 一次校全
     gm = texts.get('assets/gen.py') or ''
     mb = re.search(r'class="bridges">(\d+) 条桥 · (\d+) 条桥 · (\d+) 条长桥 · 全站 (\d+) 条<', gm)
     want_b = [f['b_pj'], f['b_js'], f['b_ps'], f['bridge']]
     if not mb:
-        fails.append('assets/gen.py 缺少手机版桥汇总行（84 条桥 · 91 条桥 · 10 条长桥 · 全站 185 条）')
+        fails.append('assets/gen.py 缺少手机版桥汇总行（92 条桥 · 94 条桥 · 10 条长桥 · 全站 196 条）')
     else:
         got_b = [int(x) for x in mb.groups()]
         if got_b != want_b:

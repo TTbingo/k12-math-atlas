@@ -529,7 +529,7 @@ def rank_term_articles(terms, items, pj_nodes_by_w):
     """按相关度给每条术语的关联篇目 a 排序并写核心篇目数 core。
 
     只排序、不删关联：terms.json 仍是全站检索的高召回词表，quickref 的总关联数
-    保持 1130 条（README / check_copy 的口径不变），前端靠 core 决定首屏展开几张、
+    由 terms.json 和小初词表决定，前端靠 core 决定首屏展开几张、
     其余收进折叠区。权重：
       +50：高中附录 B 的首次定义章，或小初精编表 glossary_pj.json 指定篇目
       +35：术语词直接出现在篇目标题 t 里
@@ -585,6 +585,14 @@ def main(argv=None):
     bodies = senior_bodies()
     t_pj, f_pj = glossary_pj()
     f_hs, f_entries = assign_formula_ids(formulas(bodies))
+    # 按稳定 ID 补齐独立速查条件，保留冻结基线的签名及原有外部链接。
+    conditions = json.load(io.open(os.path.join(DATA, 'formula_conditions.json'), encoding='utf-8'))
+    if set(conditions) - {row['id'] for row in f_hs}:
+        raise SystemExit('公式条件引用了未知 ID')
+    for row in f_hs:
+        row['c'] = conditions.get(row['id'], row['c'])
+        if row['c'].startswith('同上'):
+            raise SystemExit('请展开公式条件：' + row['id'])
     data, merged = merge(terms(bodies), f_hs, t_pj, f_pj)
     filled_extra, staged_n, tagged_n = backfill_extra_defs(data['terms'])
     k12 = json.load(io.open(os.path.join(DATA, 'k12.json'), encoding='utf-8'))

@@ -1105,7 +1105,7 @@
       "name": "二次函数三种解析式",
       "expr": "一般式 $y = ax^2 + bx + c$；顶点式 $y = a(x - h)^2 + k$；交点式 $y = a(x - x_1)(x - x_2)$（$a \\neq 0$）",
       "plain": "一般式 y = ax²+bx+c；顶点式 y = a(x-h)²+k；交点式 y = a(x-x₁)(x-x₂)（a ≠ 0）",
-      "usage": "根据已知条件（三点、顶点或与 x 轴交点）灵活选用待定系数法",
+      "usage": "a ≠ 0。实数范围内使用交点式需 Δ = b² − 4ac ≥ 0，重根时 x₁ = x₂",
       "nodes": [
         "j:m1-03-05-quadratic-function",
         "j:m1-03-06-quadratic-function-equation"
@@ -1569,7 +1569,7 @@
       "name": "古典概型概率公式",
       "expr": "$P(A) = \\frac{m}{n}$（$n$ 为等可能结果总数，$m$ 为事件 $A$ 包含的结果数）",
       "plain": "P(A) = m / n（0 ≤ P(A) ≤ 1）",
-      "usage": "两步或多步试验常用列表法或画树状图法不重不漏计数",
+      "usage": "有限个基本结果等可能，n 为基本结果总数（n > 0），m 为事件 A 包含的结果数",
       "nodes": [
         "j:m3-02-01-event-probability",
         "j:m3-02-02-probability-methods"

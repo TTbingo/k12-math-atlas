@@ -284,7 +284,12 @@ def build_site(stage, k12, css, js, shared, has_hub, mif, res, quickref,
     # 公式与术语速查：149 词 + 391 行，独立抽屉共用，不进正文 DOM
     payload['qr'] = quickref
     src = read(SRC, SRC_FILE[stage])
-    out = inject_site(apply_host_fixes(src, stage), stage, dump(payload), css, js, shared, has_hub,
+    host = apply_host_fixes(src, stage)
+    if stage == "s":
+        conditions = json.loads(read(DATA, 'formula_conditions.json'))
+        host = host.replace('__UPDATED_IDS__', dump(list(conditions)))
+        host = host.replace("__HS_ROWS__", str(sum(1 for row in quickref["formulas"] if row.get("h"))))
+    out = inject_site(host, stage, dump(payload), css, js, shared, has_hub,
                       three_css if own_models else '',
                       three_b64 if own_models else '',
                       three_js if own_models else '')

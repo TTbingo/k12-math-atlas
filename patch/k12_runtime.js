@@ -267,7 +267,7 @@
     var alt = (window.K12QR ? K12QR.pick(qrState.q) : '').toLowerCase();
     function hit(s) {
       s = (s || '').toLowerCase();
-      return !q || s.indexOf(q) >= 0 || (!!alt && s.indexOf(alt) >= 0);
+      return !q || K12QR.matches(s, q) || (!!alt && K12QR.matches(s, alt));
     }
     var syn = alt ? '（已按同义词「' + esc(alt) + '」匹配）' : '';
     var nT = qrState.scope === 'all' ? QR.terms.length : qrScopeCount(QR.terms);
@@ -923,4 +923,69 @@
       }
     });
   });
+})();
+
+// 放大当前图形的快照，保留原实验的控件、事件和坐标系。
+(function () {
+  var selector = '.lab-canvas svg, .lab-stage canvas, figure[data-svg] img.svg-img';
+  var dialog = document.createElement('dialog');
+  dialog.className = 'k12-viewer';
+  dialog.setAttribute('aria-label', '实验图形放大查看');
+  dialog.innerHTML = '<div class="k12-viewer-tools"><button type="button" data-action="out" aria-label="缩小">−</button>' +
+    '<button type="button" data-action="fit" title="恢复适合屏幕的大小">100%</button>' +
+    '<button type="button" data-action="in" aria-label="放大">＋</button>' +
+    '<button type="button" data-action="close">关闭</button></div>' +
+    '<div class="k12-viewport" tabindex="0" aria-label="放大后可滚动查看"></div><p></p>';
+  document.body.appendChild(dialog);
+  var view = dialog.querySelector('.k12-viewport'), scale = 1;
+  function resize(value) {
+    var x = (view.scrollLeft + view.clientWidth / 2) / scale;
+    var y = (view.scrollTop + view.clientHeight / 2) / scale;
+    scale = Math.min(4, Math.max(1, value));
+    view.firstChild.style.width = (100 * scale) + '%';
+    view.scrollLeft = x * scale - view.clientWidth / 2;
+    view.scrollTop = y * scale - view.clientHeight / 2;
+    dialog.querySelector('[data-action="fit"]').textContent = (100 * scale) + '%';
+    dialog.querySelector('[data-action="out"]').disabled = scale === 1;
+    dialog.querySelector('[data-action="in"]').disabled = scale === 4;
+  }
+  dialog.addEventListener('click', function (e) {
+    var op = e.target.dataset.action;
+    if (op === 'close' || e.target === dialog) dialog.close();
+    else if (op) resize(op === 'fit' ? 1 : scale + (op === 'in' ? 0.5 : -0.5));
+  });
+  dialog.addEventListener('close', function () { view.replaceChildren(); });
+  function attach(chart) {
+    var box = chart.closest('.lab-canvas, .lab-stage, figure[data-svg]');
+    if (!box || box.previousElementSibling?.classList.contains('k12-enlarge')) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'k12-enlarge';
+    button.textContent = '放大图形';
+    button.onclick = function () {
+      var source = box.querySelector('svg, canvas, img.svg-img');
+      if (!source) return;
+      var copy = source.cloneNode(true);
+      copy.removeAttribute('id');
+      if (source.tagName === 'CANVAS') copy.getContext('2d').drawImage(source, 0, 0);
+      copy.style.cssText = 'display:block;height:auto;max-width:none;width:100%';
+      view.replaceChildren(copy);
+      var lab = box.closest('.lab-w-body, .lab-wrap') || box.parentNode;
+      dialog.querySelector('p').textContent = source.alt || lab.querySelector('.lab-readout')?.textContent || '';
+      dialog.showModal();
+      scale = 1;
+      resize(1);
+    };
+    box.before(button);
+  }
+  document.querySelectorAll(selector).forEach(attach);
+  new MutationObserver(function (records) {
+    records.forEach(function (record) {
+      record.addedNodes.forEach(function (node) {
+        if (node.nodeType !== 1 || node.ownerSVGElement || dialog.contains(node)) return;
+        if (node.matches(selector)) attach(node);
+        else node.querySelectorAll(selector).forEach(attach);
+      });
+    });
+  }).observe(document.body, {childList: true, subtree: true});
 })();

@@ -15,7 +15,7 @@ SET = """(id, value) => {
 }"""
 
 
-class Atlas(unittest.TestCase):
+class BrowserCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pw = sync_playwright().start()
@@ -39,9 +39,11 @@ class Atlas(unittest.TestCase):
 
     def open(self, stage, topic=''):
         self.page.goto('https://atlas.test/' + stage + '.html' + ('#open=' + topic if topic else ''))
-        if topic:
+        if topic and stage != 'senior':
             self.page.wait_for_selector('#lab-out', state='attached', timeout=5000)
 
+
+class Atlas(BrowserCase):
     def test_tree(self):
         self.open('primary', 'm1-07-09-tree-planting')
         rows = self.page.evaluate("""() => {

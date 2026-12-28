@@ -331,11 +331,11 @@ function qrList() {
   if (qrState.tab === 't') {
     var ts = QR.terms.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) {
       if (!qrVisible(x.t)) return false;
-      return !q || x.t.w.toLowerCase().indexOf(q) >= 0 ||
-        (x.t.en || '').toLowerCase().indexOf(q) >= 0 ||
-        (x.t.defn || '').toLowerCase().indexOf(q) >= 0 ||
-        (x.t.use || '').toLowerCase().indexOf(q) >= 0 ||
-        qrStageBlob(x.t).indexOf(q) >= 0;
+      return !q || K12QR.matches(x.t.w.toLowerCase(), q) ||
+        K12QR.matches((x.t.en || '').toLowerCase(), q) ||
+        K12QR.matches((x.t.defn || '').toLowerCase(), q) ||
+        K12QR.matches((x.t.use || '').toLowerCase(), q) ||
+        K12QR.matches(qrStageBlob(x.t), q);
     });
     return tabs + '<div class="qr-hint">' +
       (q ? '命中 ' + ts.length + ' 条术语' : '输入术语、英文名或释义关键词，点一条看释义与关联篇目') + '</div>' +
@@ -343,9 +343,9 @@ function qrList() {
   }
   var fs = QR.formulas.map(function (f, i) { return { f: f, i: i }; }).filter(function (x) {
     if (!qrVisible(x.f)) return false;
-    return !q || x.f.c.toLowerCase().indexOf(q) >= 0 ||
-      (x.f.name || '').toLowerCase().indexOf(q) >= 0 ||
-      x.f.f.replace(/<[^>]+>/g, '').toLowerCase().indexOf(q) >= 0;
+    return !q || K12QR.matches(x.f.c.toLowerCase(), q) ||
+      K12QR.matches((x.f.name || '').toLowerCase(), q) ||
+      K12QR.matches(x.f.f.replace(/<[^>]+>/g, '').toLowerCase(), q);
   });
   return tabs + '<div class="qr-hint">' +
     (q ? '命中 ' + fs.length + ' 行公式' : '输入公式或条件关键词，点一条看完整公式与出处') + '</div>' +
@@ -528,7 +528,7 @@ function snippetBySegment(text, q) {
   var parts = text.split(' · ');
   var hit = -1;
   for (var i = 0; i < parts.length; i++) {
-    if (parts[i].toLowerCase().indexOf(q.toLowerCase()) >= 0) { hit = i; break; }
+    if (K12QR.matches(parts[i].toLowerCase(), q.toLowerCase())) { hit = i; break; }
   }
   if (hit < 0) return esc(text.slice(0, 60));
   var core = parts[hit];
@@ -555,6 +555,9 @@ function synonymOf(q) {
 }
 
 // 搜索索引：标题/概念/关键词的小写形式进页算一次，输入时不再对全库逐篇重算（R11）
+var coreArticles = new Map(QR.terms.map(function (t) {
+  return [t.w.toLowerCase(), new Set(t.a.slice(0, t.core))];
+}));
 var SIDX = K12.items.map(function (it) {
   var t = (it.t || '').toLowerCase();
   var meta = (it.v + ' ' + it.s + ' ' + it.e).toLowerCase();
@@ -583,15 +586,17 @@ function runSearch(q) {
     var it = r.it, best = null, hitQ = '';
     for (var i = 0; i < terms.length; i++) {
       var ql = terms[i], m = null;
-      if (r.t.indexOf(ql) >= 0) m = { score: 30, kind: '标题' };
-      else if (r.meta.indexOf(ql) >= 0) m = { score: 20, kind: '概念' };
-      else if (r.corpus.indexOf(ql) >= 0) m = { score: 10, kind: '关键词' };
+      if (K12QR.matches(r.t, ql)) m = { score: 30, kind: '标题' };
+      else if (coreArticles.get(ql)?.has(it.k)) m = { score: 25, kind: '核心篇目' };
+      else if (K12QR.matches(r.meta, ql)) m = { score: 20, kind: '概念' };
+      else if (K12QR.matches(r.corpus, ql)) m = { score: 10, kind: '关键词' };
+      if (m && i > 0) m.score -= 6;
       if (m && (!best || m.score > best.score)) { best = m; hitQ = ql; }
     }
     if (!best) return;
     var snip;
-    if (best.score === 30) snip = esc(it.s);
-    else if (best.score === 20) snip = snippetAround(it.s + ' ' + it.e, hitQ);
+    if (best.kind === '标题' || best.kind === '核心篇目') snip = esc(it.s);
+    else if (best.kind === '概念') snip = snippetAround(it.s + ' ' + it.e, hitQ);
     else snip = snippetBySegment(CORPUS[it.k] || '', hitQ);
     hits.push({ it: it, score: best.score, snip: snip, kind: best.kind });
   });
@@ -608,7 +613,7 @@ function runSearch(q) {
     words.forEach(function (w) {
       var wl = w.toLowerCase();
       SIDX.forEach(function (r) {
-        if (r.both.indexOf(wl) < 0) return;
+        if (!K12QR.matches(r.both, wl)) return;
         var k = r.it.k;
         if (!found[k]) {
           found[k] = { it: r.it, score: 0, kind: '拆词', snip: snippetAround(r.it.s + ' ' + r.it.e, wl) };
@@ -623,7 +628,7 @@ function runSearch(q) {
 
   // 导读 / 公式速查 / 术语表不属于核心知识点，但用户会搜这些词
   var auxHits = AUXIDX.filter(function (x) {
-    return terms.some(function (t) { return x.low.indexOf(t) >= 0; });
+    return terms.some(function (t) { return K12QR.matches(x.low, t); });
   }).slice(0, 4).map(function (x) { return x.a; });
 
   if (!hits.length && !auxHits.length) {
@@ -643,10 +648,12 @@ var SR_LIMIT = 30;
 var srState = { hits: [], aux: [], query: '', all: false };
 function renderSearchResults() {
   var hits = srState.hits, auxHits = srState.aux, q = srState.query;
-  var top = srState.all ? hits : hits.slice(0, SR_LIMIT);
-  var moreHtml = (!srState.all && hits.length > SR_LIMIT)
+  var strong = hits.filter(function (h) { return h.score > 10; }).length;
+  var limit = Math.min(SR_LIMIT, strong || SR_LIMIT);
+  var top = srState.all ? hits : hits.slice(0, limit);
+  var moreHtml = (!srState.all && hits.length > limit)
     ? '<button class="sr-more" type="button" id="sr-more">显示全部 ' + hits.length +
-      ' 条（已显示前 ' + SR_LIMIT + ' 条）</button>'
+      ' 条（已显示前 ' + limit + ' 条）</button>'
     : '';
   var auxHtml = auxHits.map(function (a) {
     return '<a class="sr-item" href="senior.html#open=' + encodeURIComponent(a.id) +
@@ -656,7 +663,7 @@ function renderSearchResults() {
   }).join('');
 
   sRes.innerHTML = '<div class="sr-head"><span>命中 ' + (hits.length + auxHits.length) +
-    ' 条</span><span>标题 › 概念 › 关键词，按此优先级排序</span></div>' + top.map(function (h) {
+    ' 条</span><span>标题 › 核心篇目 › 概念 › 关键词，按此优先级排序</span></div>' + top.map(function (h) {
       var sm = SM[h.it.st];
       // 结果行直接给关联数（审查反馈）：前置只计 prereq，延伸计全部出边
       var nUp = (UP[h.it.k] || []).filter(function (x) { return x.rel === 'prereq'; }).length;

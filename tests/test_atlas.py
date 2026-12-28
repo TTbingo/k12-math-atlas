@@ -1,0 +1,85 @@
+"""浏览器回归。运行 python -m unittest discover -s tests -v。"""
+import json
+import unittest
+import test_p0
+
+
+class AtlasFeatures(test_p0.BrowserCase):
+    def test_circle(self):
+        self.open('primary', 'm2-01-11-circle-circumference-and-area')
+        for n in (4, 8, 16, 32):
+            self.page.locator(f'[data-cn="{n}"]').click()
+            pieces = self.page.locator('#lab-svg path')
+            self.assertEqual(pieces.count(), 2*n)
+            self.assertEqual(pieces.evaluate_all('(paths) => new Set(paths.map(p=>p.getAttribute("d"))).size'), 1)
+            self.assertIn('A68 68', pieces.first.get_attribute('d'))
+            self.assertTrue(pieces.evaluate_all("""paths => paths.every(p => {
+              const {a,b,c,d} = p.transform.baseVal.consolidate().matrix;
+              return Math.abs(a*d-b*c-1)<1e-6;
+            })"""))
+        self.page.locator('#btn-co').click()
+        self.assertEqual(pieces.count(), 32)
+
+    def test_functions(self):
+        self.open('junior', 'm1-03-04-inverse-proportion')
+        count = self.page.evaluate("""() => {
+          const set = SET_RANGE;
+          let count=0;
+          for (const k of document.querySelectorAll('[data-ik]')) {
+            k.click();
+            for (let x=1;x<=5;x+=0.25) {
+              set('ix',x);
+              const dot=document.querySelector('#lab-svg circle').getBBox();
+              if (dot.y<0 || dot.y+dot.height>230 ||
+                  !document.querySelector('#lab-svg').textContent.includes('P('+x.toFixed(2)+', '+
+                    (+k.dataset.ik/x).toFixed(2)+')')) return [x,k.dataset.ik];
+              count++;
+            }
+          }
+          return count;
+        }""".replace('SET_RANGE', test_p0.SET))
+        self.assertEqual(count, 85)
+        self.open('junior', 'm1-03-05-quadratic-function')
+        self.page.evaluate('() => {const set=' + test_p0.SET + ";set('qa',0)}")
+        self.assertIn('常函数', self.page.locator('#lab-out').inner_text())
+        self.assertEqual(self.page.locator('#l-qa').inner_text(), '0')
+
+    def test_conditions(self):
+        self.open('senior', 'hs-48')
+        self.page.wait_for_selector('#detail-body table tr td', timeout=6000)
+        cells = self.page.locator('#detail-body table tr td:nth-child(2)').all_text_contents()
+        self.assertEqual(len(cells), 391)
+        corrections = json.loads((test_p0.DIST.parent/'build/data/formula_conditions.json').read_text())
+        for condition in corrections.values():
+            self.assertIn(condition, cells)
+        self.assertFalse(any(x.startswith('同上') for x in cells))
+
+    def test_search(self):
+        self.open('index')
+        for word, first, excluded in [('复数','第 17 章','1~20'), ('方差','离散程度','因式分解'),
+                                      ('标准差','离散程度','差倍'), ('勾股定理','直角三角形','无此项')]:
+            self.page.fill('#global-search', word)
+            self.page.wait_for_function('word => srState.query === word', arg=word, timeout=3000)
+            if self.page.locator('#sr-more').count():
+                self.page.locator('#sr-more').click()
+            results = self.page.locator('.sr-t').all_inner_texts()
+            self.assertIn(first, results[0])
+            self.assertNotIn(excluded, ''.join(results))
+
+    def test_mobile(self):
+        self.page.set_viewport_size({'width': 390, 'height': 844})
+        for site, topic in [('primary','m2-01-11-circle-circumference-and-area'),
+                            ('junior','m1-03-04-inverse-proportion'), ('senior','hs-03')]:
+            self.open(site)
+            self.assertLessEqual(self.page.evaluate('document.body.scrollWidth'),390)
+            self.assertFalse(self.page.locator('#mobile-toc-bar').is_visible())
+            self.open(site, topic)
+            self.page.locator('.k12-enlarge:visible').first.click(timeout=5000)
+            self.page.locator('.k12-viewer-tools [data-action="in"]').click()
+            self.assertIn('150%', self.page.locator('.k12-viewer-tools').inner_text())
+            self.page.keyboard.press('Escape')
+            self.assertFalse(self.page.locator('.k12-viewer').is_visible())
+
+
+if __name__ == '__main__':
+    unittest.main()

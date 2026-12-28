@@ -1,10 +1,10 @@
 {
-  "gen_sha256": "7e29c2ecdd5d4c94a3949ddc418e84c6e5f34d1263aefc858bc5116dea4ce952",
+  "gen_sha256": "a29cebb3f3d0282a985ee95e1d3e36ec7892bb45328336369116ada3238b8a39",
   "png": {
-    "capabilities.png": "dac3e739380f8b9f5c39584d8128e3535ecae917a1954f548a3eebb268e0fae3",
-    "hero.png": "158a19110f967e466a6f5d07d249f0d66aafc4d214de2950d59621a96463ba20",
-    "numbers.png": "2957c119adf8c6dccb601b11095c13a6e1ddcbb904bffea37f56f6117d8df526",
-    "structure-mobile.png": "0f9d5706505bab2bb513e82713b5de32f1d1cd55516ffaef62d3bfde52df29a1",
-    "structure.png": "d99d7399053a45c1924cfd98340991d1c6a85fd026f6625cc1db13650d671c94"
+    "capabilities.png": "ab8b258ade0a52aefc89c7ec16abed6cb4ee354c01427772a5eb22003ac02af1",
+    "hero.png": "5edc9a9d79bdc97807f5c74fc4079b4358f38846ebc7252d5472af8378ea7ffa",
+    "numbers.png": "ee2b86c8ba917d43843a81b01db6699716d9982c7bd1eae4a4c53ab1a081c783",
+    "structure-mobile.png": "65deb4cbb0100b8951926130eabf8ab05c63f883095cc15a89f67ee8355aba59",
+    "structure.png": "ce9a7042c5234a24f51e51530d61706c79fa7d5918c02e8c18cf39d727a70aa5"
   }
 }

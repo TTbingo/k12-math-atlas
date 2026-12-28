@@ -20,7 +20,7 @@ TERMS = [
     '祖冲之', '祖暅', '刘徽', '赵爽', '杨辉', '秦九韶', '华罗庚', '陈景润',
     '欧拉', '柯西', '费马', '笛卡尔', '高斯', '莱布尼茨', '牛顿', '拉格朗日',
     '洛必达', '泰勒', '黎曼', '康托尔', '阿基米德', '毕达哥拉斯', '韦达',
-    '棣莫弗', '伯努利', '帕斯卡', '欧几里得', '拉马努金', '九章算术',
+    '棣莫弗', '伯努利', '帕斯卡', '拉马努金', '九章算术',
     # 方法与技巧
     '穿根法', '对勾函数', '糖水不等式', '分离常数', '点差法', '设而不求',
     '数形结合', '放缩', '齐次化', '极化恒等式', '韦达定理', '垂径定理',
@@ -116,7 +116,10 @@ def main():
     terms = {}
     skipped = []
     for w in TERMS:
-        hits = [k for k, body in corpus.items() if w in body]
+        # 排除嵌在其他概念中的同形子串，与 shared_qr.js 一致。
+        patterns = {'复数': r'(?<![重反])复数', '方差': r'(?<!平)方差', '标准差': r'标准差(?!倍)'}
+        match = re.compile(patterns.get(w, re.escape(w))).search
+        hits = [k for k, body in corpus.items() if match(body)]
         if not hits:
             skipped.append(w)
             continue

@@ -125,12 +125,12 @@ HERO_SVG = """
     <path d="M206 392 C 300 448, 396 342, 486 236" stroke="#0F766E" stroke-width="1.35" opacity=".34"/>
   </g>
   <rect x="196" y="286" width="48" height="23" rx="11.5" fill="#FDF0E8"/>
-  <text x="220" y="302" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">84 桥</text>
+  <text x="220" y="302" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">92 桥</text>
   <rect x="434" y="194" width="48" height="23" rx="11.5" fill="#FDF0E8"/>
-  <text x="458" y="210" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">91 桥</text>
+  <text x="458" y="210" text-anchor="middle" font-size="12" fill="#C2410C" font-weight="700">94 桥</text>
 
   __RULER__
-  <text x="10" y="510" font-size="11.5" fill="#0F766E">另有 10 条小学直连高中的长桥，全站共 185 条</text>
+  <text x="10" y="510" font-size="11.5" fill="#0F766E">另有 10 条小学直连高中的长桥，全站共 196 条</text>
 </svg>
 """.replace("__STAGES__", stage_svg()).replace("__RULER__", ruler_svg())
 
@@ -143,7 +143,7 @@ HERO_BODY = """
       打开任何一篇，都能看见它的来路与去路。</p>
     <div class="pills">
       <span class="pill a"><b>216</b> 个知识点</span>
-      <span class="pill"><b>185</b> 条跨学段桥</span>
+      <span class="pill"><b>196</b> 条跨学段桥</span>
       <span class="pill t"><b>90</b> 套互动实验台</span>
       <span class="pill"><b>1583</b> 道分级例题</span>
     </div>
@@ -225,7 +225,7 @@ ST_BODY = """
 <div class="pad">
   <div class="head">
     <h2>一张图看懂<span>它长什么样</span></h2>
-    <p>三站各自完整，靠 185 条桥接咬合成一条链路<br>7 条主线 × 6 级坐标，216 篇全部有归属</p>
+    <p>三站各自完整，靠 196 条桥接咬合成一条链路<br>7 条主线 × 6 级坐标，216 篇全部有归属</p>
   </div>
 
   <div class="band">
@@ -240,7 +240,7 @@ ST_BODY = """
         <path d="M4 23 H126" stroke="#C2410C" stroke-width="1.9" marker-end="url(#a2)"/>
         <path d="M4 23 C 42 43, 80 3, 126 23" stroke="#C2410C" stroke-width="1.2" opacity=".38" fill="none"/>
         <circle cx="65" cy="23" r="2.6" fill="#C2410C" opacity=".5"/></svg>
-      <div class="lbl">84 条桥</div>
+      <div class="lbl">92 条桥</div>
     </div>
     <div class="stage s2"><div class="nm">初中</div>
       <div class="num">83<i>篇</i></div>
@@ -251,14 +251,14 @@ ST_BODY = """
         <path d="M4 23 H126" stroke="#C2410C" stroke-width="1.9" marker-end="url(#a2)"/>
         <path d="M4 23 C 42 3, 80 43, 126 23" stroke="#C2410C" stroke-width="1.2" opacity=".38" fill="none"/>
         <circle cx="65" cy="23" r="2.6" fill="#C2410C" opacity=".5"/></svg>
-      <div class="lbl">91 条桥</div>
+      <div class="lbl">94 条桥</div>
     </div>
     <div class="stage s3"><div class="nm">高中</div>
       <div class="num">38<i>章</i></div>
       <div class="meta">L5–L6 · 30 套实验台 · 626 道例题</div></div>
   </div>
   <div class="note">另有 <b style="color:#0F766E">10 条</b>小学直连高中的长桥（如「面积 → 勾股定理 → 解三角形」），全站共
-    <b style="color:#1C1917">185</b> 条。</div>
+    <b style="color:#1C1917">196</b> 条。</div>
 
   <div class="matrix">
     <div class="mhead">
@@ -332,7 +332,7 @@ ST_M_BODY = """
     <div class="sd s2"><div class="nm">初中</div><div class="nn">83<i> 篇</i></div></div>
     <div class="sd s3"><div class="nm">高中</div><div class="nn">38<i> 章</i></div></div>
   </div>
-  <div class="bridges">84 条桥 · 91 条桥 · 10 条长桥 · 全站 185 条</div>
+  <div class="bridges">92 条桥 · 94 条桥 · 10 条长桥 · 全站 196 条</div>
   <div class="rows">
     <div class="rh">主线 / 合计 / L1–L6 分布（色块越实，篇目越多）</div>
     %s
@@ -389,8 +389,8 @@ CAPS = [
      "7 条主线铺在 L1–L6 六级坐标上，同一轴从一年级拉到高三，看得到这条线在哪一级变陡、在哪一级留白。",
      "选「函数与变化」，从一年级的规律题一路看到导数。", "7 轴 × 6 级"),
     ("跨学段溯源", ICON_BRIDGE, "i1",
-     "每篇详情页自动挂出「向下溯源」与「向上延伸」，185 条桥把前置与后续写死，不靠人脑回忆。",
-     "点开初中「勾股定理」，能直接跳回小学「面积」那篇。", "185 条桥"),
+     "详情页按关联展示「向下溯源」与「向上延伸」，196 条桥把前置与后续写死，不靠人脑回忆。",
+     "点开初中「勾股定理」，能直接跳回小学「面积」那篇。", "196 条桥"),
     ("快照抽屉", ICON_DRAWER, "i2",
      "不想跳走？点一下就地弹出对方学段的正文快照，读完关掉，位置不丢；要深读再进原页面。",
      "查前置概念不用离开当前这篇，回来还在原位。", "就地预览"),
@@ -445,10 +445,10 @@ NUM_CSS = """
 CELLS = [
     ("216", "个", "核心知识点", "小学 95 / 初中 83 / 高中 38 章", ""),
     ("1583", "道", "分级例题", "695 / 262 / 626，带答案与解析", "a"),
-    ("185", "条", "跨学段桥", "84 / 91 / 10，全部双向可达", ""),
+    ("196", "条", "跨学段桥", "92 / 94 / 10，按关系分类展示", ""),
     ("90", "套", "互动实验台", "小学 · 初中 · 高中各 30 套", "t"),
     ("696", "张", "配图", "120 / 84 / 492，全内嵌", ""),
-    ("205", "条", "术语速查", "1130 关联 / 194 篇", "t"),
+    ("205", "条", "术语速查", "1116 关联 / 194 篇", "t"),
     ("435", "行", "公式速查", "391 高中 + 23 小学 + 21 初中", "a"),
     ("4", "个", "权威资源入口", "智慧教育 / 可汗 / GeoGebra / Math is Fun", ""),
 ]
@@ -479,6 +479,18 @@ PAGES = [
 def shoot(name, w, h, css, body):
     html_path = os.path.join(HERE, name + ".html")
     png_path = os.path.join(HERE, name + ".png")
+    if not os.path.isfile(CHROME):
+        # Linux / macOS 下使用 Playwright，避免依赖 Windows 固定安装路径。
+        import shutil
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as engine:
+            browser = engine.chromium.launch(executable_path=shutil.which("chromium"))
+            tab = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=2)
+            tab.set_content(page(w, h, css, body))
+            tab.evaluate("document.fonts.ready")
+            tab.screenshot(path=png_path)
+            browser.close()
+        return True
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(page(w, h, css, body))
     cmd = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
