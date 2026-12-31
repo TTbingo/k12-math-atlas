@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>数学文明史 · K-12 数学图谱</title>
-<meta name="description" content="K-12 数学图谱的数学文明史发现手稿：六份发现手稿覆盖割圆、重差测望、数字三角形、分奖金、切线与统计图；三学段分段阅读，互动实验与史料出处均可离线使用。">
+<meta name="description" content="K-12 数学图谱的数学文明史发现手稿：十份发现手稿覆盖割圆、重差测望、数字三角形、分奖金、切线、统计图、零、方程、球与坐标；三学段分段阅读，互动实验与史料出处均可离线使用。">
 <script id="k12-theme">
 try { var t = localStorage.getItem('k12_math_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 </script>
@@ -2690,6 +2690,10 @@ function applyHashTarget() {
 }
 
 function handleHashChange() {
+  var raw = (location.hash || '').replace(/^#/, '');
+  // 页内锚点（#reader / #hist-lab 等）不带参数，只做滚动定位；
+  // 点它会触发 popstate，不能按「无参数 → 回到 01」处理（否则手机端点「开始阅读」会跳回手稿 01）。
+  if (raw && raw.indexOf('=') < 0) { applyHashTarget(); return; }
   var p = parseHash();
   // 书架切换用 pushState，学段切换用 replaceState；回到无参数的初始条目时回默认手稿。
   var plain = !p.get('story') && !p.get('person') && !p.get('source');

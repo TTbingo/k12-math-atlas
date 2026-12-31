@@ -613,6 +613,23 @@ class HistoryBrowser(test_p0.BrowserCase):
             self.assertEqual(hint.locator('a').get_attribute('href'),
                              'history.html#story=%s&grade=%s' % (story_id, grade))
 
+    def test_story_anchor_links_keep_current_story(self):
+        # 点「开始阅读 ↓ / 直接进入互动实验 ↓」会把 hash 改成 #reader / #hist-lab 并触发 popstate；
+        # 页内锚点没有参数，不能按「无参数 → 回到手稿 01」处理。
+        for sid, title in (('zero', '一个空位'), ('coords', '两个数')):
+            self.page.goto('about:blank')
+            self.open_history('#story=' + sid + '&grade=j')
+            self.page.locator('a[href="#reader"]').first.click()
+            self.page.wait_for_timeout(150)
+            self.assertIn(title, self.page.locator('#hero-title').inner_text())
+            self.assertEqual(self.page.locator('.hist-grade-tab.is-on strong').inner_text(), '初中版')
+            self.page.locator('a[href="#hist-lab"]').first.click()
+            self.page.wait_for_timeout(150)
+            self.assertIn(title, self.page.locator('#hero-title').inner_text())
+            # 锚点之后仍能切到别的故事
+            self.page.locator('#story-nav [data-story="sphere"]').click()
+            self.assertIn('球有多大', self.page.locator('#hero-title').inner_text())
+
     def test_mobile_dark_and_no_horizontal_overflow(self):
         self.page.set_viewport_size({'width': 390, 'height': 844})
         self.open_history()

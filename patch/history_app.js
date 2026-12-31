@@ -1690,6 +1690,10 @@ function applyHashTarget() {
 }
 
 function handleHashChange() {
+  var raw = (location.hash || '').replace(/^#/, '');
+  // 页内锚点（#reader / #hist-lab 等）不带参数，只做滚动定位；
+  // 点它会触发 popstate，不能按「无参数 → 回到 01」处理（否则手机端点「开始阅读」会跳回手稿 01）。
+  if (raw && raw.indexOf('=') < 0) { applyHashTarget(); return; }
   var p = parseHash();
   // 书架切换用 pushState，学段切换用 replaceState；回到无参数的初始条目时回默认手稿。
   var plain = !p.get('story') && !p.get('person') && !p.get('source');
