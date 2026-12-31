@@ -104,6 +104,32 @@ class AtlasFeatures(test_p0.BrowserCase):
         self.assertEqual(self.page.locator('#global-search').input_value(), query)
         self.assertTrue(self.page.locator('#dr-panel.is-open').is_visible())
 
+    def test_mobile_print_and_external_resources(self):
+        self.page.set_viewport_size({'width': 320, 'height': 720})
+        self.open('index')
+        self.page.get_by_role('link', name='外部学习资源').click()
+        links = self.page.locator('#res-grid a').evaluate_all('(links) => links.map(link => link.href)')
+        for provider in ('basic.smartedu.cn', 'khanacademy.org', 'geogebra.org', 'mathsisfun.com'):
+            self.assertTrue(any(provider in url for url in links), provider)
+
+        self.open('primary', 'm2-01-11-circle-circumference-and-area')
+        self.page.locator('.k12-ext-a').wait_for()
+        self.assertEqual(self.page.locator('.k12-ext-a').count(), 1)
+        self.assertIn('mathsisfun.com', self.page.locator('.k12-ext-a').get_attribute('href'))
+        self.page.locator('#k12-res-btn').click()
+        self.page.get_by_role('dialog', name='精选免费学习资源附录').wait_for()
+        self.page.locator('.k12-dr-x').click()
+
+        self.page.evaluate("() => { window.printCalls = 0; window.print = () => window.printCalls++; }")
+        self.page.locator('[data-tool="print"]').click()
+        self.assertEqual(self.page.evaluate('window.printCalls'), 1)
+        self.page.get_by_role('dialog').get_by_text('打印讲义', exact=True).wait_for()
+        self.page.get_by_text('Android 的 Chrome', exact=False).wait_for()
+        self.page.locator('.k12-dr-x').click()
+        self.page.locator('#print-card-btn').click()
+        self.assertEqual(self.page.evaluate('window.printCalls'), 2)
+        self.page.get_by_role('dialog').get_by_text('打印讲义', exact=True).wait_for()
+
     def test_mobile(self):
         self.page.set_viewport_size({'width': 390, 'height': 844})
         for site, topic in [('primary','m2-01-11-circle-circumference-and-area'),

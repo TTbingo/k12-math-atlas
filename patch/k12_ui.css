@@ -710,7 +710,7 @@ body.k12-proj .k12-band { position: static; }
     background: var(--k12-bg);
     box-shadow: 0 -4px 18px rgba(28, 25, 23, .08);
   }
-  .k12-nav-in { padding: 5px 6px; gap: 0; justify-content: space-between; }
+  .k12-nav-in { padding: 5px 6px; gap: 0; justify-content: space-between; flex-wrap: wrap; }
   .k12-nav-brand { display: none; }
   .k12-nav a, .k12-nav .k12-nav-qr, .k12-nav .k12-nav-res {
     flex: 1 0 auto; justify-content: center;

@@ -219,10 +219,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2533.4 KB | 3295.3 KB | +762.0 KB |
-| junior.html | 2041.2 KB | 2805.2 KB | +763.9 KB |
-| senior.html | 3210.1 KB | 3960.8 KB | +750.7 KB |
-| index.html | — | 704.7 KB | — |
+| primary.html | 2533.4 KB | 3296.4 KB | +763.0 KB |
+| junior.html | 2041.2 KB | 2806.2 KB | +765.0 KB |
+| senior.html | 3210.1 KB | 3961.9 KB | +751.8 KB |
+| index.html | — | 705.0 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 196 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.6 KB，四份产物各内嵌一份。
 
@@ -244,10 +244,10 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 页面 | 实测 | 上限 |
 |---|---|---|
-| primary.html | 3295.3 KB | 3500 KB |
-| junior.html | 2805.2 KB | 2950 KB |
-| senior.html | 3960.8 KB | 4200 KB |
-| index.html | 704.7 KB | 730 KB |
+| primary.html | 3296.4 KB | 3500 KB |
+| junior.html | 2806.2 KB | 2950 KB |
+| senior.html | 3961.9 KB | 4200 KB |
+| index.html | 705.0 KB | 730 KB |
 | showcase.html | 25.5 KB | 32 KB |
 <!-- AUTO:sizes:end -->
 

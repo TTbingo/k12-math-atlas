@@ -698,3 +698,7 @@ footer a { color: var(--teal); font-weight: 700; }
 .sr-deeper summary { cursor: pointer; padding: 10px 13px; color: var(--accent); }
 
 .sr-body .sr-head { position: static; }
+
+.resource-entry { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); }
+#res-h { scroll-margin-top: 70px; }
+@media print { .resource-entry { display: none; } }
