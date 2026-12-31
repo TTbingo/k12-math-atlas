@@ -79,6 +79,39 @@ function showToast(msg) {
     } catch (e) {}
     return n;
   }
+  function renderLearning() {
+    var section = el('resume-learning');
+    var resume = el('resume-link');
+    var review = el('review-list');
+    var list = review.querySelector('ul');
+    resume.hidden = true;
+    try {
+      var saved = JSON.parse(localStorage.getItem('k12_last_read') || 'null');
+      var item = saved && IM[saved.key];
+      if (item) {
+        resume.textContent = '继续阅读 · ' + item.t;
+        resume.href = SM[item.st].file + '#open=' + encodeURIComponent(item.id) + '&resume=1&from=hub';
+        resume.hidden = false;
+      }
+    } catch (e) {}
+    list.replaceChildren();
+    stages.forEach(function (st) {
+      var progress;
+      try { progress = K12QR.readProgress(keys[st]); } catch (e) { return; }
+      set[st].forEach(function (id) {
+        if (progress[id] !== 'review') return;
+        var li = document.createElement('li');
+        var link = document.createElement('a');
+        link.href = SM[st].file + '#open=' + encodeURIComponent(id) + '&from=hub';
+        link.textContent = IM[st + ':' + id].t;
+        li.append(link);
+        list.append(li);
+      });
+    });
+    review.hidden = !list.children.length;
+    review.querySelector('summary').textContent = '需要复习 · ' + list.children.length + ' 篇';
+    section.hidden = resume.hidden && review.hidden;
+  }
   function renderProgress() {
     var total = 0;
     ['p', 'j', 's'].forEach(function (st) {
@@ -90,18 +123,67 @@ function showToast(msg) {
     el('total-pill').innerHTML = '已掌握 <b>' + total + '</b> / __N_ALL__';
     return total;
   }
-  renderProgress();
 
   var expBtn = el('prog-export-btn');
   var impBtn = el('prog-import-btn');
   var impIn = el('prog-import-input');
+  var undoBtn = el('prog-undo-btn');
+  var stages = Object.keys(keys);
+  var lastRestore = null;
+  function snapshot() {
+    return stages.map(function (st) { return localStorage.getItem(keys[st]); });
+  }
+  function writeSnapshot(next, before) {
+    var written = [];
+    try {
+      stages.forEach(function (st, i) {
+        if (next[i] === before[i]) return;
+        if (next[i] === null) localStorage.removeItem(keys[st]);
+        else localStorage.setItem(keys[st], next[i]);
+        written.push(i);
+      });
+    } catch (e) {
+      var restored = true;
+      written.reverse().forEach(function (i) {
+        var key = keys[stages[i]];
+        try {
+          if (before[i] === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, before[i]);
+        } catch (error) { restored = false; }
+      });
+      renderProgress();
+      showToast(restored ? '保存失败，原进度未更改' : '恢复未完成，请检查导入前备份');
+      return false;
+    }
+    refreshLearning();
+    return true;
+  }
+  undoBtn.addEventListener('click', function () {
+    try {
+      var current = snapshot();
+      if (!lastRestore || current.some(function (v, i) { return v !== lastRestore.after[i]; })) {
+        showToast('进度此后已有修改，无法安全撤回');
+        return;
+      }
+      if (!writeSnapshot(lastRestore.before, current)) return;
+      lastRestore = null;
+      undoBtn.hidden = true;
+      showToast('已撤回本次恢复');
+    } catch (e) { showToast('无法读取进度，请检查浏览器存储'); }
+  });
+  function refreshLearning() { renderProgress(); renderLearning(); }
+  refreshLearning();
+  window.addEventListener('pageshow', refreshLearning);
+  window.addEventListener('storage', refreshLearning);
   if (expBtn) {
     expBtn.addEventListener('click', function () {
       var payload = { version: 1, exportedAt: new Date().toISOString(), progress: {} };
-      ['p', 'j', 's'].forEach(function (st) {
-        try { payload.progress[st] = JSON.parse(localStorage.getItem(keys[st]) || '{}'); }
-        catch (e) { payload.progress[st] = {}; }
-      });
+      try {
+        stages.forEach(function (st) { payload.progress[st] = K12QR.readProgress(keys[st]); });
+      } catch (e) {
+        showToast('有进度无法读取，未生成备份');
+        return;
+      }
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -121,7 +203,6 @@ function showToast(msg) {
         try {
           var obj = JSON.parse(String(reader.result || '{}'));
           var prog = obj && obj.progress;
-          var stages = Object.keys(keys);
           var isMap = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
           if (obj.version !== 1 || !isMap(prog) || Object.keys(prog).length !== stages.length)
             throw new Error('invalid');
@@ -136,35 +217,44 @@ function showToast(msg) {
               size++;
             });
           });
-          var before = {}, written = [];
+          var before;
           try {
-            stages.forEach(function (st) { before[st] = localStorage.getItem(keys[st]); });
-            if (stages.some(function (st) { return before[st] !== null; })) {
-              if (!confirm('将用 ' + size + ' 条记录覆盖小学、初中和高中的全部现有进度，继续吗？')) return;
-              localStorage.setItem('k12_progress_before_import', JSON.stringify(before));
+            before = snapshot();
+            if (before.some(function (v) { return v !== null; })) {
+              var added = 0, changed = 0, removed = 0, unreadable = false;
+              stages.forEach(function (st, i) {
+                var old;
+                try { old = K12QR.readProgress(keys[st]); }
+                catch (e) { unreadable = true; return; }
+                Object.keys(prog[st]).forEach(function (id) {
+                  if (!Object.hasOwn(old, id)) added++;
+                  else if (old[id] !== prog[st][id]) changed++;
+                });
+                Object.keys(old).forEach(function (id) {
+                  if (!Object.hasOwn(prog[st], id)) removed++;
+                });
+              });
+              var details = unreadable ? '旧记录有无法读取的内容。' :
+                '新增 ' + added + ' 条，改变 ' + changed + ' 条，移除 ' + removed + ' 条。';
+              if (!confirm('恢复 ' + size + ' 条进度？' + details)) return;
+              if (snapshot().some(function (v, i) { return v !== before[i]; })) {
+                showToast('进度刚刚更新，请重新导入');
+                return;
+              }
+              localStorage.setItem('k12_progress_before_import', JSON.stringify(
+                Object.fromEntries(stages.map(function (st, i) { return [st, before[i]]; }))));
             }
-            stages.forEach(function (st) {
-              localStorage.setItem(keys[st], JSON.stringify(prog[st]));
-              written.push(st);
-            });
-          } catch (err) {
-            var restored = true;
-            written.reverse().forEach(function (st) {
-              try {
-                if (before[st] === null) localStorage.removeItem(keys[st]);
-                else localStorage.setItem(keys[st], before[st]);
-              } catch (rollbackError) { restored = false; }
-            });
-            renderProgress();
-            showToast(restored ? '保存失败，原进度未更改' : '恢复未完成，请检查浏览器存储和导入前备份');
-            return;
-          }
-          var total = renderProgress();
-          showToast('进度已恢复：当前已掌握 ' + total + ' / __N_ALL__');
+          } catch (e) { showToast('无法读取或备份现有进度，未执行恢复'); return; }
+          var after = stages.map(function (st) { return JSON.stringify(prog[st]); });
+          if (!writeSnapshot(after, before)) return;
+          lastRestore = { before: before, after: after };
+          undoBtn.hidden = false;
+          showToast('进度已恢复');
         } catch (e) {
           showToast('导入失败：请选择本站点导出的进度 JSON 文件');
         }
       };
+      reader.onerror = function () { showToast('无法读取备份文件'); };
       reader.readAsText(file);
     });
   }
@@ -186,14 +276,19 @@ var mask = el('dr-mask'), dr = el('dr-panel');
 var lastFocus = null;
 var snapStack = [], snapCur = '';
 function closeDr() {
+  if (!dr.classList.contains('is-open')) return;
   mask.classList.remove('is-open');
   dr.classList.remove('is-open');
-  if (lastFocus) { try { lastFocus.focus(); } catch (e) {} }
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
 }
 mask.addEventListener('click', closeDr);
 el('dr-close').addEventListener('click', closeDr);
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') closeDr();
+  K12QR.keepDrawerFocus(dr, e);
+  if (e.key === 'Escape' && !e.isComposing && dr.classList.contains('is-open')) {
+    e.preventDefault();
+    closeDr();
+  }
 });
 
 // 关系类型标签：向上延伸里混着前置、衔接、延伸与类比（审查反馈「区分强弱关系」）
@@ -264,8 +359,7 @@ function openSnap(key, opts) {
     if (prev) openSnap(prev, { back: true });
   });
 
-  el('dr-foot').innerHTML = '<button class="k12-dr-go" type="button">打开「' + sm.name +
-    '站」完整正文与实验台 →</button><p class="k12-dr-note">到站后页面底部会显示「← 返回总览」胶囊，点它回到这里。</p>';
+  el('dr-foot').innerHTML = '<button class="k12-dr-go" type="button">查看原文 →</button><p class="k12-dr-note">到站后页面底部会显示「← 返回总览」胶囊，点它回到这里。</p>';
   el('dr-foot').querySelector('.k12-dr-go').addEventListener('click', function () {
     if (/^(blob:|data:|about:)$/.test(location.protocol)) {
       alert('单文件预览模式无法跳转到别站。把四个 html 放在同一目录再打开即可。');
@@ -274,7 +368,7 @@ function openSnap(key, opts) {
     location.href = sm.file + '#open=' + encodeURIComponent(it.id) + '&from=hub';
   });
 
-  lastFocus = document.activeElement;
+  if (!dr.classList.contains('is-open')) lastFocus = document.activeElement;
   mask.classList.add('is-open');
   dr.classList.add('is-open');
   el('dr-body').scrollTop = 0;
@@ -435,16 +529,14 @@ el('dr-body').addEventListener('click', function (e) {
   var tab = e.target.closest('.qr-tab');
   if (tab) {
     qrState.tab = tab.getAttribute('data-tab');
-    qrState.q = ''; qrState.view = 'list';
-    el('dr-qsearch').value = '';
+    qrState.view = 'list';
     el('dr-body').querySelector('.qr-content').innerHTML = qrList();
     return;
   }
   var scope = e.target.closest('.qr-scope-b');
   if (scope) {
     qrState.scope = scope.getAttribute('data-scope');
-    qrState.q = ''; qrState.view = 'list';
-    el('dr-qsearch').value = '';
+    qrState.view = 'list';
     el('dr-body').querySelector('.qr-content').innerHTML = qrList();
     return;
   }
@@ -477,12 +569,13 @@ el('dr-body').addEventListener('click', function (e) {
 function openQuickRef() {
   el('dr-title').textContent = '公式与术语速查';
   snapStack = []; snapCur = '';
-  qrState.tab = 't'; qrState.q = ''; qrState.view = 'list'; qrState.scope = 'all';
+  qrState.view = 'list';
   el('dr-body').innerHTML = '<input id="dr-qsearch" class="qr-search" type="search" ' +
     'placeholder="搜术语 / 公式 / 条件" autocomplete="off" aria-label="搜索公式与术语">' +
     '<div class="qr-content"></div>';
   el('dr-body').querySelector('.qr-content').innerHTML = qrList();
   var qs = el('dr-qsearch'), qComposing = false;
+  qs.value = qrState.q;
   function applyQ() {
     qrState.q = qs.value;
     qrState.view = 'list';
@@ -496,7 +589,7 @@ function openQuickRef() {
   });
   el('dr-foot').innerHTML = '<p class="k12-dr-note">共 ' + QR.terms.length + ' 条术语 · ' +
     QR.formulas.length + ' 行公式 · 默认全部，可按学段筛选</p>';
-  lastFocus = document.activeElement;
+  if (!dr.classList.contains('is-open')) lastFocus = document.activeElement;
   mask.classList.add('is-open');
   dr.classList.add('is-open');
   el('dr-qsearch').focus();
@@ -631,12 +724,6 @@ function runSearch(q) {
     return terms.some(function (t) { return K12QR.matches(x.low, t); });
   }).slice(0, 4).map(function (x) { return x.a; });
 
-  if (!hits.length && !auxHits.length) {
-    sRes.innerHTML = '<div class="sr-head"><span>「' + esc(q) +
-      '」在 __N_ALL__ 篇的标题、本质、关键词里都没命中。试试搜更短的核心词，如『平移』『函数』；冷门例题原文请进对应学段站用站内搜索。</span></div>';
-    activeSrIdx = -1; setSrOpen(true);
-    return;
-  }
   srState = { hits: hits, aux: auxHits, query: q, all: false };
   renderSearchResults();
   activeSrIdx = -1; setSrOpen(true);
@@ -646,6 +733,106 @@ function runSearch(q) {
 // 「显示全部」，否则同学分里学段靠后的篇目（多为高中）永远被截掉
 var SR_LIMIT = 30;
 var srState = { hits: [], aux: [], query: '', all: false };
+function stageSearchLinks(q) {
+  return '<details class="sr-deeper"><summary>搜索学段正文和例题</summary>' +
+    ['p', 'j', 's'].map(function (st) {
+      return '<a class="sr-item" href="' + SM[st].file + '?q=' +
+        encodeURIComponent(q) + '">在' + SM[st].name + '正文中搜索</a>';
+    }).join('') + '</details>';
+}
+var bodySources = new Map();
+function readStageBody(stage) {
+  if (bodySources.has(stage)) return bodySources.get(stage);
+  var task = (async function () {
+    var response = await fetch(SM[stage].file, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('chapter file unavailable');
+    var html = await response.text();
+    if (stage !== 's') {
+      var points = html.match(/^const POINTS = (\[.*\]);\r?$/m);
+      if (!points) throw new Error('chapter data unavailable');
+      return K12QR.pointPassages(JSON.parse(points[1])).map(function (entry) {
+        return { id: entry.point.id, passages: entry.passages };
+      });
+    }
+    var packed = html.match(/const BODIES_GZ_B64 = "([\w+/=]+)"/);
+    if (!packed) throw new Error('chapter text unavailable');
+    var bytes = Uint8Array.from(atob(packed[1]), function (c) { return c.charCodeAt(0); });
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    var bodies = await new Response(stream).json();
+    var template = document.createElement('template');
+    return Object.entries(bodies).map(function (entry) {
+      template.innerHTML = entry[1];
+      return { id: entry[0], passages: K12QR.seniorPassages(template.content).map(function (p) {
+        return p.textContent.trim();
+      }).filter(Boolean) };
+    });
+  })().catch(function (error) {
+    bodySources.delete(stage);
+    throw error;
+  });
+  bodySources.set(stage, task);
+  return task;
+}
+
+async function showBodyResults(region, q) {
+  if (location.protocol === 'file:' || !/^https?:$/.test(location.protocol)) {
+    region.innerHTML = stageSearchLinks(q);
+    return;
+  }
+  region.textContent = '正在搜索三学段正文和例题…';
+  var word = q.toLowerCase();
+  var alias = K12QR.pick(word);
+  var stages = ['p', 'j', 's'];
+  var result = await Promise.allSettled(stages.map(readStageBody));
+  if (!region.isConnected || sIn.value.trim() !== q) return;
+  var bodyHits = [];
+  var missing = [];
+  result.forEach(function (stageResult, i) {
+    var stage = stages[i];
+    if (stageResult.status === 'rejected') { missing.push(stage); return; }
+    stageResult.value.forEach(function (entry) {
+      var item = IM[stage + ':' + entry.id] || (stage === 's' && AUX.find(function (a) { return a.id === entry.id; }));
+      if (!item) return;
+      var match = function (term) {
+        return term && entry.passages.find(function (text) { return K12QR.matches(text.toLowerCase(), term); });
+      };
+      var exact = match(word);
+      var text = exact || match(alias);
+      if (text) bodyHits.push({ id: entry.id, stage: stage, title: item.t, text: text, term: exact ? word : alias });
+    });
+  });
+  bodyHits.sort(function (a, b) { return Number(b.term === word) - Number(a.term === word); });
+  function render(limit) {
+    region.innerHTML = '<div class="sr-head"><span>' +
+      (bodyHits.length ? '正文命中 ' + bodyHits.length + ' 篇' : '已检索的正文未找到匹配') +
+      '</span></div>' +
+      bodyHits.slice(0, limit).map(function (hit) {
+        var stage = SM[hit.stage];
+        return '<a class="sr-item" href="' + stage.file + '#open=' + encodeURIComponent(hit.id) +
+          '&amp;from=hub&amp;find=' + encodeURIComponent(hit.term) +
+          '"><span><span class="sr-t">' + esc(hit.title) + '</span><span class="sr-s">' +
+          snippetAround(hit.text, hit.term) + '</span></span><span class="sr-badge ' + stage.cls +
+          '">' + stage.name + ' · 原文</span></a>';
+      }).join('');
+    if (bodyHits.length > limit) {
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'sr-more';
+      more.textContent = '显示全部 ' + bodyHits.length + ' 篇正文';
+      more.onclick = function () { render(bodyHits.length); region.querySelectorAll('a')[limit]?.focus(); };
+      region.append(more);
+    }
+    if (missing.length) {
+      var note = document.createElement('div');
+      note.className = 'sr-head';
+      note.textContent = missing.map(function (stage) { return SM[stage].name; }).join('、') +
+        '正文暂时无法读取，可以进入学段继续搜索。';
+      region.append(note);
+      region.insertAdjacentHTML('beforeend', stageSearchLinks(q));
+    }
+  }
+  render(8);
+}
 function renderSearchResults() {
   var hits = srState.hits, auxHits = srState.aux, q = srState.query;
   var strong = hits.filter(function (h) { return h.score > 10; }).length;
@@ -662,7 +849,9 @@ function renderSearchResults() {
       '<span class="sr-badge b-s">速查</span></a>';
   }).join('');
 
-  sRes.innerHTML = '<div class="sr-head"><span>命中 ' + (hits.length + auxHits.length) +
+  var bodyRegion = '<section class="sr-body" aria-label="正文搜索结果"></section>';
+  var existingBody = sRes.querySelector('.sr-body');
+  sRes.innerHTML = (!strong ? bodyRegion : '') + '<div class="sr-head"><span>知识点命中 ' + (hits.length + auxHits.length) +
     ' 条</span><span>标题 › 核心篇目 › 概念 › 关键词，按此优先级排序</span></div>' + top.map(function (h) {
       var sm = SM[h.it.st];
       // 结果行直接给关联数（审查反馈）：前置只计 prereq，延伸计全部出边
@@ -675,7 +864,10 @@ function renderSearchResults() {
         '<span class="sr-s">' + h.snip + '</span>' + relLine + '</span>' +
         '<span class="sr-badge ' + sm.cls + '">' + sm.name + ' · ' + esc(h.it.v) + '</span>' +
         '</button>';
-    }).join('') + auxHtml + moreHtml;
+    }).join('') + auxHtml + moreHtml + (strong ? bodyRegion : '');
+  var region = sRes.querySelector('.sr-body');
+  if (existingBody && existingBody.dataset.ready === q) region.replaceWith(existingBody);
+  else showBodyResults(region, q).then(function () { region.dataset.ready = q; });
   sRes.querySelectorAll('[data-snap]').forEach(function (b) {
     b.addEventListener('click', function () { openSnap(b.getAttribute('data-snap')); });
   });
@@ -703,9 +895,15 @@ sIn.addEventListener('input', function (e) {
   searchTimer = setTimeout(function () { runSearch(v); syncHash(); }, 90);
 });
 sIn.addEventListener('keydown', function (e) {
-  var rows = sRes.querySelectorAll('.sr-item');
-  if (e.key === 'Escape') { sIn.value = ''; runSearch(''); syncHash(); sIn.blur(); return; }
-  if (!rows.length || !sRes.classList.contains('is-on')) return;
+  var rows = sRes.querySelectorAll('.sr-item:not(.sr-deeper a), .sr-deeper[open] .sr-item');
+  if (e.key === 'Escape' && !e.isComposing && sRes.classList.contains('is-on')) {
+    e.preventDefault(); setSrOpen(false); return;
+  }
+  if (!sRes.classList.contains('is-on')) {
+    if (e.key === 'Enter' && !e.isComposing && sIn.value.trim()) runSearch(sIn.value.trim());
+    return;
+  }
+  if (!rows.length || e.isComposing) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     activeSrIdx = e.key === 'ArrowDown'
@@ -750,7 +948,7 @@ function syncHash() {
     var qv = sIn.value.trim();
     if (qv) p.set('q', qv);
     var h = p.toString();
-    history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+    history.replaceState(history.state, '', h ? '#' + h : location.pathname + location.search);
   } catch (e) {}
 }
 function readHash() {
@@ -875,6 +1073,13 @@ document.querySelectorAll('[data-stage-link]').forEach(function (a) {
 
   var state = { g: 0, t: '' };
 
+  var modules = new Map();
+  K12.items.filter(function (it) { return it.st === 's'; }).forEach(function (it) {
+    var module = it.v.split(' · ')[0];
+    if (!modules.has(module)) modules.set(module, []);
+    modules.get(module).push(it);
+  });
+
   function renderGrades() {
     var html = '<button type="button" class="gf-b' + (state.g ? '' : ' is-on') +
       '" data-g="0">全部年级</button>';
@@ -882,25 +1087,40 @@ document.querySelectorAll('[data-stage-link]').forEach(function (a) {
       html += '<button type="button" class="gf-b' + (state.g === g ? ' is-on' : '') +
         '" data-g="' + g + '">' + GLABEL[g] + '</button>';
     }
+    html += '<button type="button" class="gf-b' + (state.g === 10 ? ' is-on' : '') +
+      '" data-g="10">高中</button>';
     gWrap.innerHTML = html;
+    gWrap.querySelectorAll('[data-g]').forEach(function (b) {
+      b.setAttribute('aria-pressed', +b.dataset.g === state.g);
+    });
     gWrap.querySelectorAll('.gf-b').forEach(function (b) {
       b.addEventListener('click', function () {
-        state.g = +b.getAttribute('data-g');
-        renderGrades(); renderList();
+        var grade = +b.getAttribute('data-g');
+        if ((grade === 10) !== (state.g === 10)) state.t = '';
+        state.g = grade;
+        renderGrades(); renderTerms(); renderList();
+        gWrap.querySelector('[data-g="' + state.g + '"]').focus({ preventScroll: true });
       });
     });
   }
 
   function renderTerms() {
-    var opts = [['', '上下册都看'], ['上', '上册'], ['下', '下册']];
+    tWrap.hidden = !state.g;
+    var opts = state.g === 10
+      ? [['', '全部模块']].concat(Array.from(modules.keys(), function (m) { return [m, m]; }))
+      : [['', '上下册都看'], ['上', '上册'], ['下', '下册']];
     tWrap.innerHTML = opts.map(function (o) {
       return '<button type="button" class="gf-b is-sub' + (state.t === o[0] ? ' is-on' : '') +
-        '" data-t="' + o[0] + '">' + o[1] + '</button>';
+        '" data-t="' + esc(o[0]) + '" aria-pressed="' + (state.t === o[0]) + '">' +
+        esc(o[1]) + '</button>';
     }).join('');
     tWrap.querySelectorAll('.gf-b').forEach(function (b) {
       b.addEventListener('click', function () {
         state.t = b.getAttribute('data-t');
         renderTerms(); renderList();
+        Array.from(tWrap.querySelectorAll('[data-t]')).find(function (item) {
+          return item.dataset.t === state.t;
+        }).focus({ preventScroll: true });
       });
     });
   }
@@ -910,7 +1130,10 @@ document.querySelectorAll('[data-stage-link]').forEach(function (a) {
       listEl.innerHTML = '<p class="gf-hint">选一个年级，就能看到这一册里有哪些章节。</p>';
       return;
     }
-    var hits = pool.filter(function (x) {
+    var hits = state.g === 10
+      ? (state.t ? modules.get(state.t) || [] : Array.from(modules.values()).flat())
+        .map(function (it) { return { it: it, ts: [{ label: it.v }] }; })
+      : pool.filter(function (x) {
       return x.ts.some(function (tk) {
         return tk.g === state.g && (!state.t || tk.t === state.t);
       });
@@ -935,5 +1158,27 @@ document.querySelectorAll('[data-stage-link]').forEach(function (a) {
     });
   }
 
+  var saved = history.state && history.state.hub;
+  if (saved) {
+    state.g = saved.g;
+    state.t = saved.t;
+    el('thread-fold').open = saved.thread;
+    if (saved.all && el('sr-more')) el('sr-more').click();
+  }
+  window.addEventListener('pagehide', function () {
+    try {
+      history.replaceState({ hub: { g: state.g, t: state.t, thread: el('thread-fold').open,
+        all: srState.all, snap: dr.classList.contains('is-open') ? snapCur : '',
+        stack: snapStack, focus: lastFocus && lastFocus.dataset.snap } }, '');
+    } catch (e) {}
+  });
   renderGrades(); renderTerms(); renderList();
+  if (saved && saved.snap && IM[saved.snap]) {
+    var trigger = Array.from(document.querySelectorAll('[data-snap]')).find(function (button) {
+      return button.dataset.snap === saved.focus && button.getClientRects().length;
+    });
+    if (trigger) trigger.focus({ preventScroll: true });
+    snapStack = saved.stack || [];
+    openSnap(saved.snap, { back: true });
+  }
 })();

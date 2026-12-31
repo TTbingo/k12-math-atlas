@@ -40,14 +40,15 @@ class BrowserCase(unittest.TestCase):
         cls.pw.stop()
 
     def setUp(self):
-        self.page = self.browser.new_page()
+        self.context = self.browser.new_context()
+        self.page = self.context.new_page()
         self.errors = []
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         self.page.route('**/*', lambda r: r.fulfill(path=DIST / r.request.url.split('/')[-1])
                         if r.request.url.endswith('.html') else r.abort())
 
     def tearDown(self):
-        self.page.close()
+        self.context.close()
         self.assertFalse(self.errors)
 
     def open(self, stage, topic=''):
@@ -173,6 +174,49 @@ class Atlas(BrowserCase):
         self.assertEqual(list(map(json.loads, self.snapshot())), list(data.values()))
         self.upload(saved)
         self.assertEqual(self.snapshot(), before[:2] + ['{}'])
+
+    def test_restore_undo_and_export_failure(self):
+        self.open('index')
+        self.page.evaluate("(key) => localStorage.setItem(key, 'damaged')", KEYS[2])
+        self.page.locator('#prog-export-btn').click()
+        self.page.get_by_text('有进度无法读取，未生成备份').wait_for()
+        self.page.on('dialog', lambda dialog: dialog.accept())
+        self.upload(dict(version=1, progress=dict(p={}, j={}, s={'hs-30': 'review'})))
+        self.page.locator('#review-list a').filter(has_text='导数的概念与运算').wait_for(state='attached')
+        self.page.locator('#prog-undo-btn').click()
+        self.assertEqual(self.snapshot(), [None, None, 'damaged'])
+
+    def test_progress_sync_between_tabs(self):
+        first = 'm1-01-01-number-classify'
+        second = 'm1-06-08-add-sub-10000-written'
+        self.open('primary')
+        other = self.page.context.new_page()
+        try:
+            other.route('https://atlas.test/primary.html',
+                        lambda route: route.fulfill(path=DIST / 'primary.html'))
+            other.goto('https://atlas.test/primary.html')
+            self.page.evaluate("(id) => setNodeState(id, 'mastered')", first)
+            other.wait_for_function("(id) => STATE.progress[id] === 'mastered'", arg=first)
+            other.evaluate("(id) => setNodeState(id, 'review')", second)
+            self.page.wait_for_function("(id) => STATE.progress[id] === 'review'", arg=second)
+            self.assertEqual(json.loads(self.snapshot()[0]),
+                             {first: 'mastered', second: 'review'})
+        finally:
+            other.close()
+
+    def test_senior_progress(self):
+        self.page.add_init_script("localStorage.setItem('senior_math_atlas_progress_v1', 'damaged')")
+        self.open('senior', 'hs-30')
+        self.assertEqual(self.page.locator('#prog-cnt').text_content(), '0/38')
+        self.page.locator('#detail-state-btns [data-st="mastered"]').click()
+        self.page.get_by_text('未能保存进度', exact=False).wait_for()
+        self.assertEqual(self.snapshot()[2], 'damaged')
+        self.page.evaluate("(key) => localStorage.setItem(key, JSON.stringify({'hs-48':'mastered'}))", KEYS[2])
+        self.page.locator('#detail-state-btns [data-st="mastered"]').click()
+        self.assertEqual(self.page.locator('#prog-cnt').text_content(), '1/38')
+        self.page.get_by_role('button', name='撤销', exact=True).click()
+        self.assertEqual(self.page.locator('#prog-cnt').text_content(), '0/38')
+        self.assertEqual(json.loads(self.snapshot()[2]), {'hs-48': 'mastered'})
 
     def test_stage_restore(self):
         self.page.on('dialog', lambda dialog: dialog.accept())

@@ -36,16 +36,21 @@ __STYLE__
     </div>
     <div class="search">
       <span class="search-ico" aria-hidden="true"></span>
-      <input class="search-in" id="global-search" type="search" autocomplete="off"
+      <input class="search-in" id="global-search" type="search" aria-label="搜索三个学段的知识点" autocomplete="off"
              placeholder="搜概念、搜人名、搜方法：函数 / 祖冲之 / 抽屉原理 / 韦达定理"
              role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
       <div class="sr" id="search-results" role="listbox" aria-label="全学段检索结果"></div>
     </div>
   </section>
 
+  <section class="resume-learning" id="resume-learning" aria-label="继续学习" hidden>
+    <a id="resume-link" hidden></a>
+    <details id="review-list" hidden><summary>需要复习</summary><ul></ul></details>
+  </section>
+
   <div class="sec-h">
     <h2>按课本找</h2>
-    <span>选年级和册次，直接列出对应的章节 —— 小学 1–6 年级、初中 7–9 年级</span>
+    <span>小学、初中按年级和册次找，高中按教材模块找</span>
   </div>
   <section class="gf" id="grade-finder">
     <div class="gf-grades" id="gf-grades" role="group" aria-label="选择年级"></div>
@@ -126,6 +131,7 @@ __STYLE__
     <div class="foot-actions" aria-label="掌握进度备份与恢复">
       <button class="ghost" id="prog-export-btn" type="button" title="导出掌握进度 JSON">备份进度</button>
       <button class="ghost" id="prog-import-btn" type="button" title="导入掌握进度 JSON">恢复进度</button>
+      <button class="ghost" id="prog-undo-btn" type="button" hidden>撤回本次恢复</button>
       <input type="file" id="prog-import-input" accept="application/json,.json" hidden>
     </div>
   </footer>

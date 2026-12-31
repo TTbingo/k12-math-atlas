@@ -9,6 +9,71 @@ def apply_host_fixes(html, stage):
             raise ValueError(f'{stage} 宿主补丁锚点不唯一或不存在：{old[:60]}')
         html = html.replace(old, new)
 
+    key = {
+        'p': 'math_atlas_complete_prog',
+        'j': 'junior_math_atlas_prog',
+        's': 'senior_math_atlas_progress_v1',
+    }[stage]
+    # Apply one change to the latest saved map. An old tab must not overwrite
+    # work on other chapters, and a failed write must not change the UI state.
+    mutation = """    let next;
+    try {
+      next = K12QR.readProgress('__KEY__');
+      if (UNDO_CHECK) return;
+      if (REMOVE) delete next[id]; else next[id] = st;
+      localStorage.setItem('__KEY__', JSON.stringify(next));
+    } catch (e) {
+      NOTIFY('未能保存进度。请检查浏览器存储或恢复有效备份。');
+      return;
+    }
+    STATE.progress = next;""".replace('__KEY__', key)
+    if stage in ('p', 'j'):
+        replace("""  const prev = STATE.progress[id] || '';
+  if (prev === st) return;
+  if (!st) delete STATE.progress[id]; else STATE.progress[id] = st;
+  saveProgress(); updateStats();""", """  let prev;
+""" + mutation.replace('if (UNDO_CHECK) return;', """prev = next[id] || '';
+      if (prev === st || (expected !== undefined && prev !== expected)) return;""")
+            .replace('REMOVE', '!st').replace('NOTIFY', 'showToast') + """
+  updateStats();""")
+        replace('function setNodeState(id, st, isUndo = false)',
+                'function setNodeState(id, st, isUndo = false, expected)')
+        replace('setNodeState(id, prev, true)', 'setNodeState(id, prev, true, st)')
+        replace("if (s && typeof s === 'object') STATE.progress = s;",
+                "if (s && typeof s === 'object' && !Array.isArray(s)) STATE.progress = s;")
+        replace("function saveProgress() { try { localStorage.setItem('" + key +
+                "', JSON.stringify(STATE.progress)); } catch (e) {} }", "")
+    else:
+        replace("progress: JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')",
+                "progress: (() => { try { return K12QR.readProgress(STORAGE_KEY); } catch (e) { return {}; } })()")
+        replace("""function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE.progress)); } catch (e) {}
+  updateProgressUI();
+}
+
+""", '')
+        replace("""function setStatus(id, st) {
+  if (st === 'none') delete STATE.progress[id];
+  else STATE.progress[id] = st;
+  saveProgress();""", """function setStatus(id, st, expected) {
+  let prev;
+""" + mutation.replace('if (UNDO_CHECK) return;', """prev = next[id] || 'none';
+      if (prev === st || (expected !== undefined && prev !== expected)) return;""")
+            .replace('REMOVE', "st === 'none'").replace('NOTIFY', 'window.k12ProgressToast') + """
+  updateProgressUI();
+  const label = { mastered: '已标记为掌握', review: '已标记为需要复习', none: '已取消标记' }[st];
+  window.k12ProgressToast(label,
+    expected === undefined ? () => setStatus(id, prev, st) : null);""")
+        replace("""  const mastered = Object.values(STATE.progress).filter(v => v === 'mastered').length;
+  document.getElementById('prog-cnt').textContent = mastered + '/' + CHAPTERS.length;""",
+                """  const core = window.K12.items.filter(item => item.st === 's');
+  const mastered = core.filter(item => STATE.progress[item.id] === 'mastered').length;
+  document.getElementById('prog-cnt').textContent = mastered + '/' + core.length;""")
+        replace('id="prog-cnt">0/50', 'id="prog-cnt">0/__N_S__')
+        replace('  const savedTheme = localStorage.getItem(THEME_KEY);',
+                '  let savedTheme; try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}')
+        replace('    localStorage.setItem(THEME_KEY, next);',
+                '    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}')
     if stage == 'p':
         replace('  const segs = Math.max(1, Math.round(L / g));', '''  if (L % g !== 0) {
     document.getElementById('l-trl').textContent = L + ' 米';
@@ -85,14 +150,38 @@ def apply_host_fixes(html, stage):
   }
   add('line', { x1: ox + h*sc, y1: 12,""")
     if stage in ('p', 'j'):
-        replace('return hay.includes(q) || hay.includes(raw);',
-                'return K12QR.matches(hay, q) || K12QR.matches(hay, raw);')
+        start = html.index('function runSearch()')
+        end = html.index("document.addEventListener('DOMContentLoaded'", start)
+        replace(html[start:end], (Path(__file__).resolve().parents[1] / 'patch' /
+                                  'stage_search.js').read_text(encoding='utf8') + '\n')
+        replace("  document.getElementById('export-prog-btn').addEventListener('click', () => {",
+                "  document.getElementById('export-prog-btn').addEventListener('click', () => {\n"
+                "    let saved; try { saved = K12QR.readProgress('" + key + "'); }\n"
+                "    catch (e) { showToast('无法读取进度，未生成备份'); return; }")
+        replace('exported: new Date().toISOString(), progress: STATE.progress',
+                'exported: new Date().toISOString(), progress: saved')
         replace('return blob.includes(q);', 'return K12QR.matches(blob, q);')
         replace('<button class="mini-btn" id="import-prog-btn"',
                 '<details class="k12-backup"><summary>进度备份</summary><button class="mini-btn" id="import-prog-btn"')
         replace('💾 导出</button>', '💾 导出</button></details>')
     if stage == 's':
-        replace('c.search.toLowerCase().includes(q)', 'K12QR.matches(c.search.toLowerCase(), q)')
+        start = html.index('function initSearch()')
+        end = html.index('// ==================== BOOTSTRAP', start)
+        replace(html[start:end], (Path(__file__).resolve().parents[1] / 'patch' /
+                                  'senior_search.js').read_text(encoding='utf8') + '\n')
+        replace('async function openDetail(id, targetSec)',
+                'async function openDetail(id, targetSec, query)')
+        replace('    if (targetSec) {', """    if (query) {
+      const match = K12QR.seniorPassages(bodyEl).find(p =>
+        K12QR.matches(p.textContent.toLowerCase(), query));
+      if (match) {
+        match.classList.add('k12-search-hit');
+        requestAnimationFrame(() => {
+          if (STATE.detailId === id) scrollToHeading(match, false);
+        });
+      }
+    }
+    if (targetSec) {""")
         replace('全书篇章</span>', '篇章（含导读及附录）</span>')
         replace('31,394</b><span>精排公式', '__HS_ROWS__</b><span>附录公式行数')
         replace('    // Hydrate all SVG figures', """    // 附录 A 与速查共用同一套条件，源表和速查均按章节、行序生成。
@@ -105,4 +194,32 @@ def apply_host_fixes(html, stage):
       });
     }
     // Hydrate all SVG figures""")
+    # Keep open tabs in sync without rebuilding the current article or lab.
+    refresh = """updateProgressUI();
+    if (STATE.detailId) renderDetailStateBtns();
+    else { renderAtlasSVG(); renderSwimlane(); renderInspector(); renderModulesTab(); }""" if stage == 's' else """updateStats();
+    if (STATE.view === 'detail' && STATE.detailId) {
+      renderDetailSide();
+      renderMobileStateBar();
+    } else {
+      renderAtlasSVG(); renderSwimlane(); renderInspector();
+      if (STATE.homeTab === 'grade') renderVolGrid();
+      if (STATE.homeTab === 'domain') renderDomainList();
+    }"""
+    replace("document.addEventListener('DOMContentLoaded', () => {",
+            """function syncSavedProgress(event) {
+  const key = '__KEY__';
+  if (event.type === 'storage' && (event.storageArea !== localStorage ||
+      (event.key !== key && event.key !== null))) return;
+  let saved;
+  try { saved = K12QR.readProgress(key); } catch (e) { return; }
+  if (JSON.stringify(saved) === JSON.stringify(STATE.progress)) return;
+  STATE.progress = saved;
+  __REFRESH__
+}
+window.addEventListener('storage', syncSavedProgress);
+window.addEventListener('pageshow', syncSavedProgress);
+document.addEventListener('DOMContentLoaded', () => {"""
+            .replace('__KEY__', key).replace('__REFRESH__', refresh))
+
     return html
