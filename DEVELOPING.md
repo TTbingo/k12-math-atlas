@@ -53,7 +53,7 @@ build/
     quickref.json      速查抽屉数据：435 行公式 + 205 条术语（gen_quickref.py 生成）
     mif.json           Math is Fun 逐篇链接（小学 68 / 初中 77）
     resources.json     资源附录 4 张卡
-    history.json       数学文明史数据：四类来源标记、33 位人物、16 个旗舰故事（每则含三学段正文、时间轴、教学相遇点 hooks 与互动实验讲解）、79 条出处；第 06 则含 24 个月逐月 mortality 底表
+    history.json       数学文明史数据：四类来源标记、37 位人物、16 个旗舰故事（每则含三学段正文、时间轴、教学相遇点 hooks 与互动实验讲解）、90 条出处；第 06 则含 24 个月逐月 mortality 底表
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
   index.html       中枢
@@ -228,8 +228,8 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | primary.html | 2533.4 KB | 3309.6 KB | +776.2 KB |
 | junior.html | 2041.2 KB | 2819.4 KB | +778.2 KB |
 | senior.html | 3210.1 KB | 3975.0 KB | +765.0 KB |
-| index.html | — | 872.5 KB | — |
-| history.html | — | 431.1 KB | — |
+| index.html | — | 891.5 KB | — |
+| history.html | — | 449.6 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 196 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.6 KB，四份产物各内嵌一份。
 
@@ -243,7 +243,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
 | 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.8 KB | 270 KB |
 | 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 432.6 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 826.7 KB | 890 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 845.7 KB | 890 KB |
 
 中枢内联脚本含 K12 165.9 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.8 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.8 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 
@@ -254,9 +254,9 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | primary.html | 3309.6 KB | 3500 KB |
 | junior.html | 2819.4 KB | 2950 KB |
 | senior.html | 3975.0 KB | 4200 KB |
-| index.html | 872.5 KB | 930 KB |
-| history.html | 431.1 KB | 520 KB |
-| showcase.html | 35.2 KB | 38 KB |
+| index.html | 891.5 KB | 930 KB |
+| history.html | 449.6 KB | 520 KB |
+| showcase.html | 34.6 KB | 38 KB |
 <!-- AUTO:sizes:end -->
 
 ## 对外事实登记（复述点清单）

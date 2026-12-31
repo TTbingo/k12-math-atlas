@@ -21,8 +21,8 @@ class HistoryData(unittest.TestCase):
                          {'circle', 'island', 'triangle', 'prize', 'tangent', 'nightingale',
                           'zero', 'algebra', 'sphere', 'coords',
                           'primes', 'logarithm', 'complex', 'normal', 'fibonacci', 'ellipse'})
-        self.assertEqual(len(history['people']), 33)
-        self.assertEqual(len(history['sources']), 79)
+        self.assertEqual(len(history['people']), 37)
+        self.assertEqual(len(history['sources']), 90)
         self.assertEqual(len([s for s in history['stories'] if s.get('data')]), 1)
         self.assertEqual(len([s for s in history['stories'] if s.get('hooks')]), 16)
         self.assertEqual(sum(len(s['hooks']) for s in history['stories']), 33)
@@ -35,6 +35,18 @@ class HistoryData(unittest.TestCase):
         self.assertEqual(kinds['liu-jiuzhang'], '史料记载')
         self.assertEqual(kinds['mac-liu-hui'], '学术研究')
         self.assertEqual(kinds['modern-sim'], '情境改编')
+        # D 系列嵌入补点：新增 4 位人物与 11 条史料
+        people_ids = {p['id'] for p in history['people']}
+        for pid in ('george-berkeley', 'william-playfair', 'li-ye', 'zhu-shijie'):
+            self.assertIn(pid, people_ids)
+        self.assertEqual(kinds['bernoulli-ars-conjectandi'], '史料记载')
+        self.assertEqual(kinds['the-analyst-1734'], '史料记载')
+        self.assertEqual(kinds['playfair-atlas'], '史料记载')
+        self.assertEqual(kinds['playfair-breviary'], '史料记载')
+        self.assertEqual(kinds['li-ye-ceyuan-haijing'], '史料记载')
+        self.assertEqual(kinds['zhu-shijie-siyuan-yujian'], '史料记载')
+        self.assertEqual(kinds['kepler-stereometria'], '史料记载')
+        self.assertEqual(kinds['mac-zero'], '学术研究')
         # 故事 UI 与三学段实验讲解都在 history.json 内，JS 不再维护第二份文案
         for st in history['stories']:
             self.assertIn('glyph', st['ui'])
@@ -80,6 +92,25 @@ class HistoryData(unittest.TestCase):
         elw = [t['when'] for t in by_id['ellipse']['timeline']]
         self.assertLess(elw.index('约公元前 200 年'), elw.index('1609 年'))
         self.assertLess(elw.index('1609 年'), elw.index('1687 年'))
+        # D 系列嵌入补点：六则故事的新时间轴必须落在正确年代位置
+        self.assertEqual(next(t for t in by_id['prize']['timeline']
+                              if t['when'] == '1713 年')['source'], 'bernoulli-ars-conjectandi')
+        self.assertLess(tw.index('1684 年'), tw.index('1734 年'))
+        self.assertLess(tw.index('1734 年'), tw.index('2013 年'))
+        ngw = [t['when'] for t in by_id['nightingale']['timeline']]
+        self.assertLess(ngw.index('1786 年'), ngw.index('1801 年'))
+        self.assertLess(ngw.index('1801 年'), ngw.index('1854 年 11 月'))
+        self.assertLess(zw.index('628 年'), zw.index('12 世纪'))
+        self.assertLess(zw.index('12 世纪'), zw.index('中世纪晚期'))
+        self.assertLess(aw.index('约 820 年'), aw.index('1248 年'))
+        self.assertLess(aw.index('1248 年'), aw.index('1303 年'))
+        self.assertLess(sw.index('约 5 — 6 世纪'), sw.index('1615 年'))
+        self.assertLess(sw.index('1615 年'), sw.index('1635 年'))
+        self.assertIn('george-berkeley', by_id['tangent']['people'])
+        self.assertIn('william-playfair', by_id['nightingale']['people'])
+        self.assertIn('li-ye', by_id['algebra']['people'])
+        self.assertIn('zhu-shijie', by_id['algebra']['people'])
+        self.assertIn('kepler', by_id['sphere']['people'])
 
         # 教学相遇点由 history.json 的 story.hooks 数据驱动，运行时不再硬编码
         hooks = build.history_hooks(history)
@@ -281,6 +312,21 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertIn('history.html#person=eratosthenes', hrefs5)
         self.assertIn('history.html#story=primes', hrefs5)
 
+        # D 系列嵌入补点的人物与术语也进入中枢检索
+        self.page.fill('#global-search', '贝克莱')
+        self.page.wait_for_function("srState.query === '贝克莱'", timeout=3000)
+        hrefs6 = self.page.locator('#search-results [data-history-link]').evaluate_all(
+            'els => els.map(e => e.getAttribute("href"))')
+        self.assertIn('history.html#person=george-berkeley', hrefs6)
+        self.assertIn('history.html#story=tangent', hrefs6)
+
+        self.page.fill('#global-search', '天元术')
+        self.page.wait_for_function("srState.query === '天元术'", timeout=3000)
+        hrefs7 = self.page.locator('#search-results [data-history-link]').evaluate_all(
+            'els => els.map(e => e.getAttribute("href"))')
+        self.assertIn('history.html#person=li-ye', hrefs7)
+        self.assertIn('history.html#story=algebra', hrefs7)
+
         # 首页有第三维入口；小学圆面积正文自然出现历史相遇点。
         self.assertIn('history.html', self.page.locator('#hist-banner').get_attribute('href'))
         self.open('primary', 'm2-01-11-circle-circumference-and-area')
@@ -400,6 +446,7 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertEqual(self.page.locator('#prize-paths .prize-path').count(), 4)
         self.assertEqual(self.page.locator('#prize-paths .prize-path.is-a').count(), 3)
         self.assertIn('64 × 3/4', self.page.locator('#prize-formula').inner_text())
+        self.assertIn('《猜度术》', self.page.locator('#timeline').inner_text())
 
         # 2:0 → 7/8；1:1 → 1/2
         self.page.locator('#prize-presets [data-score="3,2,0"]').click()
@@ -445,6 +492,8 @@ class HistoryBrowser(test_p0.BrowserCase):
         # h 缩小时切线斜率不变，且 SVG 描述已同步读数
         self.assertIn('0.01', self.page.locator('#tan-svg-desc').text_content())
         self.assertIn('senior.html#open=hs-30', self.page.locator('#related-nodes').inner_html())
+        self.assertIn('贝克莱', self.page.locator('#hist-people').inner_text())
+        self.assertIn('1734', self.page.locator('#timeline').inner_text())
 
         self.open('senior', 'hs-30')
         hint = self.page.locator('.k12-history-hint')
@@ -494,6 +543,8 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertIn('卫生与补给委员会', self.page.locator('#source-mcdonald-2014').inner_text())
         self.assertIn('primary.html#open=m3-02-01-bar-and-line-chart',
                       self.page.locator('#related-nodes').inner_html())
+        self.assertIn('普莱费尔', self.page.locator('#hist-people').inner_text())
+        self.assertIn('1786', self.page.locator('#timeline').inner_text())
         self.open('primary', 'm3-02-01-bar-and-line-chart')
         hint = self.page.locator('.k12-history-hint')
         hint.wait_for(state='visible', timeout=5000)
@@ -532,6 +583,9 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertIn('primary.html#open=m1-01-05-decimal-position',
                       self.page.locator('#related-nodes').inner_html())
         self.assertIn('婆罗摩笈多', self.page.locator('#hist-people').inner_text())
+        self.assertIn('婆什迦罗第二', self.page.locator('#timeline').inner_text())
+        self.page.locator('#grade-tabs [data-grade="s"]').click()
+        self.assertIn('0÷0', self.page.locator('#grade-text').inner_text())
 
     def test_algebra_elimination_lab(self):
         self.open_history('#story=algebra')
@@ -566,6 +620,9 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertFalse(self.page.locator('#alg-next').is_disabled())
         self.assertIn('junior.html#open=m1-02-02-linear-system',
                       self.page.locator('#related-nodes').inner_html())
+        self.assertIn('李冶', self.page.locator('#hist-people').inner_text())
+        self.assertIn('朱世杰', self.page.locator('#hist-people').inner_text())
+        self.assertIn('天元术', self.page.locator('#timeline').inner_text())
 
     def test_sphere_slices_lab(self):
         self.open_history('#story=sphere')
@@ -599,6 +656,8 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertEqual(self.page.locator('#sphere-scene rect.sphere-slice').count(), 16)
         self.assertIn('senior.html#open=hs-22', self.page.locator('#related-nodes').inner_html())
         self.assertIn('祖暅', self.page.locator('#hist-people').inner_text())
+        self.assertIn('开普勒', self.page.locator('#hist-people').inner_text())
+        self.assertIn('1615', self.page.locator('#timeline').inner_text())
 
     def test_coords_lab_modes(self):
         self.open_history('#story=coords')
@@ -876,7 +935,7 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertLessEqual(self.page.evaluate('document.body.scrollWidth'), 390)
         self.page.locator('#side-steps [data-n="3072"]').click()
         self.assertLessEqual(self.page.evaluate('document.body.scrollWidth'), 390)
-        for sid in ('zero', 'algebra', 'sphere', 'coords',
+        for sid in ('prize', 'tangent', 'nightingale', 'zero', 'algebra', 'sphere', 'coords',
                     'primes', 'logarithm', 'complex', 'normal', 'fibonacci', 'ellipse'):
             self.open_history('#story=' + sid)
             self.page.wait_for_function("document.querySelector('#lab-root .hist-result-band') !== null", timeout=5000)
