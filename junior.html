@@ -433,7 +433,9 @@ h1, h2, h3, h4 { color: var(--title); margin: 0; line-height: 1.32; font-weight:
     '韦达定理': '韦达', '毕达哥拉斯': '勾股', '毕达哥拉斯定理': '勾股',
     '十字相乘': '因式分解', '十字相乘法': '因式分解', '鸡兔': '鸡兔同笼',
     '帕斯卡': '杨辉', '帕斯卡三角': '杨辉', '杨辉三角': '杨辉',
-    '割圆术': '祖冲之', '将军饮马': '动点与最值', '隐圆': '动点与最值',
+    // 「割圆术」不直接映射到某一个人：刘徽系统阐述，祖冲之继续推进，
+    // 数学史页会同时讲两人；保留原词检索，避免把集体积累压成单一名字。
+    '将军饮马': '动点与最值', '隐圆': '动点与最值',
     '均值不等式': '基本不等式', '绝对值不等式': '不等式', '二项式': '计数原理',
     '二项式定理': '计数原理', '海伦公式': '解三角形', '极坐标': '圆锥曲线',
     '箱线图': '四分位数', '盒须图': '四分位数', '斜率': '一次函数'
@@ -1250,6 +1252,33 @@ body.k12-proj .k12-band { position: static; }
   .topbar .icon-btn { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
   .topbar .pill-btn { height: 40px; padding: 0 10px; }
   .topbar .mode-btn { min-height: 36px; }
+}
+
+/* ---------- 数学文明史 · 正文里的历史相遇点 ---------- */
+.k12-history-hint {
+  margin-top: 12px; padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--k12-accent) 24%, var(--k12-line));
+  border-left: 3px solid var(--k12-accent); border-radius: 10px;
+  background: color-mix(in srgb, var(--k12-accent-weak) 58%, var(--k12-card));
+  font-family: var(--k12-font); color: var(--k12-ink);
+}
+.k12-history-kicker {
+  display: inline-block; margin-bottom: 3px; color: var(--k12-accent);
+  font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
+}
+.k12-history-hint strong { display: block; font-size: 14px; line-height: 1.45; }
+.k12-history-hint p { margin: 4px 0 8px; color: var(--k12-sub); font-size: 12.5px; line-height: 1.75; }
+.k12-history-hint a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 5px 12px;
+  border-radius: 999px; background: var(--k12-accent); color: #FFF9EF;
+  font-size: 12px; font-weight: 800; text-decoration: none;
+}
+.k12-history-hint a:hover { filter: brightness(1.07); }
+.k12-history-hint a:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
+[data-theme="dark"] .k12-history-hint a { color: #1C1917; }
+@media (max-width: 640px) {
+  .k12-history-hint { padding: 11px 12px; }
+  .k12-history-hint a { min-height: 40px; }
 }
 @media (max-width: 380px) {
   .topbar { padding-left: 8px; padding-right: 8px; }
@@ -4252,6 +4281,9 @@ document.addEventListener('DOMContentLoaded', () => {
   var LINKS = D.links || {};
   var MIF = D.mif || {};        // { p:{id:{u,t}}, j:{...} } 外部图解（Math is Fun）
   var RES = D.res || null;      // 精选免费学习资源附录（不含核心知识点）
+  // 数学文明史：只对已经完成史实核对并上线发现现场的知识点挂入口。
+  // 故事正文与互动实验都在 history.html；这里只做教学情境中的自然相遇。
+  var HISTORY_HOOKS = {"p:m2-01-11-circle-circumference-and-area":{"story":"circle","grade":"p","title":"人类怎样算出一个圆？","text":"古人手里也没有计算器。他们把圆内接正多边形的边数一次次加倍，用直线一步步靠近弯弯的圆。和刘徽、阿基米德一起试试看。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-01-01-real-numbers":{"story":"circle","grade":"j","title":"π 到底能不能写成分数？","text":"阿基米德把 π 夹在两个分数之间，1761 年兰伯特却证明它写不成任何分数。夹住一个数，和算出这个数，不是一回事。","cta":"进入数学文明史 · 发现现场 →"},"j:m2-02-05-pythagoras":{"story":"circle","grade":"j","title":"每一条新边，从哪里算出来？","text":"刘徽把圆内正多边形的边数一次次加倍，每求一条新边，都要用勾股定理。割圆术的背后，站着直角三角形三边的关系。","cta":"进入数学文明史 · 发现现场 →"},"p:m2-01-09-composite-irregular-area":{"story":"circle","grade":"p","title":"不会算的图形，能不能拼成会算的？","text":"刘徽用「出入相补」把图形切开、拼补；祖暅更进一步：等高处的截面面积相等，体积就相等。割与补，都是把未知化成已知。","cta":"进入数学文明史 · 发现现场 →"},"j:m2-05-02-similar-triangles":{"story":"island","grade":"j","title":"站在海边，怎样量出山的高度？","text":"到不了的小岛，怎么知道它有多高？刘徽用两根等高标杆和两次后退，把远处山顶变成了一对相似三角形。","cta":"进入数学文明史 · 发现现场 →"},"j:m2-01-04-propositions-proof":{"story":"island","grade":"j","title":"凭什么说这个推导是对的？","text":"两根标杆量出山高，靠的是一步步推理。欧几里得在《几何原本》里先立公理再证明，刘徽用重差术解决测量——两种「讲道理」的方式在这里相遇。","cta":"进入数学文明史 · 发现现场 →"},"p:m4-03-02-permutation-and-set-overlap":{"story":"triangle","grade":"p","title":"一张数字三角形，藏着多少秘密？","text":"只靠加法，一行行写下去，为什么会同时写出「从几个里选几个」和二项式展开的系数？去贾宪、杨辉和帕斯卡的数表里找找看。","cta":"进入数学文明史 · 发现现场 →"},"j:m3-02-02-probability-methods":{"story":"prize","grade":"j","title":"比赛中断了，奖金应该怎么分？","text":"比分 2:1 时比赛被迫停下，奖金按 2:1 分公平吗？1654 年帕斯卡与费马用「列尽余下可能」和「一步步往前算」找到了同一个答案。","cta":"进入数学文明史 · 发现现场 →"},"j:m3-02-03-frequency-estimate":{"story":"prize","grade":"j","title":"多打几局，胜率就会稳下来吗？","text":"帕斯卡和费马假设每种结果一样可能；1713 年伯努利在《猜度术》里说明：重复足够多次，频率会稳定在概率附近。","cta":"进入数学文明史 · 发现现场 →"},"s:hs-30":{"story":"tangent","grade":"s","title":"一条切线，为什么值得研究几百年？","text":"从圆外一点的切线，到曲线上一点的切线，斜率怎么算？先让割线的两点靠近，再看看费马、牛顿与莱布尼茨分别怎样跨过那一步。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-03-01-coordinates-and-function":{"story":"tangent","grade":"j","title":"一条曲线，能不能写成一个方程？","text":"笛卡尔 1637 年用坐标把曲线写成方程，切线问题从此可以用代数来算。你在切线实验里看到的 P(x, x²)，正是这套方法的入口。","cta":"进入数学文明史 · 发现现场 →"},"s:hs-31":{"story":"tangent","grade":"s","title":"切线水平的时候，发生了什么？","text":"割线斜率 2x 变成 0 时，切线躺平了——这里正是 y=x² 的最低点。费马当年用同一招求极大值与极小值，再把它用到导数，就能判断函数的增减。","cta":"进入数学文明史 · 发现现场 →"},"p:m3-02-01-bar-and-line-chart":{"story":"nightingale","grade":"p","title":"一张统计图，能够改变什么？","text":"条形图、折线图、扇形统计图各适合看什么？南丁格尔用 24 个月的死亡数据画了一张玫瑰图，让被忽略的死因被一眼看见。","cta":"进入数学文明史 · 发现现场 →"},"p:m1-01-05-decimal-position":{"story":"zero","grade":"p","title":"一个空位，怎样变成一个数？","text":"205 中间的 0 看似什么都没有，却决定了 2 在百位、5 在个位。古印度先让空位有记号，再让 0 参加运算。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-00-01-positive-negative-numbers":{"story":"zero","grade":"j","title":"欠 5 块，能不能写成一个数？","text":"婆罗摩笈多用「财产」和「债务」记正负：债务减债务会变成财产。负数从此不只是一种说法，而有了运算规则。","cta":"进入数学文明史 · 发现现场 →"},"p:m1-08-01-letters-and-equation":{"story":"algebra","grade":"p","title":"不知道的数，能不能先起个名字？","text":"古埃及人把未知量叫作「一堆」，花拉子米把它叫作「东西」。给未知数一个名字，才能像对待已知数一样列式。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-02-02-linear-system":{"story":"algebra","grade":"j","title":"三行算式，怎样消成一个答案？","text":"《九章算术》方程章把三个条件排成三行，用「直除」逐列消去未知数；这就是今天的加减消元法。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-02-03-quadratic-equation":{"story":"algebra","grade":"j","title":"「还原与对消」，配出了平方","text":"花拉子米用文字和几何拼图解 x²+10x=39，他的 al-jabr（还原）与 al-muqabala（对消）正是「代数」一词的来源。","cta":"进入数学文明史 · 发现现场 →"},"p:m2-02-06-cylinder-and-cone-volume":{"story":"sphere","grade":"p","title":"球和圆柱，为什么是 2 : 3？","text":"阿基米德发现：球恰好装进等底等高的圆柱，体积是圆柱的 2/3。切开来看看，这个比是怎样被算出来的。","cta":"进入数学文明史 · 发现现场 →"},"s:hs-22":{"story":"sphere","grade":"s","title":"把球切成薄片，能算准吗？","text":"球每一层截面都是圆。祖暅说等高截面相等则体积相等；卡瓦列里用不可分量把这件事推向一般。今天它变成定积分。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-03-02-linear-function":{"story":"coords","grade":"j","title":"一条直线，能不能写成一个式子？","text":"一次函数 y=kx+b 的图象是一条直线；给 x 一个值，y 就唯一确定。坐标把「形状」和「关系」写成了同一件事。","cta":"进入数学文明史 · 发现现场 →"},"j:m1-03-04-inverse-proportion":{"story":"coords","grade":"j","title":"xy 恒定，画出来是什么？","text":"反比例函数 y=k/x 的图象是两支双曲线；点 (x,y) 与两轴围成的矩形面积恒为 |k|。坐标让「乘积不变」变成看得见的图形。","cta":"进入数学文明史 · 发现现场 →"}};
 
   var IM = Object.create(null), TM = Object.create(null);
   var UP = Object.create(null), DN = Object.create(null);
@@ -4958,6 +4990,13 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'k12-band';
     card.id = 'k12-band';
     card.setAttribute('data-for', it.k);
+    var hh = HISTORY_HOOKS[it.k];
+    var historyHint = hh
+      ? '<div class="k12-history-hint"><span class="k12-history-kicker">数学文明史 · 发现手稿</span>' +
+        '<strong>' + esc(hh.title) + '</strong><p>' + esc(hh.text) + '</p>' +
+        '<a href="history.html#story=' + encodeURIComponent(hh.story) + '&grade=' + encodeURIComponent(hh.grade) + '">' +
+        esc(hh.cta) + '</a></div>'
+      : '';
     card.innerHTML =
       '<div class="k12-band-head">' +
       '<h3 class="k12-band-title">12 年纵贯坐标 · 第 <b>' + (it.lv + 1) + '</b> / 6 级</h3>' +
@@ -4970,7 +5009,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '</div>' +
       external + '<div class="k12-band-grid">' + cells + '</div>' +
       scopeNote +
-      '<div class="k12-cross">' + body + '</div>';
+      '<div class="k12-cross">' + body + '</div>' + historyHint;
 
     card.querySelectorAll('[data-k]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -5203,6 +5242,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!dv || !dv.classList.contains('active')) return '';
         return STATE.detailId || '';
       }
+      // 小初宿主的 STATE.detailId 初始值是「二次函数」篇（不是空串）；
+      // 只看 detailId 会把首页误判成已打开该篇，让 #open=m1-03-05-quadratic-function
+      // 永远不执行 openDetail。必须同时确认详情视图真的处于 active。
+      var dvp = document.getElementById('view-detail');
+      if (!dvp || !dvp.classList.contains('active')) return '';
       return STATE.detailId || '';
     } catch (e) { return ''; }
   }
