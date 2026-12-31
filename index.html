@@ -707,6 +707,10 @@ footer a { color: var(--teal); font-weight: 700; }
 
 .sr-body .sr-head { position: static; }
 
+.resource-entry { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); }
+#res-h { scroll-margin-top: 70px; }
+@media print { .resource-entry { display: none; } }
+
 </style>
 </head>
 <body>
@@ -741,6 +745,7 @@ footer a { color: var(--teal); font-weight: 700; }
              role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
       <div class="sr" id="search-results" role="listbox" aria-label="全学段检索结果"></div>
     </div>
+    <a class="resource-entry" href="#res-h">外部学习资源 ↓</a>
   </section>
 
   <section class="resume-learning" id="resume-learning" aria-label="继续学习" hidden>
