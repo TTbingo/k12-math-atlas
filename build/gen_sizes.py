@@ -51,7 +51,7 @@ LIMITS = {
     'three_min': 60.0,    # 3D 内核 min 运行时代码，三站各一份（实测约 50 KB）
     'quickref': 270.0,    # 速查数据 qr，四份产物各一份（实测约 247 KB）
     'k12_data': 460.0,    # 三站 K12 数据块（含本学段快照、图解与 qr；实测约 425 KB）
-    'index_js': 780.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR + 第三维检索索引；实测约 693 KB）
+    'index_js': 890.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR + 第三维检索索引；实测约 827 KB）
 }
 
 # 整页体积上限（KB，审查 M4）：只限内嵌块挡不住 src 正文 / CSS / 运行时增长，
@@ -60,9 +60,9 @@ PAGE_LIMITS = {
     'primary.html': 3500.0,
     'junior.html': 2950.0,
     'senior.html': 4200.0,
-    'index.html': 860.0,
-    'history.html': 360.0,
-    'showcase.html': 32.0,
+    'index.html': 930.0,
+    'history.html': 520.0,
+    'showcase.html': 38.0,
 }
 
 SCRIPT_RE = re.compile(r'<(script|style)\b([^>]*)>(.*?)</\1>', re.S)

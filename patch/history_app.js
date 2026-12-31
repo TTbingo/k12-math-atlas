@@ -83,6 +83,12 @@ var state = {
   algebra: { step: 0 },
   sphere: { n: 8 },
   coords: { mode: 'point', x: 2, y: 3 },
+  primes: { step: 0 },
+  log: { pair: 0 },
+  complex: { n: 3 },
+  normal: { n: 8 },
+  fibonacci: { n: 8 },
+  ellipse: { mode: 'ellipse', e: 0.6 },
   met: []
 };
 var STORY = storyById(state.story);
@@ -242,6 +248,87 @@ function heroArtHtml(id) {
       '<text x="258" y="290" class="hist-art-caption">x</text>' +
       '<text x="36" y="52" class="hist-art-caption">y</text>' +
       '<text x="36" y="292" class="hist-art-caption">位置 → 关系</text></svg>';
+  }
+  if (id === 'primes') {
+    var pset = {2:1,3:1,5:1,7:1,11:1,13:1,17:1,19:1,23:1,29:1,31:1,37:1,41:1,43:1,47:1};
+    var pg = '';
+    for (var pn = 1; pn <= 50; pn++) {
+      var pc = (pn - 1) % 10, pr = Math.floor((pn - 1) / 10);
+      pg += '<circle cx="' + (52 + pc * 24) + '" cy="' + (86 + pr * 32) + '" r="' + (pset[pn] ? 5 : 2.2) + '" class="' + (pset[pn] ? 'hist-art-dot-red' : 'hist-art-dot') + '"/>';
+    }
+    return '<svg viewBox="0 0 320 320" focusable="false">' +
+      '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
+      '<text x="34" y="46" class="hist-art-caption">1 – 50 的筛法盘</text>' + pg +
+      '<text x="34" y="280" class="hist-art-caption">划去倍数，留下质数</text>' +
+      '<text x="286" y="302" text-anchor="end" class="hist-art-caption">2 3 5 7 …</text></svg>';
+  }
+  if (id === 'logarithm') {
+    return '<svg viewBox="0 0 320 320" focusable="false">' +
+      '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
+      '<text x="34" y="46" class="hist-art-caption">查表 · 相加 · 再翻回去</text>' +
+      '<text x="160" y="122" text-anchor="middle" class="hist-art-num">3 × 7 = 21</text>' +
+      '<line x1="48" y1="208" x2="272" y2="208" stroke="currentColor" stroke-width="1.4" opacity=".5"/>' +
+      '<rect x="60" y="184" width="72" height="20" rx="4" fill="#A53F2B" opacity=".28"/>' +
+      '<rect x="132" y="184" width="127" height="20" rx="4" fill="#235C69" opacity=".32"/>' +
+      '<text x="96" y="176" text-anchor="middle" class="hist-art-caption">log 3</text>' +
+      '<text x="195" y="176" text-anchor="middle" class="hist-art-caption">log 7</text>' +
+      '<circle cx="259" cy="194" r="5" fill="#235C69"/>' +
+      '<text x="34" y="270" class="hist-art-caption">0.4771 + 0.8451 = 1.3222</text>' +
+      '<text x="286" y="302" text-anchor="end" class="hist-art-caption">乘法 → 加法</text></svg>';
+  }
+  if (id === 'complex') {
+    return '<svg viewBox="0 0 320 320" focusable="false">' +
+      '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
+      '<text x="34" y="44" class="hist-art-caption">复平面 · × i 就是转 90°</text>' +
+      '<line x1="48" y1="176" x2="272" y2="176" stroke="currentColor" stroke-width="1.4" opacity=".6"/>' +
+      '<line x1="140" y1="64" x2="140" y2="286" stroke="currentColor" stroke-width="1.4" opacity=".6"/>' +
+      '<line x1="140" y1="176" x2="220" y2="136" stroke="#A53F2B" stroke-width="2"/>' +
+      '<line x1="140" y1="176" x2="220" y2="216" stroke="#235C69" stroke-width="2"/>' +
+      '<circle cx="220" cy="136" r="5.5" fill="#A53F2B"/><circle cx="220" cy="216" r="5.5" fill="#235C69"/>' +
+      '<text x="230" y="132" class="hist-art-caption">2 + i</text>' +
+      '<text x="230" y="224" class="hist-art-caption">2 − i</text>' +
+      '<text x="34" y="268" class="hist-art-caption">(2+i)³ = 2 + 11i</text>' +
+      '<text x="286" y="302" text-anchor="end" class="hist-art-caption">相加 → 4</text></svg>';
+  }
+  if (id === 'normal') {
+    var hs = [18, 34, 54, 76, 94, 104, 94, 76, 54, 34, 18], nb = '';
+    for (var ni = 0; ni < hs.length; ni++) nb += '<rect x="' + (60 + ni * 19) + '" y="' + (238 - hs[ni]) + '" width="14" height="' + hs[ni] + '" rx="3" fill="#235C69" opacity=".3"/>';
+    return '<svg viewBox="0 0 320 320" focusable="false">' +
+      '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
+      '<text x="34" y="46" class="hist-art-caption">抛 n 次硬币 · 正面次数</text>' + nb +
+      '<line x1="48" y1="238" x2="272" y2="238" stroke="currentColor" stroke-width="1.4" opacity=".6"/>' +
+      '<text x="34" y="278" class="hist-art-caption">中间高，两边低 → 一口钟</text>' +
+      '<text x="286" y="302" text-anchor="end" class="hist-art-caption">正态分布</text></svg>';
+  }
+  if (id === 'fibonacci') {
+    var fv = [1, 1, 2, 3, 5, 8, 13, 21], fb = '';
+    for (var fi = 0; fi < fv.length; fi++) {
+      var fh = fv[fi] * 7;
+      fb += '<rect x="' + (58 + fi * 26) + '" y="' + (240 - fh) + '" width="18" height="' + fh + '" rx="3" fill="' + (fi >= 6 ? '#A53F2B' : '#235C69') + '" opacity=".42"/>';
+    }
+    return '<svg viewBox="0 0 320 320" focusable="false">' +
+      '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
+      '<text x="34" y="46" class="hist-art-caption">兔子对数：1 1 2 3 5 8 13 21</text>' + fb +
+      '<line x1="48" y1="240" x2="272" y2="240" stroke="currentColor" stroke-width="1.4" opacity=".6"/>' +
+      '<text x="34" y="278" class="hist-art-caption">每月：前两个月之和</text>' +
+      '<text x="286" y="302" text-anchor="end" class="hist-art-caption">21 ÷ 13 → 1.618</text></svg>';
+  }
+  if (id === 'ellipse') {
+    return '<svg viewBox="0 0 320 320" focusable="false">' +
+      '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
+      '<text x="34" y="46" class="hist-art-caption">PF₁ + PF₂ = 2a</text>' +
+      '<ellipse cx="160" cy="164" rx="98" ry="64" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<line x1="160" y1="80" x2="160" y2="246" stroke="currentColor" stroke-width="1" opacity=".35"/>' +
+      '<line x1="56" y1="164" x2="264" y2="164" stroke="currentColor" stroke-width="1" opacity=".35"/>' +
+      '<line x1="204" y1="108" x2="86" y2="164" stroke="#A53F2B" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+      '<line x1="204" y1="108" x2="234" y2="164" stroke="#A53F2B" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+      '<circle cx="86" cy="164" r="4" fill="#235C69"/><circle cx="234" cy="164" r="4" fill="#235C69"/>' +
+      '<circle cx="204" cy="108" r="5" fill="#A53F2B"/>' +
+      '<text x="82" y="184" text-anchor="middle" class="hist-art-caption">F₁</text>' +
+      '<text x="234" y="184" text-anchor="middle" class="hist-art-caption">F₂</text>' +
+      '<text x="214" y="104" class="hist-art-caption">P</text>' +
+      '<text x="34" y="280" class="hist-art-caption">e < 1：椭圆</text>' +
+      '<text x="286" y="302" text-anchor="end" class="hist-art-caption">切圆锥</text></svg>';
   }
   return '<svg viewBox="0 0 320 320" focusable="false">' +
     '<rect x="12" y="12" width="296" height="296" rx="26" fill="none" class="hist-art-frame"/>' +
@@ -1559,6 +1646,534 @@ function initCoordsControls() {
   renderCoordsLab();
 }
 
+/* ---------- 实验十一：筛法盘 ---------- */
+var PR_STEPS = [2, 3, 5, 7];
+var PR_ALL = (function () {
+  var out = {};
+  for (var n = 2; n <= 100; n++) {
+    var ok = true;
+    for (var d = 2; d * d <= n; d++) if (n % d === 0) { ok = false; break; }
+    if (ok) out[n] = true;
+  }
+  return out;
+})();
+function prState(step) {
+  var gone = { 1: true }, removed = 0;
+  for (var i = 0; i < step; i++) {
+    var p = PR_STEPS[i];
+    for (var m = p * 2; m <= 100; m += p) if (!gone[m]) { gone[m] = true; removed++; }
+  }
+  return { gone: gone, removed: removed, left: 99 - removed };
+}
+function primesLabHtml() {
+  return '<div class="hist-label-row"><span class="hist-prov is-adapt">情境改编</span><span>现代互动实验 · 把 1 到 100 排成筛法盘，按 2、3、5、7 的顺序划去倍数</span></div>' +
+    '<div class="hist-sec-head"><div><span class="hist-kicker">先划掉，再剩下</span><h2 id="lab-title">发现现场：把合数一个个筛掉</h2></div><p>点「划去下一个质数的倍数」，看候选数一批批减少；筛到 7 时，剩下的就是 100 以内的全部质数。</p></div>' +
+    '<div class="hist-controls pr-controls">' +
+      '<div class="hist-steps pr-steps" id="pr-steps" aria-label="已筛的质数"></div>' +
+      '<button type="button" class="hist-btn hist-btn-primary" id="pr-next">划去 2 的倍数</button>' +
+      '<button type="button" class="hist-btn" id="pr-reset">重新开始</button>' +
+    '</div>' +
+    '<div class="hist-lab-grid pr-layout">' +
+      '<article class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">1–100 的筛法盘</span><h3 id="pr-title">原始表</h3></div><span class="hist-method-tag" id="pr-tag">第 1 / 5 步</span></header>' +
+        '<div class="pr-grid" id="pr-grid" role="group" aria-label="1 到 100 的数表"></div>' +
+        '<p class="hist-stage-caption" id="pr-note"></p></article>' +
+      '<aside class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">剩下的候选</span><h3>质数还有多少个</h3></div><span class="hist-method-tag">筛法</span></header>' +
+        '<div class="hist-readout"><div><span>剩下候选</span><b id="pr-left">—</b></div><div><span>已划去</span><b id="pr-removed">—</b></div><div><span>已筛质数</span><b id="pr-pivots">—</b></div></div>' +
+        '<p class="hist-bound-line" id="pr-formula"></p>' +
+        '<div class="pr-euclid"><span class="hist-result-label">欧几里得的反证</span><p>假设质数只有 2、3、5、7、11，把它们乘起来再加 1：<strong>2×3×5×7×11 + 1 = 2311</strong>。2311 除以名单里任何一个都余 1，所以它要么自己是新质数，要么含有名单外的新质因数——总之「已经列全」不成立。</p></div>' +
+      '</aside>' +
+    '</div>' +
+    '<div class="hist-result-band" aria-live="polite"><span class="hist-result-label">现在筛到哪</span><strong id="pr-result-main"></strong><span class="hist-result-note" id="pr-result-note"></span></div>' +
+    '<div class="hist-explain" id="lab-explain"></div>' +
+    '<p class="hist-lab-footnote">说明：筛法盘按 1–100 排列，每一步划去当前质数大于它本身的倍数；1 不是质数，先划掉。欧几里得用的是反证法，构造出的数 N 不一定自己是质数，只保证它含有名单之外的质因数。</p>';
+}
+function renderPrimesLab() {
+  if (!el('pr-grid')) return;
+  var step = state.primes.step, st = prState(step), cells = [];
+  for (var n = 1; n <= 100; n++) {
+    var cls = 'pr-cell';
+    if (st.gone[n]) cls += ' is-gone';
+    else if (PR_ALL[n]) cls += ' is-prime';
+    if (step > 0 && n === PR_STEPS[step - 1]) cls += ' is-pivot';
+    cells.push('<span class="' + cls + '" data-pn="' + n + '">' + n + '</span>');
+  }
+  el('pr-grid').innerHTML = cells.join('');
+  el('pr-left').textContent = String(st.left);
+  el('pr-removed').textContent = String(st.removed);
+  el('pr-pivots').textContent = step ? PR_STEPS.slice(0, step).join('、') : '—';
+  var names = ['原始表', '划去 2 的倍数', '再划去 3 的倍数', '再划去 5 的倍数', '筛到 7：质数留下'];
+  el('pr-title').textContent = names[step];
+  el('pr-tag').textContent = '第 ' + (step + 1) + ' / 5 步';
+  el('pr-formula').textContent = step === 0 ? '1 不是质数，先划掉；剩下 2 到 100 共 99 个候选。'
+    : (step < 4 ? '用 ' + PR_STEPS[step - 1] + ' 划去它的倍数，剩下的继续筛。'
+                : '剩下的 ' + st.left + ' 个数都是质数；最大的是 97，最小的漏网合数是 11×11=121。');
+  el('pr-note').textContent = step === 0 ? '先把 1 划掉。质数是大于 1、只有 1 和自身两个因数的数。'
+    : (step < 4 ? '刚才划掉的都是合数；下一个还没被划掉的最小数，就是下一个质数。'
+                : '筛到 7 就够了：100 以内任何合数都有不大于 10 的质因数，早就被划掉了。');
+  var next = el('pr-next');
+  next.disabled = step >= 4;
+  next.textContent = step >= 4 ? '已经筛完' : '划去 ' + PR_STEPS[step] + ' 的倍数';
+  el('pr-result-main').textContent = step === 0 ? '1–100：先划掉 1'
+    : (step < 4 ? '剩下 ' + st.left + ' 个候选' : '剩下 ' + st.left + ' 个质数');
+  el('pr-result-note').textContent = step === 0 ? '每划去一个质数的倍数，合数就少一批；最后留下来的是质数。'
+    : (step < 4 ? '已划去 ' + st.removed + ' 个数；继续筛下一个质数的倍数。'
+                : '100 以内共有 25 个质数；筛到 7 之后，再划也没有数可划了。');
+  el('pr-steps').innerHTML = ['1', '2', '3', '5', '7'].map(function (v, i) {
+    return '<span class="pr-chip' + (i < step ? ' is-done' : '') + (i === step ? ' is-now' : '') + '">' + v + '</span>';
+  }).join('');
+}
+function initPrimesControls() {
+  el('pr-next').addEventListener('click', function () {
+    if (state.primes.step < 4) { state.primes.step++; renderPrimesLab(); }
+  });
+  el('pr-reset').addEventListener('click', function () {
+    state.primes.step = 0; renderPrimesLab();
+  });
+  renderPrimesLab();
+}
+
+/* ---------- 实验十二：对数尺 ---------- */
+var LOG_PRESETS = [[3, 7], [12, 25], [1.5, 6]];
+function fmt4(x) { return Number(x).toFixed(4); }
+function logFmtProduct(v) {
+  var r = Math.round(v * 1000) / 1000;
+  return Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : String(r);
+}
+function logLabHtml() {
+  return '<div class="hist-label-row"><span class="hist-prov is-adapt">情境改编</span><span>现代互动实验 · 以 10 为底，演示「查 log、相加、再查回去」</span></div>' +
+    '<div class="hist-sec-head"><div><span class="hist-kicker">乘法降一级</span><h2 id="lab-title">发现现场：查表、相加、再翻回去</h2></div><p>选一对数，把它们的对数接成两段：先查表得到 log₁₀a 与 log₁₀b，相加后再查回 10 的幂，就是乘积。</p></div>' +
+    '<div class="hist-controls log-controls">' +
+      '<div class="hist-steps" id="log-presets" role="group" aria-label="选择一对数"><button type="button" data-logpair="0">3 × 7</button><button type="button" data-logpair="1">12 × 25</button><button type="button" data-logpair="2">1.5 × 6</button></div>' +
+      '<span class="log-hint">查表 → 两段对数相加 → 查 10 的幂</span>' +
+    '</div>' +
+    '<div class="hist-lab-grid log-layout">' +
+      '<article class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">对数尺 · 每格 0.5</span><h3 id="log-chart-title">3 × 7</h3></div><span class="hist-method-tag">常用对数</span></header>' +
+        '<div class="log-svg-box"><svg id="log-svg" viewBox="0 0 420 210" role="img" aria-labelledby="log-svg-title log-svg-desc"><title id="log-svg-title">对数尺把乘法变成加法</title><desc id="log-svg-desc"></desc><g id="log-scene"></g></svg></div>' +
+        '<p class="hist-stage-caption" id="log-note"></p></article>' +
+      '<aside class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">读数</span><h3>两段加起来</h3></div><span class="hist-method-tag">相加</span></header>' +
+        '<div class="hist-readout log-readout"><div><span id="log-la-label">log₁₀ a</span><b id="log-la">—</b></div><div><span id="log-lb-label">log₁₀ b</span><b id="log-lb">—</b></div><div><span>两段相加 = log₁₀(ab)</span><b id="log-sum">—</b></div><div><span>查回原数 a × b</span><b id="log-prod">—</b></div></div>' +
+        '<p class="hist-bound-line" id="log-formula"></p></aside>' +
+    '</div>' +
+    '<div class="hist-result-band" aria-live="polite"><span class="hist-result-label">结果</span><strong id="log-result-main"></strong><span class="hist-result-note" id="log-result-note"></span></div>' +
+    '<div class="hist-explain" id="lab-explain"></div>' +
+    '<p class="hist-lab-footnote">说明：以 10 为底的常用对数来自布里格斯 1624 年的表；纳皮尔 1614 年最初的对数并不以 10 为底。表里的对数是保留四位小数的近似值。</p>';
+}
+function renderLogLab() {
+  if (!el('log-scene')) return;
+  var pair = LOG_PRESETS[state.log.pair] || LOG_PRESETS[0];
+  var a = pair[0], b = pair[1], la = Math.log10(a), lb = Math.log10(b), sum = la + lb, prod = Math.pow(10, sum);
+  var X0 = 44, K = 150, base = 132;
+  var x1 = X0 + la * K, x2 = X0 + sum * K;
+  var parts = [];
+  [0, 0.5, 1, 1.5, 2, 2.5].forEach(function (t) {
+    var x = X0 + t * K;
+    parts.push('<line x1="' + x.toFixed(1) + '" y1="' + (base - 6) + '" x2="' + x.toFixed(1) + '" y2="' + (base + 6) + '" class="log-tick"/>');
+    parts.push('<text x="' + x.toFixed(1) + '" y="' + (base + 24) + '" text-anchor="middle" class="log-tick-label">' + t + '</text>');
+  });
+  parts.push('<line x1="' + X0 + '" y1="' + base + '" x2="' + (X0 + 2.5 * K) + '" y2="' + base + '" class="log-axis"/>');
+  parts.push('<rect x="' + X0 + '" y="' + (base - 26) + '" width="' + (la * K).toFixed(1) + '" height="20" rx="4" class="log-seg is-a"/>');
+  parts.push('<rect x="' + x1.toFixed(1) + '" y="' + (base - 26) + '" width="' + (lb * K).toFixed(1) + '" height="20" rx="4" class="log-seg is-b"/>');
+  parts.push('<text x="' + ((X0 + x1) / 2).toFixed(1) + '" y="' + (base - 34) + '" text-anchor="middle" class="log-seg-label">log ' + a + '</text>');
+  parts.push('<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (base - 34) + '" text-anchor="middle" class="log-seg-label">log ' + b + '</text>');
+  var endLabelX = Math.min(392, x2);
+  parts.push('<circle cx="' + x2.toFixed(1) + '" cy="' + (base - 16) + '" r="5" class="log-end"/>');
+  parts.push('<text x="' + endLabelX.toFixed(1) + '" y="' + (base - 48) + '" text-anchor="middle" class="log-end-label">10^' + fmt4(sum) + ' ≈ ' + logFmtProduct(prod) + '</text>');
+  el('log-scene').innerHTML = parts.join('');
+  el('log-la').textContent = fmt4(la);
+  el('log-lb').textContent = fmt4(lb);
+  el('log-sum').textContent = fmt4(sum);
+  el('log-prod').textContent = logFmtProduct(prod);
+  el('log-la-label').textContent = 'log₁₀ ' + a;
+  el('log-lb-label').textContent = 'log₁₀ ' + b;
+  el('log-chart-title').textContent = a + ' × ' + b;
+  el('log-formula').textContent = 'log₁₀' + a + ' + log₁₀' + b + ' = ' + fmt4(la) + ' + ' + fmt4(lb) + ' = ' + fmt4(sum);
+  el('log-note').textContent = '第一段长 ' + fmt4(la) + '，第二段长 ' + fmt4(lb) + '；两段首尾相接，终点落在 ' + fmt4(sum) + '。';
+  el('log-result-main').textContent = a + ' × ' + b + ' = ' + logFmtProduct(prod);
+  el('log-result-note').textContent = 'log₁₀(' + a + '×' + b + ') = ' + fmt4(sum) + '；10 的 ' + fmt4(sum) + ' 次方 ≈ ' + logFmtProduct(prod) + '。';
+  el('log-svg-desc').textContent = '对数尺上，log ' + a + ' 与 log ' + b + ' 两段相接，总长 ' + fmt4(sum) + '，对应 ' + a + ' 乘 ' + b + ' 等于 ' + logFmtProduct(prod) + '。';
+  document.querySelectorAll('#log-presets [data-logpair]').forEach(function (b2) {
+    var on = +b2.getAttribute('data-logpair') === state.log.pair;
+    b2.classList.toggle('is-on', on);
+    b2.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function initLogControls() {
+  el('log-presets').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-logpair]');
+    if (!b) return;
+    state.log.pair = +b.getAttribute('data-logpair');
+    renderLogLab();
+  });
+  renderLogLab();
+}
+
+/* ---------- 实验十三：复平面上的共轭立方根 ---------- */
+function cxPow(base, n) {
+  var re = 1, im = 0;
+  for (var i = 0; i < n; i++) {
+    var t = re * base[0] - im * base[1];
+    im = re * base[1] + im * base[0];
+    re = t;
+  }
+  return [re, im];
+}
+function cxFmt(re, im) {
+  var sign = im < 0 ? ' − ' : ' + ';
+  var a = Math.abs(im) === 1 ? '' : String(Math.abs(im));
+  return re + sign + a + 'i';
+}
+function complexLabHtml() {
+  return '<div class="hist-label-row"><span class="hist-prov is-adapt">情境改编</span><span>现代互动实验 · 用复平面看 (2+i) 的乘方，以及一对共轭立方根怎样相加成 4</span></div>' +
+    '<div class="hist-sec-head"><div><span class="hist-kicker">带着「不存在的数」算下去</span><h2 id="lab-title">发现现场：两个共轭立方根，加出一个实数</h2></div><p>点「1 次方 / 2 次方 / 3 次方」，看 (2+i) 与它的共轭 (2−i) 每一步落在复平面哪里；到 3 次方时，两数相加正好是 4。</p></div>' +
+    '<div class="hist-steps cx-steps" id="cx-steps" role="group" aria-label="选择乘方次数"><button type="button" data-cxn="1">1 次方</button><button type="button" data-cxn="2">2 次方</button><button type="button" data-cxn="3">3 次方</button></div>' +
+    '<div class="hist-lab-grid cx-layout">' +
+      '<article class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">复平面 · 横轴实部，纵轴虚部</span><h3 id="cx-title">(2+i) 的 3 次方</h3></div><span class="hist-method-tag" id="cx-tag">共轭成对</span></header>' +
+        '<div class="cx-svg-box"><svg id="cx-svg" viewBox="0 0 420 320" role="img" aria-labelledby="cx-svg-title cx-svg-desc"><title id="cx-svg-title">复平面上的共轭点</title><desc id="cx-svg-desc"></desc><g id="cx-scene"></g></svg></div>' +
+        '<p class="hist-stage-caption" id="cx-note"></p></article>' +
+      '<aside class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">读数</span><h3 id="cx-z">2 + 11i</h3></div><span class="hist-method-tag">共轭</span></header>' +
+        '<div class="hist-readout cx-readout"><div><span>(2+i) 的 n 次方</span><b id="cx-n">3</b></div><div><span>它的共轭 (2−i) 的 n 次方</span><b id="cx-zc">2 − 11i</b></div><div><span>两数相加（虚部抵消）</span><b id="cx-sum">4</b></div></div>' +
+        '<p class="hist-bound-line" id="cx-formula"></p></aside>' +
+    '</div>' +
+    '<div class="hist-result-band" aria-live="polite"><span class="hist-result-label">相加的结果</span><strong id="cx-result-main"></strong><span class="hist-result-note" id="cx-result-note"></span></div>' +
+    '<div class="hist-explain" id="lab-explain"></div>' +
+    '<p class="hist-lab-footnote">说明：复平面、直角坐标与乘方递增显示都是现代教学可视化。邦贝利 1572 年只用代数规则运算，没有今天的复平面图；「i」这个记号由欧拉在 1777 年采用。</p>';
+}
+function renderComplexLab() {
+  if (!el('cx-scene')) return;
+  var n = state.complex.n, base = [2, 1];
+  var cur = cxPow(base, n), zr = cur[0], zi = cur[1];
+  var ox = 100, oy = 160, sx = 42, sy = 11;
+  function X(x) { return ox + x * sx; }
+  function Y(y) { return oy - y * sy; }
+  var parts = [];
+  for (var gx = -2; gx <= 7; gx++) parts.push('<line x1="' + X(gx) + '" y1="24" x2="' + X(gx) + '" y2="300" class="cx-grid"/>');
+  for (var gy = -12; gy <= 12; gy += 2) parts.push('<line x1="16" y1="' + Y(gy) + '" x2="410" y2="' + Y(gy) + '" class="cx-grid"/>');
+  parts.push('<line x1="16" y1="' + oy + '" x2="410" y2="' + oy + '" class="cx-axis"/>');
+  parts.push('<line x1="' + ox + '" y1="24" x2="' + ox + '" y2="300" class="cx-axis"/>');
+  parts.push('<text x="404" y="' + (oy - 8) + '" text-anchor="end" class="cx-axis-label">实部</text>');
+  parts.push('<text x="' + (ox + 8) + '" y="34" class="cx-axis-label">虚部</text>');
+  parts.push('<text x="' + (ox - 8) + '" y="' + (oy + 16) + '" text-anchor="end" class="cx-origin">O</text>');
+  for (var i = 1; i <= n; i++) {
+    var p = cxPow(base, i), px = X(p[0]), py = Y(p[1]), pyc = Y(-p[1]);
+    var on = i === n;
+    parts.push('<line x1="' + ox + '" y1="' + oy + '" x2="' + px + '" y2="' + py + '" class="cx-ray' + (on ? ' is-on' : '') + '"/>');
+    parts.push('<line x1="' + ox + '" y1="' + oy + '" x2="' + px + '" y2="' + pyc + '" class="cx-ray is-conj' + (on ? ' is-on' : '') + '"/>');
+    parts.push('<circle cx="' + px + '" cy="' + py + '" r="' + (on ? 5.5 : 3) + '" class="cx-point' + (on ? ' is-on' : '') + '"/>');
+    parts.push('<circle cx="' + px + '" cy="' + pyc + '" r="' + (on ? 5.5 : 3) + '" class="cx-point is-conj' + (on ? ' is-on' : '') + '"/>');
+  }
+  var zx = X(zr), zy = Y(zi), zyc = Y(-zi);
+  var topY = zi >= 0 ? zy : zyc, botY = zi >= 0 ? zyc : zy;
+  parts.push('<text x="' + (zx + 9) + '" y="' + (topY < 58 ? topY + 20 : topY - 8) + '" class="cx-label">' + cxFmt(zr, zi) + '</text>');
+  parts.push('<text x="' + (zx + 9) + '" y="' + (botY > 268 ? botY - 9 : botY + 18) + '" class="cx-label is-conj">' + cxFmt(zr, -zi) + '</text>');
+  var sumX = X(2 * zr);
+  parts.push('<circle cx="' + sumX + '" cy="' + oy + '" r="4.5" class="cx-sum-dot"/>');
+  parts.push('<text x="' + sumX + '" y="' + (oy + 38) + '" text-anchor="middle" class="cx-sum-label">和 = ' + (2 * zr) + '</text>');
+  el('cx-scene').innerHTML = parts.join('');
+  el('cx-n').textContent = String(n);
+  el('cx-z').textContent = cxFmt(zr, zi);
+  el('cx-zc').textContent = cxFmt(zr, -zi);
+  el('cx-sum').textContent = String(2 * zr);
+  el('cx-title').textContent = '(2+i) 的 ' + n + ' 次方';
+  el('cx-formula').textContent = '(2+i)' + (n === 1 ? '' : ' 的 ' + n + ' 次方') + ' = ' + cxFmt(zr, zi) + '；(2−i) 的 ' + n + ' 次方 = ' + cxFmt(zr, -zi);
+  el('cx-note').textContent = n === 3
+    ? '3 次方时，两张图上的点纵坐标分别是 +11 与 −11；相加时虚部一上一下抵消，只剩实部 2 + 2 = 4。'
+    : '每乘一次 (2+i)，点就在平面上转一下、伸长一点；上下两个点始终关于实轴对称（互为共轭）。';
+  el('cx-result-main').textContent = '(2+i)' + (n === 1 ? '' : ' 的 ' + n + ' 次方') + ' + (2−i) 的 ' + n + ' 次方 = ' + (2 * zr);
+  el('cx-result-note').textContent = n === 3
+    ? '两个共轭立方根相加得 4——这正是 x³ = 15x + 4 的实根；中途却必须经过虚数。'
+    : '两个共轭复数相加，虚部抵消，和总在实轴上。';
+  el('cx-svg-desc').textContent = '复平面中，(2+i) 的 ' + n + ' 次方是 ' + cxFmt(zr, zi) + '，其共轭是 ' + cxFmt(zr, -zi) + '，两数相加等于 ' + (2 * zr) + '。';
+  document.querySelectorAll('#cx-steps [data-cxn]').forEach(function (b) {
+    var on = +b.getAttribute('data-cxn') === n;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function initComplexControls() {
+  el('cx-steps').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cxn]');
+    if (!b) return;
+    state.complex.n = +b.getAttribute('data-cxn');
+    renderComplexLab();
+  });
+  renderComplexLab();
+}
+
+/* ---------- 实验十四：二项分布与钟形曲线 ---------- */
+var NORM_NS = [4, 8, 16, 32];
+function normChoose(n, k) {
+  var r = 1;
+  for (var i = 1; i <= k; i++) r = r * (n - k + i) / i;
+  return r;
+}
+function normPmf(n, k) { return normChoose(n, k) / Math.pow(2, n); }
+function normPdf(n, x) {
+  var mu = n / 2, sd = Math.sqrt(n) / 2;
+  return Math.exp(-Math.pow(x - mu, 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+}
+function normalLabHtml() {
+  return '<div class="hist-label-row"><span class="hist-prov is-adapt">情境改编</span><span>现代互动实验 · 用 n 次抛硬币的二项分布，逼近正态曲线</span></div>' +
+    '<div class="hist-sec-head"><div><span class="hist-kicker">次数越多，越像一口钟</span><h2 id="lab-title">发现现场：把硬币抛成一曲线</h2></div><p>选一个抛掷次数 n：柱子是「正面恰好 k 次」的概率，曲线是同一平均数和标准差的钟形曲线。把 n 调大，看两者怎样贴在一起。</p></div>' +
+    '<div class="hist-controls norm-controls">' +
+      '<div class="hist-steps" id="norm-steps" role="group" aria-label="抛硬币次数"><button type="button" data-nn="4">4 次</button><button type="button" data-nn="8">8 次</button><button type="button" data-nn="16">16 次</button><button type="button" data-nn="32">32 次</button></div>' +
+      '<span class="norm-legend"><i class="norm-key is-bar"></i>二项分布概率 <i class="norm-key is-curve"></i>正态曲线</span>' +
+    '</div>' +
+    '<div class="hist-lab-grid norm-layout">' +
+      '<article class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">n 次独立抛硬币 · 每次正面概率 1/2</span><h3 id="norm-chart-title">n = 8 的二项分布</h3></div><span class="hist-method-tag">钟形</span></header>' +
+        '<div class="norm-svg-box"><svg id="norm-svg" viewBox="0 0 420 270" role="img" aria-labelledby="norm-svg-title norm-svg-desc"><title id="norm-svg-title">二项分布柱形图与正态曲线</title><desc id="norm-svg-desc"></desc><g id="norm-scene"></g></svg></div>' +
+        '<p class="hist-stage-caption" id="norm-note"></p></article>' +
+      '<aside class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">读数</span><h3>中心与两边</h3></div><span class="hist-method-tag">近似</span></header>' +
+        '<div class="hist-readout norm-readout"><div><span>抛掷次数 n</span><b id="norm-n">8</b></div><div><span>中心概率 P(X = n/2)</span><b id="norm-center">—</b></div><div><span>正态曲线峰值</span><b id="norm-peak">—</b></div><div><span>平均数 / 标准差</span><b id="norm-ms">—</b></div></div>' +
+        '<p class="hist-bound-line" id="norm-formula"></p></aside>' +
+    '</div>' +
+    '<div class="hist-result-band" aria-live="polite"><span class="hist-result-label">现在怎样</span><strong id="norm-result-main"></strong><span class="hist-result-note" id="norm-result-note"></span></div>' +
+    '<div class="hist-explain" id="lab-explain"></div>' +
+    '<p class="hist-lab-footnote">说明：曲线是正态分布 N(n/2, n/4) 的密度函数，柱形是二项分布概率 C(n,k)/2ⁿ；两者一个是连续曲线、一个是离散概率，比较的是形状。真实硬币可能有偏差，这里取理想等可能。</p>';
+}
+function renderNormalLab() {
+  if (!el('norm-scene')) return;
+  var n = state.normal.n;
+  var left = 26, right = 14, top = 22, bottom = 34, plotW = 380, plotH = 200;
+  var step = plotW / (n + 1), baseY = top + plotH;
+  var center = normPmf(n, n / 2), peak = normPdf(n, n / 2);
+  var maxY = Math.max(center, peak);
+  function X(k) { return left + (k + 0.5) * step; }
+  var parts = [];
+  parts.push('<line x1="' + left + '" y1="' + baseY + '" x2="' + (left + plotW) + '" y2="' + baseY + '" class="norm-axis"/>');
+  for (var k = 0; k <= n; k++) {
+    var p = normPmf(n, k), h = p / maxY * plotH;
+    var bw = Math.max(2, step * 0.76);
+    parts.push('<rect x="' + (X(k) - bw / 2).toFixed(1) + '" y="' + (baseY - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" class="norm-bar"/>');
+  }
+  var d = [];
+  for (var s = 0; s <= 160; s++) {
+    var t = -0.5 + (n + 1) * s / 160;
+    var yv = normPdf(n, t);
+    d.push((s ? 'L' : 'M') + X(t).toFixed(1) + ' ' + (baseY - yv / maxY * plotH).toFixed(1));
+  }
+  parts.push('<path d="' + d.join(' ') + '" class="norm-curve"/>');
+  if (n <= 16) {
+    for (var k2 = 0; k2 <= n; k2++) {
+      if (n <= 8 || k2 % 2 === 0) parts.push('<text x="' + X(k2).toFixed(1) + '" y="' + (baseY + 16) + '" text-anchor="middle" class="norm-tick">' + k2 + '</text>');
+    }
+  } else {
+    [0, n / 4, n / 2, 3 * n / 4, n].forEach(function (k3) {
+      parts.push('<text x="' + X(k3).toFixed(1) + '" y="' + (baseY + 16) + '" text-anchor="middle" class="norm-tick">' + k3 + '</text>');
+    });
+  }
+  el('norm-scene').innerHTML = parts.join('');
+  var mu = n / 2, sd = Math.sqrt(n) / 2;
+  el('norm-n').textContent = String(n);
+  el('norm-center').textContent = fmt4(center);
+  el('norm-peak').textContent = fmt4(peak);
+  el('norm-ms').textContent = fmt4(mu) + ' / ' + fmt4(sd);
+  el('norm-formula').textContent = 'P(X = ' + mu + ') = C(' + n + ',' + mu + ')/2^' + n + ' = ' + fmt4(center);
+  el('norm-chart-title').textContent = 'n = ' + n + ' 的二项分布';
+  el('norm-note').textContent = n <= 8 ? 'n 还小，柱子高低错落，中央一根最突出。' : 'n 变大后，柱子排成中间高、两边低的钟形，与曲线几乎重合。';
+  el('norm-result-main').textContent = 'n = ' + n + '：中心概率 ' + fmt4(center) + '，曲线峰值 ' + fmt4(peak);
+  el('norm-result-note').textContent = '平均数 ' + mu + '，标准差 ' + fmt4(sd) + '；' + (n <= 8 ? 'n 越大，柱形越接近钟形曲线。' : '两者已非常接近：离散的柱形正在收敛到连续的正态曲线。');
+  el('norm-svg-desc').textContent = '抛 ' + n + ' 次硬币，正面次数服从二项分布，中心概率 ' + fmt4(center) + '，与正态曲线峰值 ' + fmt4(peak) + ' 比较。';
+  document.querySelectorAll('#norm-steps [data-nn]').forEach(function (b) {
+    var on = +b.getAttribute('data-nn') === n;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function initNormalControls() {
+  el('norm-steps').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nn]');
+    if (!b) return;
+    state.normal.n = +b.getAttribute('data-nn');
+    renderNormalLab();
+  });
+  renderNormalLab();
+}
+
+/* ---------- 实验十五：兔子递推 ---------- */
+var FIB = [0, 1, 1];
+for (var fibInit = 3; fibInit <= 12; fibInit++) FIB[fibInit] = FIB[fibInit - 1] + FIB[fibInit - 2];
+function fibLabHtml() {
+  return '<div class="hist-label-row"><span class="hist-prov is-adapt">情境改编</span><span>现代互动实验 · 按月递推兔子对数，观察相邻两项之比趋向黄金比</span></div>' +
+    '<div class="hist-sec-head"><div><span class="hist-kicker">前两个数，决定后一个数</span><h2 id="lab-title">发现现场：按月数兔子，看比值靠岸</h2></div><p>拖动月份滑块：每个月兔子对数等于前两个月之和。盯住右上角的比值，它会在 1.618 附近越摆越小。</p></div>' +
+    '<div class="hist-controls fib-controls">' +
+      '<label class="hist-slider-row" for="fib-range">月份 <b id="fib-n-val">第 8 个月</b></label><input id="fib-range" type="range" min="1" max="12" step="1" value="8">' +
+    '</div>' +
+    '<div class="hist-lab-grid fib-layout">' +
+      '<article class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">每月兔子对数</span><h3 id="fib-chart-title">第 8 个月：21 对</h3></div><span class="hist-method-tag">递推</span></header>' +
+        '<div class="fib-svg-box"><svg id="fib-svg" viewBox="0 0 420 240" role="img" aria-labelledby="fib-svg-title fib-svg-desc"><title id="fib-svg-title">兔子对数逐月增长</title><desc id="fib-svg-desc"></desc><g id="fib-scene"></g></svg></div>' +
+        '<p class="hist-stage-caption" id="fib-note"></p></article>' +
+      '<aside class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">读数</span><h3 id="fib-pairs">21 对</h3></div><span class="hist-method-tag">黄金比</span></header>' +
+        '<div class="hist-readout fib-readout"><div><span>月份 n</span><b id="fib-n">8</b></div><div><span>这个月的兔子对数 Fₙ</span><b id="fib-fn">21</b></div><div><span>相邻两项之比 Fₙ ÷ Fₙ₋₁</span><b id="fib-ratio">—</b></div></div>' +
+        '<p class="hist-bound-line" id="fib-formula"></p>' +
+        '<p class="hist-stage-caption" id="fib-goal">黄金比 (1+√5)/2 ≈ 1.6180</p></aside>' +
+    '</div>' +
+    '<div class="hist-result-band" aria-live="polite"><span class="hist-result-label">现在怎样</span><strong id="fib-result-main"></strong><span class="hist-result-note" id="fib-result-note"></span></div>' +
+    '<div class="hist-explain" id="lab-explain"></div>' +
+    '<p class="hist-lab-footnote">说明：兔子模型假设每对兔子每月生一对、小兔一个月后成年，是理想化假设；F₁=F₂=1，第 12 个月为 144 对。黄金比是数列相邻项之比的极限，植物中的斐波那契数只是常见观察，不是普遍定律。</p>';
+}
+function renderFibLab() {
+  if (!el('fib-scene')) return;
+  var n = state.fibonacci.n, fn = FIB[n];
+  var left = 26, right = 14, top = 26, bottom = 28, plotW = 380, plotH = 172;
+  var pitch = plotW / 12, baseY = top + plotH;
+  var parts = ['<line x1="' + left + '" y1="' + baseY + '" x2="' + (left + plotW) + '" y2="' + baseY + '" class="fib-axis"/>'];
+  for (var i = 1; i <= n; i++) {
+    var h = FIB[i] / fn * plotH, bw = pitch - 9;
+    var x = left + (i - 1) * pitch + 4.5;
+    parts.push('<rect x="' + x.toFixed(1) + '" y="' + (baseY - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" class="fib-bar' + (i === n ? ' is-on' : '') + '"/>');
+    parts.push('<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (baseY + 15) + '" text-anchor="middle" class="fib-tick">' + i + '</text>');
+    if (n <= 8 || i === n || i % 2 === 0) parts.push('<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (baseY - h - 4).toFixed(1) + '" text-anchor="middle" class="fib-val">' + FIB[i] + '</text>');
+  }
+  el('fib-scene').innerHTML = parts.join('');
+  var ratio = n >= 3 ? FIB[n] / FIB[n - 1] : null;
+  el('fib-n').textContent = String(n);
+  el('fib-fn').textContent = String(fn);
+  el('fib-pairs').textContent = fn + ' 对';
+  el('fib-ratio').textContent = ratio === null ? '—' : fmt4(ratio);
+  el('fib-n-val').textContent = '第 ' + n + ' 个月';
+  el('fib-range').value = String(n);
+  el('fib-chart-title').textContent = '第 ' + n + ' 个月：' + fn + ' 对';
+  el('fib-formula').textContent = n >= 3
+    ? 'F' + n + ' = F' + (n - 1) + ' + F' + (n - 2) + '：' + FIB[n - 1] + ' + ' + FIB[n - 2] + ' = ' + fn
+    : 'F₁ = 1，F₂ = 1（初值）';
+  el('fib-note').textContent = n >= 3
+    ? '这个月 = 上个月 + 这个月新生的；新生的对数正好等于两个月前的兔子对数。'
+    : '开始的 1 对兔子要先长大，所以前两个月都是 1 对。';
+  el('fib-result-main').textContent = '第 ' + n + ' 个月：' + fn + ' 对兔子';
+  el('fib-result-note').textContent = ratio === null
+    ? '只有 1 对，相邻两项之比还算不出来。'
+    : '相邻两项之比 ' + fn + ' ÷ ' + FIB[n - 1] + ' ≈ ' + fmt4(ratio) + '，' + (n >= 8 ? '已经非常接近 1.6180。' : '正在向 1.6180 靠近。');
+  el('fib-svg-desc').textContent = '从第 1 个月到第 ' + n + ' 个月，兔子对数依次为 ' + FIB.slice(1, n + 1).join('、') + '；第 ' + n + ' 个月为 ' + fn + ' 对。';
+  document.querySelectorAll('#fib-range').forEach(function (r) { r.value = String(n); });
+}
+function initFibControls() {
+  el('fib-range').addEventListener('input', function (e) {
+    state.fibonacci.n = Math.max(1, Math.min(12, +e.target.value));
+    renderFibLab();
+  });
+  renderFibLab();
+}
+
+/* ---------- 实验十六：拉一拉椭圆的弦 ---------- */
+function ellMetrics(mode, e) {
+  var a = 1, c = e;
+  var b = mode === 'ellipse' ? Math.sqrt(Math.max(0, 1 - e * e)) : Math.sqrt(Math.max(0, e * e - 1));
+  return { a: a, c: c, b: b };
+}
+function ellipseLabHtml() {
+  return '<div class="hist-label-row"><span class="hist-prov is-adapt">情境改编</span><span>现代互动实验 · 用直角坐标与离心率 e 画椭圆与双曲线</span></div>' +
+    '<div class="hist-sec-head"><div><span class="hist-kicker">到两个焦点的距离</span><h2 id="lab-title">发现现场：拉一拉椭圆的弦</h2></div><p>拖动离心率 e：e 越小椭圆越像圆；切到双曲线看看 e 超过 1 之后，距离之和怎样变成距离之差。</p></div>' +
+    '<div class="ell-modes" id="ell-modes" role="group" aria-label="选择曲线"><button type="button" data-emode="ellipse" class="is-on">椭圆 0 ≤ e < 1</button><button type="button" data-emode="hyperbola">双曲线 e > 1</button></div>' +
+    '<div class="hist-controls ell-controls">' +
+      '<label class="hist-slider-row" for="ell-e">离心率 e <b id="ell-e-val">0.60</b></label><input id="ell-e" type="range" min="0" max="0.9" step="0.05" value="0.6">' +
+    '</div>' +
+    '<div class="hist-lab-grid ell-layout">' +
+      '<article class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">a = 1 的圆锥曲线</span><h3 id="ell-chart-title">e = 0.60 的椭圆</h3></div><span class="hist-method-tag" id="ell-tag">椭圆</span></header>' +
+        '<div class="ell-svg-box"><svg id="ell-svg" viewBox="0 0 420 320" role="img" aria-labelledby="ell-svg-title ell-svg-desc"><title id="ell-svg-title">椭圆、焦点与到焦点的距离</title><desc id="ell-svg-desc"></desc><g id="ell-scene"></g></svg></div>' +
+        '<p class="hist-stage-caption" id="ell-note"></p></article>' +
+      '<aside class="hist-stage-card"><header class="hist-stage-head"><div><span class="hist-stage-civ">读数</span><h3 id="ell-comb">2.000</h3></div><span class="hist-method-tag" id="ell-comb-label">PF₁ + PF₂</span></header>' +
+        '<div class="hist-readout ell-readout"><div><span>到左焦点 F₁ 的距离</span><b id="ell-pf1">—</b></div><div><span>到右焦点 F₂ 的距离</span><b id="ell-pf2">—</b></div><div><span>离心率 e = c / a</span><b id="ell-ecc">—</b></div><div><span>半焦距 c / 半短轴 b</span><b id="ell-cb">—</b></div></div>' +
+        '<p class="hist-bound-line" id="ell-formula"></p></aside>' +
+    '</div>' +
+    '<div class="hist-result-band" aria-live="polite"><span class="hist-result-label">现在怎样</span><strong id="ell-result-main"></strong><span class="hist-result-note" id="ell-result-note"></span></div>' +
+    '<div class="hist-explain" id="lab-explain"></div>' +
+    '<p class="hist-lab-footnote">说明：本实验把 a 固定为 1，用直角坐标与离心率画图，是今天的表示方式；阿波罗尼奥斯《圆锥曲线论》用纯几何讨论圆锥截口，开普勒 1609 年从观测数据得到火星的椭圆轨道。</p>';
+}
+function renderEllipseLab() {
+  if (!el('ell-scene')) return;
+  var mode = state.ellipse.mode, e = state.ellipse.e;
+  var m = ellMetrics(mode, e), a = m.a, c = m.c, b = m.b;
+  var ox = 210, oy = 160, S = 76;
+  function X(x) { return ox + x * S; }
+  function Y(y) { return oy - y * S; }
+  var parts = [];
+  for (var gx = -2; gx <= 2; gx++) parts.push('<line x1="' + X(gx) + '" y1="' + (oy - 1.8 * S) + '" x2="' + X(gx) + '" y2="' + (oy + 1.8 * S) + '" class="ell-grid"/>');
+  for (var gy = -1; gy <= 1; gy++) parts.push('<line x1="' + (ox - 2.6 * S) + '" y1="' + Y(gy) + '" x2="' + (ox + 2.6 * S) + '" y2="' + Y(gy) + '" class="ell-grid"/>');
+  parts.push('<line x1="' + (ox - 2.6 * S) + '" y1="' + oy + '" x2="' + (ox + 2.6 * S) + '" y2="' + oy + '" class="ell-axis"/>');
+  parts.push('<line x1="' + ox + '" y1="' + Y(1.8) + '" x2="' + ox + '" y2="' + Y(-1.8) + '" class="ell-axis"/>');
+  var pxu, pyu;
+  if (mode === 'ellipse') {
+    parts.push('<ellipse cx="' + ox + '" cy="' + oy + '" rx="' + (a * S).toFixed(1) + '" ry="' + (b * S).toFixed(1) + '" class="ell-curve"/>');
+    var th = Math.PI / 3;
+    pxu = a * Math.cos(th); pyu = b * Math.sin(th);
+  } else {
+    var T = Math.asinh(1.8 / b);
+    [-1, 1].forEach(function (sgn) {
+      var d = [];
+      for (var i = 0; i <= 80; i++) {
+        var t = -T + 2 * T * i / 80;
+        d.push((i ? 'L' : 'M') + X(sgn * Math.cosh(t)).toFixed(1) + ' ' + Y(b * Math.sinh(t)).toFixed(1));
+      }
+      parts.push('<path d="' + d.join(' ') + '" class="ell-curve"/>');
+    });
+    pxu = Math.cosh(0.5); pyu = b * Math.sinh(0.5);
+  }
+  var fx1 = X(-c), fx2 = X(c), fpx = X(pxu), fpy = Y(pyu);
+  parts.push('<line x1="' + fpx.toFixed(1) + '" y1="' + fpy.toFixed(1) + '" x2="' + fx1.toFixed(1) + '" y2="' + oy + '" class="ell-pf-line"/>');
+  parts.push('<line x1="' + fpx.toFixed(1) + '" y1="' + fpy.toFixed(1) + '" x2="' + fx2.toFixed(1) + '" y2="' + oy + '" class="ell-pf-line is-two"/>');
+  parts.push('<circle cx="' + fx1.toFixed(1) + '" cy="' + oy + '" r="4.5" class="ell-focus"/>');
+  parts.push('<circle cx="' + fx2.toFixed(1) + '" cy="' + oy + '" r="4.5" class="ell-focus"/>');
+  parts.push('<text x="' + fx1.toFixed(1) + '" y="' + (oy + 20) + '" text-anchor="middle" class="ell-label">F₁</text>');
+  parts.push('<text x="' + fx2.toFixed(1) + '" y="' + (oy + 20) + '" text-anchor="middle" class="ell-label">F₂</text>');
+  parts.push('<circle cx="' + fpx.toFixed(1) + '" cy="' + fpy.toFixed(1) + '" r="5.5" class="ell-point"/>');
+  parts.push('<text x="' + (fpx + 8).toFixed(1) + '" y="' + (fpy - 8).toFixed(1) + '" class="ell-label is-point">P</text>');
+  el('ell-scene').innerHTML = parts.join('');
+  var pf1 = Math.hypot(pxu + c, pyu), pf2 = Math.hypot(pxu - c, pyu);
+  var comb = mode === 'ellipse' ? pf1 + pf2 : Math.abs(pf1 - pf2);
+  el('ell-pf1').textContent = pf1.toFixed(3);
+  el('ell-pf2').textContent = pf2.toFixed(3);
+  el('ell-comb').textContent = comb.toFixed(3);
+  el('ell-comb-label').textContent = mode === 'ellipse' ? 'PF₁ + PF₂' : 'PF₁ − PF₂';
+  el('ell-ecc').textContent = e.toFixed(2);
+  el('ell-e-val').textContent = e.toFixed(2);
+  el('ell-cb').textContent = c.toFixed(2) + ' / ' + b.toFixed(3);
+  el('ell-tag').textContent = mode === 'ellipse' ? '椭圆' : '双曲线';
+  el('ell-chart-title').textContent = 'e = ' + e.toFixed(2) + ' 的' + (mode === 'ellipse' ? '椭圆' : '双曲线');
+  el('ell-formula').textContent = mode === 'ellipse'
+    ? 'a² = b² + c²：1² = ' + b.toFixed(3) + '² + ' + c.toFixed(2) + '²'
+    : 'c² = a² + b²：' + c.toFixed(2) + '² = 1² + ' + b.toFixed(3) + '²';
+  el('ell-note').textContent = mode === 'ellipse'
+    ? (e === 0 ? 'e = 0：两个焦点重合在中心，椭圆变成了圆。' : 'P 在椭圆上移动时，到两焦点的距离之和始终是 2a = 2；e 越接近 1，椭圆越扁。')
+    : 'P 在双曲线右支上：到两焦点的距离之差始终是 2a = 2；e 越大，两支张口越宽。';
+  el('ell-result-main').textContent = mode === 'ellipse'
+    ? 'e = ' + e.toFixed(2) + '：椭圆，PF₁ + PF₂ = ' + comb.toFixed(3)
+    : 'e = ' + e.toFixed(2) + '：双曲线，PF₁ − PF₂ = ' + comb.toFixed(3);
+  el('ell-result-note').textContent = mode === 'ellipse'
+    ? (e === 0 ? 'e = 0 时两焦点重合，椭圆退化为圆；e 越接近 1，焦点离中心越远，椭圆越扁。' : '离心率 e = c/a 决定椭圆的扁平程度；无论 P 在哪里，距离之和恒等于 2a。')
+    : 'e > 1 时，截口从椭圆变成双曲线；到两焦点的距离之差恒等于 2a。';
+  el('ell-svg-desc').textContent = mode === 'ellipse'
+    ? '离心率 e 等于 ' + e.toFixed(2) + ' 的椭圆，两焦点为 F₁、F₂，点 P 到两焦点的距离之和为 ' + comb.toFixed(3) + '。'
+    : '离心率 e 等于 ' + e.toFixed(2) + ' 的双曲线，P 到两焦点距离之差为 ' + comb.toFixed(3) + '。';
+  var slider = el('ell-e');
+  slider.min = mode === 'ellipse' ? '0' : '1.1';
+  slider.max = mode === 'ellipse' ? '0.9' : '1.6';
+  slider.step = '0.05';
+  slider.value = String(e);
+  document.querySelectorAll('#ell-modes [data-emode]').forEach(function (btn) {
+    var on = btn.getAttribute('data-emode') === mode;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function initEllipseControls() {
+  el('ell-modes').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-emode]');
+    if (!btn) return;
+    var mode = btn.getAttribute('data-emode');
+    state.ellipse.mode = mode;
+    state.ellipse.e = mode === 'ellipse' ? 0.6 : 1.3;
+    renderEllipseLab();
+  });
+  el('ell-e').addEventListener('input', function (ev) {
+    var v = +ev.target.value;
+    if (state.ellipse.mode === 'ellipse') v = Math.max(0, Math.min(0.9, v));
+    else v = Math.max(1.1, Math.min(1.6, v));
+    state.ellipse.e = v;
+    renderEllipseLab();
+  });
+  renderEllipseLab();
+}
+
 /* ---------- 实验室调度 ---------- */
 function renderLabSection() {
   var root = el('lab-root');
@@ -1574,6 +2189,12 @@ function renderLabSection() {
   else if (STORY.id === 'algebra') body = algebraLabHtml();
   else if (STORY.id === 'sphere') body = sphereLabHtml();
   else if (STORY.id === 'coords') body = coordsLabHtml();
+  else if (STORY.id === 'primes') body = primesLabHtml();
+  else if (STORY.id === 'logarithm') body = logLabHtml();
+  else if (STORY.id === 'complex') body = complexLabHtml();
+  else if (STORY.id === 'normal') body = normalLabHtml();
+  else if (STORY.id === 'fibonacci') body = fibLabHtml();
+  else if (STORY.id === 'ellipse') body = ellipseLabHtml();
   root.innerHTML = body + '<div class="hist-related" id="related-nodes"></div>';
   if (STORY.id === 'circle') { initCircleControls(); renderCircleLab(); }
   else if (STORY.id === 'island') { initIslandControls(); renderIslandLab(); }
@@ -1585,6 +2206,12 @@ function renderLabSection() {
   else if (STORY.id === 'algebra') initAlgebraControls();
   else if (STORY.id === 'sphere') initSphereControls();
   else if (STORY.id === 'coords') initCoordsControls();
+  else if (STORY.id === 'primes') initPrimesControls();
+  else if (STORY.id === 'logarithm') initLogControls();
+  else if (STORY.id === 'complex') initComplexControls();
+  else if (STORY.id === 'normal') initNormalControls();
+  else if (STORY.id === 'fibonacci') initFibControls();
+  else if (STORY.id === 'ellipse') initEllipseControls();
   renderRelated();
   renderLabExplain();
 }

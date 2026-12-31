@@ -35,7 +35,7 @@ patch/
   hub_app.js        中枢逻辑（搜索 / 7 轴 / 掌握度 / 资源附录，__K12__ / __CORPUS__ / __AUX__ / __RES__ 占位）
   history_shell.html 数学文明史骨架模板（__STYLE__ / __APP__ 占位）
   history_style.css  数学文明史「发现手稿」视觉（独立暖纸 token，不继承宿主站样式）
-  history_app.js    数学文明史运行时（分段阅读 / 十套互动发现现场 / 人物小传 / 出处 / 本地遇见记录）
+  history_app.js    数学文明史运行时（分段阅读 / 十六套互动发现现场 / 人物小传 / 出处 / 本地遇见记录）
 build/
   extract.py        从成品包抽取纯数据 → build/data/*.json（含骨架校验）
   strip_v4.py       把成品包还原成纯净基线：剥掉自带融合层，保留知识内容
@@ -53,7 +53,7 @@ build/
     quickref.json      速查抽屉数据：435 行公式 + 205 条术语（gen_quickref.py 生成）
     mif.json           Math is Fun 逐篇链接（小学 68 / 初中 77）
     resources.json     资源附录 4 张卡
-    history.json       数学文明史数据：四类来源标记、22 位人物、10 个旗舰故事（每则含三学段正文、时间轴、教学相遇点 hooks 与互动实验讲解）、49 条出处；第 06 则含 24 个月逐月 mortality 底表
+    history.json       数学文明史数据：四类来源标记、33 位人物、16 个旗舰故事（每则含三学段正文、时间轴、教学相遇点 hooks 与互动实验讲解）、79 条出处；第 06 则含 24 个月逐月 mortality 底表
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
   index.html       中枢
@@ -225,11 +225,11 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2533.4 KB | 3306.0 KB | +772.7 KB |
-| junior.html | 2041.2 KB | 2815.9 KB | +774.6 KB |
-| senior.html | 3210.1 KB | 3971.5 KB | +761.4 KB |
-| index.html | — | 821.2 KB | — |
-| history.html | — | 310.8 KB | — |
+| primary.html | 2533.4 KB | 3309.6 KB | +776.2 KB |
+| junior.html | 2041.2 KB | 2819.4 KB | +778.2 KB |
+| senior.html | 3210.1 KB | 3975.0 KB | +765.0 KB |
+| index.html | — | 872.5 KB | — |
+| history.html | — | 431.1 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 196 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.6 KB，四份产物各内嵌一份。
 
@@ -243,7 +243,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
 | 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.8 KB | 270 KB |
 | 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 432.6 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 775.3 KB | 780 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 826.7 KB | 890 KB |
 
 中枢内联脚本含 K12 165.9 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.8 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.8 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 
@@ -251,12 +251,12 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 页面 | 实测 | 上限 |
 |---|---|---|
-| primary.html | 3306.0 KB | 3500 KB |
-| junior.html | 2815.9 KB | 2950 KB |
-| senior.html | 3971.5 KB | 4200 KB |
-| index.html | 821.2 KB | 860 KB |
-| history.html | 310.8 KB | 360 KB |
-| showcase.html | 31.8 KB | 32 KB |
+| primary.html | 3309.6 KB | 3500 KB |
+| junior.html | 2819.4 KB | 2950 KB |
+| senior.html | 3975.0 KB | 4200 KB |
+| index.html | 872.5 KB | 930 KB |
+| history.html | 431.1 KB | 520 KB |
+| showcase.html | 35.2 KB | 38 KB |
 <!-- AUTO:sizes:end -->
 
 ## 对外事实登记（复述点清单）

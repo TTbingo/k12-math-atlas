@@ -882,3 +882,143 @@ button { font-family: var(--sans); }
   .coord-modes button { flex: 1 1 100px; min-height: 40px; }
   #coord-x, #coord-y { height: 34px; }
 }
+
+/* ---------- 发现现场：把合数一个个筛掉 ---------- */
+.pr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.pr-controls .pr-steps { margin-right: auto; }
+.pr-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 34px; height: 32px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--mut);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 800;
+}
+.pr-chip.is-done { background: var(--soft); color: var(--sub); text-decoration: line-through; }
+.pr-chip.is-now { border-color: var(--cinnabar); color: var(--cinnabar); background: var(--cinnabar-soft); }
+.pr-layout { margin-top: 14px; }
+.pr-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin-top: 10px; }
+.pr-cell {
+  display: flex; align-items: center; justify-content: center; height: 28px; border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; font-weight: 700; color: var(--sub); background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.pr-cell.is-prime { color: var(--indigo); background: var(--indigo-soft); }
+.pr-cell.is-gone { color: var(--mut); background: transparent; text-decoration: line-through; opacity: .45; font-weight: 500; }
+.pr-cell.is-pivot { outline: 2px solid var(--cinnabar); color: var(--cinnabar); background: var(--cinnabar-soft); opacity: 1; }
+.pr-euclid { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--soft); border: 1px dashed var(--line); }
+.pr-euclid p { margin: 4px 0 0; color: var(--sub); font-size: 12px; line-height: 1.7; }
+.pr-euclid strong { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (max-width: 900px) { .pr-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .pr-grid { gap: 2px; }
+  .pr-cell { height: 26px; font-size: 10.5px; border-radius: 5px; }
+  .pr-controls .hist-btn { flex: 1 1 40%; }
+}
+
+/* ---------- 发现现场：对数尺 ---------- */
+.log-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.log-hint { color: var(--mut); font-size: 11.5px; margin-left: auto; }
+.log-layout { margin-top: 14px; }
+.log-svg-box { margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.log-svg-box svg { display: block; width: 100%; height: auto; }
+.log-axis { stroke: var(--ink); stroke-width: 1.4; opacity: .7; }
+.log-tick { stroke: var(--ink); stroke-width: 1.2; opacity: .55; }
+.log-tick-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: var(--mut); }
+.log-seg.is-a { fill: color-mix(in srgb, var(--cinnabar) 42%, var(--card)); }
+.log-seg.is-b { fill: color-mix(in srgb, var(--indigo) 40%, var(--card)); }
+.log-seg-label, .log-end-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 800; }
+.log-seg-label { fill: var(--sub); }
+.log-end-label { fill: var(--ink); }
+.log-end { fill: var(--indigo); stroke: var(--card); stroke-width: 2; }
+.log-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .log-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .log-readout { grid-template-columns: 1fr; }
+  .log-hint { margin-left: 0; flex: 1 1 100%; }
+}
+
+/* ---------- 发现现场：复平面上的共轭立方根 ---------- */
+.cx-steps { margin-top: 12px; }
+.cx-layout { margin-top: 14px; }
+.cx-svg-box { margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.cx-svg-box svg { display: block; width: 100%; height: auto; }
+.cx-grid { stroke: var(--line); stroke-width: 1; opacity: .5; }
+.cx-axis { stroke: var(--ink); stroke-width: 1.4; opacity: .7; }
+.cx-axis-label { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 13px; fill: var(--sub); }
+.cx-origin { font-size: 11px; fill: var(--mut); font-weight: 700; }
+.cx-ray { stroke: var(--indigo); stroke-width: 1.3; opacity: .28; }
+.cx-ray.is-conj { stroke: var(--cinnabar); }
+.cx-ray.is-on { opacity: .85; stroke-width: 2; }
+.cx-point { fill: var(--indigo); opacity: .35; }
+.cx-point.is-conj { fill: var(--cinnabar); }
+.cx-point.is-on { opacity: 1; stroke: var(--card); stroke-width: 2; }
+.cx-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 800; fill: var(--indigo); }
+.cx-label.is-conj { fill: var(--cinnabar); }
+.cx-sum-dot { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.cx-sum-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 800; fill: var(--ink); }
+.cx-readout { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .cx-layout { grid-template-columns: 1fr; } }
+
+/* ---------- 发现现场：把硬币抛成一曲线 ---------- */
+.norm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.norm-legend { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--mut); font-size: 11.5px; }
+.norm-key { display: inline-block; width: 12px; height: 10px; border-radius: 2px; }
+.norm-key.is-bar { background: color-mix(in srgb, var(--indigo) 40%, var(--card)); }
+.norm-key.is-curve { background: var(--cinnabar); height: 2px; width: 16px; border-radius: 1px; }
+.norm-layout { margin-top: 14px; }
+.norm-svg-box { margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.norm-svg-box svg { display: block; width: 100%; height: auto; }
+.norm-axis { stroke: var(--ink); stroke-width: 1.3; opacity: .7; }
+.norm-bar { fill: color-mix(in srgb, var(--indigo) 36%, var(--card)); stroke: var(--card); stroke-width: .5; }
+.norm-curve { fill: none; stroke: var(--cinnabar); stroke-width: 2.2; stroke-linejoin: round; }
+.norm-tick { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; fill: var(--mut); }
+.norm-readout { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .norm-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .norm-legend { margin-left: 0; flex: 1 1 100%; } }
+
+/* ---------- 发现现场：按月数兔子 ---------- */
+.fib-controls { display: grid; gap: 4px; }
+#fib-range { width: 100%; height: 30px; margin: 0; accent-color: var(--cinnabar); cursor: pointer; }
+.fib-layout { margin-top: 14px; }
+.fib-svg-box { margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.fib-svg-box svg { display: block; width: 100%; height: auto; }
+.fib-axis { stroke: var(--ink); stroke-width: 1.3; opacity: .7; }
+.fib-bar { fill: color-mix(in srgb, var(--indigo) 34%, var(--card)); }
+.fib-bar.is-on { fill: color-mix(in srgb, var(--cinnabar) 55%, var(--card)); }
+.fib-tick { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; fill: var(--mut); }
+.fib-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; fill: var(--sub); font-weight: 700; }
+.fib-readout { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .fib-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { #fib-range { height: 34px; } }
+
+/* ---------- 发现现场：拉一拉椭圆的弦 ---------- */
+.ell-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ell-modes button {
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--sub);
+  font-size: 12px; font-weight: 700;
+}
+.ell-modes button:hover { border-color: var(--indigo); color: var(--indigo); }
+.ell-modes button.is-on { background: var(--indigo); border-color: var(--indigo); color: #FFF9EF; }
+.ell-modes button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.ell-controls { display: grid; gap: 4px; }
+#ell-e { width: 100%; height: 30px; margin: 0; accent-color: var(--cinnabar); cursor: pointer; }
+.ell-layout { margin-top: 14px; }
+.ell-svg-box { margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ell-svg-box svg { display: block; width: 100%; height: auto; }
+.ell-grid { stroke: var(--line); stroke-width: 1; opacity: .5; }
+.ell-axis { stroke: var(--ink); stroke-width: 1.3; opacity: .65; }
+.ell-curve { fill: none; stroke: var(--indigo); stroke-width: 2.4; }
+.ell-pf-line { stroke: var(--cinnabar); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.ell-pf-line.is-two { stroke: var(--indigo); }
+.ell-focus { fill: var(--ink); }
+.ell-point { fill: var(--cinnabar); stroke: var(--card); stroke-width: 2; }
+.ell-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 800; fill: var(--sub); }
+.ell-label.is-point { fill: var(--cinnabar); }
+.ell-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .ell-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .ell-readout { grid-template-columns: 1fr; }
+  .ell-modes button { flex: 1 1 100px; min-height: 40px; }
+  #ell-e { height: 34px; }
+}

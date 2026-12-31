@@ -1,9 +1,9 @@
 {
-  "gen_sha256": "711314fe708f0de39a022a92b18f3228ac8d8bea1102676b5c007deab5d4347b",
+  "gen_sha256": "bc0747322e1890c0cf4f0b97dd21a7268c6760b58089371584c7ffd4293fc663",
   "png": {
     "capabilities.png": "6f1a660de6e419decc4a22694b1eb24572aaf0489ac3540636ef8860e6b97c19",
     "hero.png": "0dc3667d2939b31f2b8108a852770f3467b7e8f3a911ccbce12ed89468d6f0fc",
-    "numbers.png": "f67b18cd85323269520a6b3982a8c9aec2def3db9645f107494ed13bc085ec87",
+    "numbers.png": "6753c37b414fec3aa48f3294a4cfe8a43dfc79ad7e4f8a14fdcedab1e5654695",
     "structure-mobile.png": "b6051b136679e3cf1d58fbd04c42fa93a524b2a54635d04c213e6b9ce4d0518f",
     "structure.png": "11998fe2b09eff14861e51cc68d5402be0f8701c68ddf22a7ec1286ee7468dd3"
   }

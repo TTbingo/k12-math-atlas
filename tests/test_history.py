@@ -19,12 +19,13 @@ class HistoryData(unittest.TestCase):
         self.assertEqual(history['stories'][0]['id'], 'circle')
         self.assertEqual({s['id'] for s in history['stories']},
                          {'circle', 'island', 'triangle', 'prize', 'tangent', 'nightingale',
-                          'zero', 'algebra', 'sphere', 'coords'})
-        self.assertEqual(len(history['people']), 22)
-        self.assertEqual(len(history['sources']), 49)
+                          'zero', 'algebra', 'sphere', 'coords',
+                          'primes', 'logarithm', 'complex', 'normal', 'fibonacci', 'ellipse'})
+        self.assertEqual(len(history['people']), 33)
+        self.assertEqual(len(history['sources']), 79)
         self.assertEqual(len([s for s in history['stories'] if s.get('data')]), 1)
-        self.assertEqual(len([s for s in history['stories'] if s.get('hooks')]), 10)
-        self.assertEqual(sum(len(s['hooks']) for s in history['stories']), 22)
+        self.assertEqual(len([s for s in history['stories'] if s.get('hooks')]), 16)
+        self.assertEqual(sum(len(s['hooks']) for s in history['stories']), 33)
         self.assertEqual({p['id'] for p in history['people']} & {
             'johann-heinrich-lambert', 'euclid', 'jacob-bernoulli', 'rene-descartes'},
             {'johann-heinrich-lambert', 'euclid', 'jacob-bernoulli', 'rene-descartes'})
@@ -59,6 +60,26 @@ class HistoryData(unittest.TestCase):
         self.assertLess(sw.index('1635 年'), sw.index('1906 年'))
         cw2 = [t['when'] for t in by_id['coords']['timeline']]
         self.assertLess(cw2.index('1637 年'), cw2.index('1748 年'))
+        # C11–C16 六则：时间轴必须按年代升序
+        for sid in ('primes', 'logarithm', 'complex', 'normal', 'fibonacci', 'ellipse'):
+            self.assertEqual(set(by_id[sid]['grades']), {'p', 'j', 's'}, sid)
+        ptw = [t['when'] for t in by_id['primes']['timeline']]
+        self.assertLess(ptw.index('约公元前 300 年'), ptw.index('1896 年'))
+        lgw = [t['when'] for t in by_id['logarithm']['timeline']]
+        self.assertLess(lgw.index('1614 年'), lgw.index('1624 年'))
+        self.assertLess(lgw.index('1624 年'), lgw.index('1748 年'))
+        cxw = [t['when'] for t in by_id['complex']['timeline']]
+        self.assertLess(cxw.index('1545 年'), cxw.index('1572 年'))
+        self.assertLess(cxw.index('1572 年'), cxw.index('1777 年'))
+        self.assertLess(cxw.index('1777 年'), cxw.index('1831 年'))
+        nmw = [t['when'] for t in by_id['normal']['timeline']]
+        self.assertLess(nmw.index('1718 年'), nmw.index('1809 年'))
+        self.assertLess(nmw.index('1809 年'), nmw.index('1870 年代'))
+        fbw = [t['when'] for t in by_id['fibonacci']['timeline']]
+        self.assertLess(fbw.index('约公元前 300 年'), fbw.index('1202 年'))
+        elw = [t['when'] for t in by_id['ellipse']['timeline']]
+        self.assertLess(elw.index('约公元前 200 年'), elw.index('1609 年'))
+        self.assertLess(elw.index('1609 年'), elw.index('1687 年'))
 
         # 教学相遇点由 history.json 的 story.hooks 数据驱动，运行时不再硬编码
         hooks = build.history_hooks(history)
@@ -85,7 +106,32 @@ class HistoryData(unittest.TestCase):
             's:hs-22',
             'j:m1-03-02-linear-function',
             'j:m1-03-04-inverse-proportion',
+            'p:m1-05-02-divisibility-and-prime',
+            's:hs-12',
+            's:hs-11',
+            's:hs-21',
+            'j:m1-02-04-discriminant-vieta',
+            's:hs-45',
+            's:hs-25',
+            'p:m4-02-01-pattern-arith-sequence-cycle',
+            's:hs-28',
+            's:hs-37',
+            's:hs-38',
         })
+        for node, story_id, grade in (
+                ('p:m1-05-02-divisibility-and-prime', 'primes', 'p'),
+                ('s:hs-12', 'logarithm', 's'),
+                ('s:hs-11', 'logarithm', 's'),
+                ('s:hs-21', 'complex', 's'),
+                ('j:m1-02-04-discriminant-vieta', 'complex', 'j'),
+                ('s:hs-45', 'normal', 's'),
+                ('s:hs-25', 'normal', 's'),
+                ('p:m4-02-01-pattern-arith-sequence-cycle', 'fibonacci', 'p'),
+                ('s:hs-28', 'fibonacci', 's'),
+                ('s:hs-37', 'ellipse', 's'),
+                ('s:hs-38', 'ellipse', 's')):
+            self.assertEqual(hooks[node]['story'], story_id, node)
+            self.assertEqual(hooks[node]['grade'], grade, node)
         self.assertEqual(hooks['p:m1-01-05-decimal-position']['story'], 'zero')
         self.assertEqual(hooks['j:m1-00-01-positive-negative-numbers']['story'], 'zero')
         self.assertEqual(hooks['p:m1-08-01-letters-and-equation']['story'], 'algebra')
@@ -226,6 +272,14 @@ class HistoryBrowser(test_p0.BrowserCase):
             'els => els.map(e => e.getAttribute("href"))')
         self.assertIn('history.html#person=brahmagupta', hrefs4)
         self.assertIn('history.html#story=zero', hrefs4)
+
+        # C11–C16 新故事、人物与史料也进入中枢检索
+        self.page.fill('#global-search', '埃拉托色尼')
+        self.page.wait_for_function("srState.query === '埃拉托色尼'", timeout=3000)
+        hrefs5 = self.page.locator('#search-results [data-history-link]').evaluate_all(
+            'els => els.map(e => e.getAttribute("href"))')
+        self.assertIn('history.html#person=eratosthenes', hrefs5)
+        self.assertIn('history.html#story=primes', hrefs5)
 
         # 首页有第三维入口；小学圆面积正文自然出现历史相遇点。
         self.assertIn('history.html', self.page.locator('#hist-banner').get_attribute('href'))
@@ -416,7 +470,7 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.open_history('#story=nightingale')
         self.page.wait_for_selector('#ng-scene .ng-sector', timeout=5000)
         self.assertIn('一张统计图', self.page.locator('#hero-title').inner_text())
-        self.assertEqual(self.page.locator('#story-nav [data-story]').count(), 10)
+        self.assertEqual(self.page.locator('#story-nav [data-story]').count(), 16)
         # 1855-01 峰值：3168 人，传染病年化率 1022.8‰
         self.assertEqual(self.page.locator('#ng-army').inner_text(), '32,393 人')
         self.assertEqual(self.page.locator('#ng-total').inner_text(), '3,168 人')
@@ -585,6 +639,181 @@ class HistoryBrowser(test_p0.BrowserCase):
                       self.page.locator('#related-nodes').inner_html())
         self.assertIn('笛卡尔', self.page.locator('#hist-people').inner_text())
 
+    def test_primes_sieve_lab(self):
+        self.open_history('#story=primes')
+        self.page.wait_for_selector('#pr-grid .pr-cell', timeout=5000)
+        self.assertIn('质数', self.page.locator('#hero-title').inner_text())
+        self.assertEqual(self.page.locator('#pr-grid .pr-cell').count(), 100)
+        self.assertEqual(self.page.locator('#pr-left').inner_text(), '99')
+        self.assertEqual(self.page.locator('#pr-removed').inner_text(), '0')
+        self.assertEqual(self.page.locator('#pr-pivots').inner_text(), '—')
+        self.assertEqual(self.page.locator('#pr-tag').inner_text(), '第 1 / 5 步')
+        self.assertEqual(self.page.locator('#pr-grid .pr-cell.is-gone').count(), 1)
+        # 依次划去 2、3、5、7 的倍数：50 → 34 → 28 → 25
+        for left, removed in (('50', '49'), ('34', '65'), ('28', '71'), ('25', '74')):
+            self.page.locator('#pr-next').click()
+            self.assertEqual(self.page.locator('#pr-left').inner_text(), left)
+            self.assertEqual(self.page.locator('#pr-removed').inner_text(), removed)
+        self.assertEqual(self.page.locator('#pr-pivots').inner_text(), '2、3、5、7')
+        self.assertEqual(self.page.locator('#pr-grid .pr-cell.is-gone').count(), 75)
+        self.assertEqual(self.page.locator('#pr-grid .pr-cell.is-prime').count(), 25)
+        self.assertEqual(self.page.locator('#pr-grid .pr-cell.is-pivot').inner_text(), '7')
+        self.assertTrue(self.page.locator('#pr-next').is_disabled())
+        self.assertEqual(self.page.locator('#pr-next').inner_text(), '已经筛完')
+        self.assertIn('25 个质数', self.page.locator('#pr-result-note').inner_text())
+        self.page.locator('#pr-reset').click()
+        self.assertEqual(self.page.locator('#pr-left').inner_text(), '99')
+        self.assertFalse(self.page.locator('#pr-next').is_disabled())
+        self.assertIn('primary.html#open=m1-05-02-divisibility-and-prime',
+                      self.page.locator('#related-nodes').inner_html())
+        self.assertIn('欧几里得', self.page.locator('#hist-people').inner_text())
+
+    def test_logarithm_ruler_lab(self):
+        self.open_history('#story=logarithm')
+        self.page.wait_for_selector('#log-scene .log-seg', timeout=5000)
+        self.assertIn('对数', self.page.locator('#hero-title').inner_text())
+        self.assertEqual(self.page.locator('#log-scene .log-seg').count(), 2)
+        self.assertEqual(self.page.locator('#log-scene .log-end').count(), 1)
+        self.assertEqual(self.page.locator('#log-la').inner_text(), '0.4771')
+        self.assertEqual(self.page.locator('#log-lb').inner_text(), '0.8451')
+        self.assertEqual(self.page.locator('#log-sum').inner_text(), '1.3222')
+        self.assertEqual(self.page.locator('#log-prod').inner_text(), '21')
+        self.assertEqual(self.page.locator('#log-result-main').inner_text(), '3 × 7 = 21')
+        self.assertEqual(self.page.locator('#log-la-label').inner_text(), 'log₁₀ 3')
+        self.assertIn('log₁₀3 + log₁₀7 = 0.4771 + 0.8451 = 1.3222', self.page.locator('#log-formula').inner_text())
+        # 换一对数：12 × 25
+        self.page.locator('#log-presets [data-logpair="1"]').click()
+        self.assertEqual(self.page.locator('#log-chart-title').inner_text(), '12 × 25')
+        self.assertEqual(self.page.locator('#log-la').inner_text(), '1.0792')
+        self.assertEqual(self.page.locator('#log-lb').inner_text(), '1.3979')
+        self.assertEqual(self.page.locator('#log-sum').inner_text(), '2.4771')
+        self.assertEqual(self.page.locator('#log-prod').inner_text(), '300')
+        # 小数也能用：1.5 × 6
+        self.page.locator('#log-presets [data-logpair="2"]').click()
+        self.assertEqual(self.page.locator('#log-la').inner_text(), '0.1761')
+        self.assertEqual(self.page.locator('#log-lb').inner_text(), '0.7782')
+        self.assertEqual(self.page.locator('#log-sum').inner_text(), '0.9542')
+        self.assertEqual(self.page.locator('#log-prod').inner_text(), '9')
+        self.assertEqual(self.page.locator('#log-result-main').inner_text(), '1.5 × 6 = 9')
+        self.assertIn('senior.html#open=hs-12', self.page.locator('#related-nodes').inner_html())
+        self.assertIn('纳皮尔', self.page.locator('#hist-people').inner_text())
+
+    def test_complex_plane_lab(self):
+        self.open_history('#story=complex')
+        self.page.wait_for_selector('#cx-scene .cx-point', timeout=5000)
+        self.assertIn('平方', self.page.locator('#hero-title').inner_text())
+        # 默认 3 次方：(2+i)³ = 2+11i，共轭 2−11i，相加为 4
+        self.assertEqual(self.page.locator('#cx-n').inner_text(), '3')
+        self.assertEqual(self.page.locator('#cx-z').inner_text(), '2 + 11i')
+        self.assertEqual(self.page.locator('#cx-zc').inner_text(), '2 − 11i')
+        self.assertEqual(self.page.locator('#cx-sum').inner_text(), '4')
+        self.assertEqual(self.page.locator('#cx-result-main').inner_text(),
+                         '(2+i) 的 3 次方 + (2−i) 的 3 次方 = 4')
+        self.assertEqual(self.page.locator('#cx-scene .cx-point.is-on').count(), 2)
+        self.assertEqual(self.page.locator('#cx-scene .cx-ray.is-on').count(), 2)
+        # 1 次方：2 ± i，和 4
+        self.page.locator('#cx-steps [data-cxn="1"]').click()
+        self.assertEqual(self.page.locator('#cx-z').inner_text(), '2 + i')
+        self.assertEqual(self.page.locator('#cx-zc').inner_text(), '2 − i')
+        self.assertEqual(self.page.locator('#cx-sum').inner_text(), '4')
+        self.assertEqual(self.page.locator('#cx-result-main').inner_text(), '(2+i) + (2−i) 的 1 次方 = 4')
+        # 2 次方：3 ± 4i，和 6
+        self.page.locator('#cx-steps [data-cxn="2"]').click()
+        self.assertEqual(self.page.locator('#cx-z').inner_text(), '3 + 4i')
+        self.assertEqual(self.page.locator('#cx-zc').inner_text(), '3 − 4i')
+        self.assertEqual(self.page.locator('#cx-sum').inner_text(), '6')
+        self.assertIn('senior.html#open=hs-21', self.page.locator('#related-nodes').inner_html())
+        self.assertIn('卡尔达诺', self.page.locator('#hist-people').inner_text())
+
+    def test_normal_coin_bell_lab(self):
+        self.open_history('#story=normal')
+        self.page.wait_for_selector('#norm-scene .norm-bar', timeout=5000)
+        self.assertIn('硬币', self.page.locator('#hero-title').inner_text())
+        # 默认 n=8：C(8,4)/2⁸ = 0.2734，正态峰值 1/(σ√2π) = 0.2821
+        self.assertEqual(self.page.locator('#norm-n').inner_text(), '8')
+        self.assertEqual(self.page.locator('#norm-scene .norm-bar').count(), 9)
+        self.assertEqual(self.page.locator('#norm-scene .norm-curve').count(), 1)
+        self.assertEqual(self.page.locator('#norm-center').inner_text(), '0.2734')
+        self.assertEqual(self.page.locator('#norm-peak').inner_text(), '0.2821')
+        self.assertEqual(self.page.locator('#norm-ms').inner_text(), '4.0000 / 1.4142')
+        self.assertIn('P(X = 4) = C(8,4)/2^8 = 0.2734', self.page.locator('#norm-formula').inner_text())
+        # n=4：5 根柱子，中心 0.3750，峰值 0.3989
+        self.page.locator('#norm-steps [data-nn="4"]').click()
+        self.assertEqual(self.page.locator('#norm-scene .norm-bar').count(), 5)
+        self.assertEqual(self.page.locator('#norm-center').inner_text(), '0.3750')
+        self.assertEqual(self.page.locator('#norm-peak').inner_text(), '0.3989')
+        self.assertEqual(self.page.locator('#norm-ms').inner_text(), '2.0000 / 1.0000')
+        # n=32：33 根柱子，中心概率与曲线峰值几乎贴住
+        self.page.locator('#norm-steps [data-nn="32"]').click()
+        self.assertEqual(self.page.locator('#norm-scene .norm-bar').count(), 33)
+        self.assertEqual(self.page.locator('#norm-center').inner_text(), '0.1399')
+        self.assertEqual(self.page.locator('#norm-peak').inner_text(), '0.1410')
+        self.assertEqual(self.page.locator('#norm-ms').inner_text(), '16.0000 / 2.8284')
+        self.assertIn('senior.html#open=hs-45', self.page.locator('#related-nodes').inner_html())
+        self.assertIn('棣莫弗', self.page.locator('#hist-people').inner_text())
+
+    def test_fibonacci_rabbits_lab(self):
+        self.open_history('#story=fibonacci')
+        self.page.wait_for_selector('#fib-scene .fib-bar', timeout=5000)
+        self.assertIn('兔子', self.page.locator('#hero-title').inner_text())
+        # 默认第 8 个月：21 对，比值 21/13 ≈ 1.6154
+        self.assertEqual(self.page.locator('#fib-n').inner_text(), '8')
+        self.assertEqual(self.page.locator('#fib-fn').inner_text(), '21')
+        self.assertEqual(self.page.locator('#fib-pairs').inner_text(), '21 对')
+        self.assertEqual(self.page.locator('#fib-ratio').inner_text(), '1.6154')
+        self.assertEqual(self.page.locator('#fib-formula').inner_text(), 'F8 = F7 + F6：13 + 8 = 21')
+        self.assertEqual(self.page.locator('#fib-scene .fib-bar').count(), 8)
+        self.assertEqual(self.page.locator('#fib-scene .fib-bar.is-on').count(), 1)
+        # 拖到第 12 个月：144 对，比值 1.6180
+        self.page.evaluate("""() => { const r=document.getElementById('fib-range'); r.value='12'; r.dispatchEvent(new Event('input',{bubbles:true})); }""")
+        self.assertEqual(self.page.locator('#fib-fn').inner_text(), '144')
+        self.assertEqual(self.page.locator('#fib-ratio').inner_text(), '1.6180')
+        self.assertEqual(self.page.locator('#fib-scene .fib-bar').count(), 12)
+        # 第 1 个月只有 1 对，比值还算不出来
+        self.page.evaluate("""() => { const r=document.getElementById('fib-range'); r.value='1'; r.dispatchEvent(new Event('input',{bubbles:true})); }""")
+        self.assertEqual(self.page.locator('#fib-fn').inner_text(), '1')
+        self.assertEqual(self.page.locator('#fib-ratio').inner_text(), '—')
+        self.assertEqual(self.page.locator('#fib-scene .fib-bar').count(), 1)
+        self.assertIn('primary.html#open=m4-02-01-pattern-arith-sequence-cycle',
+                      self.page.locator('#related-nodes').inner_html())
+        self.assertIn('斐波那契', self.page.locator('#hist-people').inner_text())
+
+    def test_ellipse_and_hyperbola_lab(self):
+        self.open_history('#story=ellipse')
+        self.page.wait_for_selector('#ell-scene .ell-curve', timeout=5000)
+        self.assertIn('行星', self.page.locator('#hero-title').inner_text())
+        # 默认椭圆 e=0.60：b=0.800，PF₁=1.300，PF₂=0.700，和恒为 2.000
+        self.assertEqual(self.page.locator('#ell-tag').inner_text(), '椭圆')
+        self.assertEqual(self.page.locator('#ell-comb-label').inner_text(), 'PF₁ + PF₂')
+        self.assertEqual(self.page.locator('#ell-pf1').inner_text(), '1.300')
+        self.assertEqual(self.page.locator('#ell-pf2').inner_text(), '0.700')
+        self.assertEqual(self.page.locator('#ell-comb').inner_text(), '2.000')
+        self.assertEqual(self.page.locator('#ell-cb').inner_text(), '0.60 / 0.800')
+        self.assertEqual(self.page.locator('#ell-ecc').inner_text(), '0.60')
+        self.assertEqual(self.page.locator('#ell-formula').inner_text(), 'a² = b² + c²：1² = 0.800² + 0.60²')
+        self.assertEqual(self.page.locator('#ell-scene .ell-curve').count(), 1)
+        self.assertEqual(self.page.locator('#ell-scene .ell-focus').count(), 2)
+        # 切到双曲线：e 重置为 1.30，两支曲线，PF₁ − PF₂ = 2.000
+        self.page.locator('#ell-modes [data-emode="hyperbola"]').click()
+        self.assertEqual(self.page.locator('#ell-tag').inner_text(), '双曲线')
+        self.assertEqual(self.page.locator('#ell-comb-label').inner_text(), 'PF₁ − PF₂')
+        self.assertEqual(self.page.locator('#ell-ecc').inner_text(), '1.30')
+        self.assertEqual(self.page.locator('#ell-e').evaluate('x => x.value'), '1.3')
+        self.assertEqual(self.page.locator('#ell-e').get_attribute('min'), '1.1')
+        self.assertEqual(self.page.locator('#ell-e').get_attribute('max'), '1.6')
+        self.assertEqual(self.page.locator('#ell-pf1').inner_text(), '2.466')
+        self.assertEqual(self.page.locator('#ell-pf2').inner_text(), '0.466')
+        self.assertEqual(self.page.locator('#ell-comb').inner_text(), '2.000')
+        self.assertEqual(self.page.locator('#ell-scene .ell-curve').count(), 2)
+        self.assertEqual(self.page.locator('#ell-cb').inner_text(), '1.30 / 0.831')
+        # 切回椭圆：恢复 e=0.60
+        self.page.locator('#ell-modes [data-emode="ellipse"]').click()
+        self.assertEqual(self.page.locator('#ell-tag').inner_text(), '椭圆')
+        self.assertEqual(self.page.locator('#ell-ecc').inner_text(), '0.60')
+        self.assertEqual(self.page.locator('#ell-comb').inner_text(), '2.000')
+        self.assertIn('senior.html#open=hs-37', self.page.locator('#related-nodes').inner_html())
+        self.assertIn('开普勒', self.page.locator('#hist-people').inner_text())
+
     def test_new_hooks_on_classroom_nodes(self):
         cases = [
             ('primary', 'm2-01-09-composite-irregular-area', '不会算的图形', 'circle', 'p'),
@@ -602,6 +831,17 @@ class HistoryBrowser(test_p0.BrowserCase):
             ('senior', 'hs-22', '把球切成薄片，能算准吗？', 'sphere', 's'),
             ('junior', 'm1-03-02-linear-function', '一条直线，能不能写成一个式子？', 'coords', 'j'),
             ('junior', 'm1-03-04-inverse-proportion', 'xy 恒定，画出来是什么？', 'coords', 'j'),
+            ('primary', 'm1-05-02-divisibility-and-prime', '质数为什么永远数不完？', 'primes', 'p'),
+            ('senior', 'hs-12', '对数：把乘法变成加法？', 'logarithm', 's'),
+            ('senior', 'hs-11', '2 的多少次方等于 8？', 'logarithm', 's'),
+            ('senior', 'hs-21', '负数能开平方吗？', 'complex', 's'),
+            ('junior', 'm1-02-04-discriminant-vieta', '判别式小于 0，就没有根吗？', 'complex', 'j'),
+            ('senior', 'hs-45', '掷很多次硬币，为什么排成一口钟？', 'normal', 's'),
+            ('senior', 'hs-25', '为什么「平均数」之外还要看离散', 'normal', 's'),
+            ('primary', 'm4-02-01-pattern-arith-sequence-cycle', '一对兔子，一年能生多少对？', 'fibonacci', 'p'),
+            ('senior', 'hs-28', '数列：后一项为什么总追着前两项？', 'fibonacci', 's'),
+            ('senior', 'hs-37', '行星为什么不走圆？', 'ellipse', 's'),
+            ('senior', 'hs-38', 'e 超过 1，截口变成什么？', 'ellipse', 's'),
         ]
         for stage, node, title, story_id, grade in cases:
             # 同一文档只改 #open= 不会重新走首绘路由，先断开再进，模拟新访客
@@ -636,7 +876,8 @@ class HistoryBrowser(test_p0.BrowserCase):
         self.assertLessEqual(self.page.evaluate('document.body.scrollWidth'), 390)
         self.page.locator('#side-steps [data-n="3072"]').click()
         self.assertLessEqual(self.page.evaluate('document.body.scrollWidth'), 390)
-        for sid in ('zero', 'algebra', 'sphere', 'coords'):
+        for sid in ('zero', 'algebra', 'sphere', 'coords',
+                    'primes', 'logarithm', 'complex', 'normal', 'fibonacci', 'ellipse'):
             self.open_history('#story=' + sid)
             self.page.wait_for_function("document.querySelector('#lab-root .hist-result-band') !== null", timeout=5000)
             self.assertLessEqual(self.page.evaluate('document.body.scrollWidth'), 390, sid)
