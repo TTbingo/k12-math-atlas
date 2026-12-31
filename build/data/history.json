@@ -2438,7 +2438,7 @@
       "kind": "史料记载",
       "title": "惠更斯《论赌博计算》（1657）",
       "citation": "Christiaan Huygens, De ratiociniis in ludo aleae, 1657；作为 van Schooten《数学练习》附录出版。",
-      "url": "https://www.maa.org/press/maa-reviews/de-ratiociniis-in-ludo-aleae",
+      "url": "https://archive.org/details/DeRatiociniisInLudoAleae/page/n5",
       "notes": [
         "该书把帕斯卡与费马通信中的分赌金方法整理成公开印行的规则，并给出「期望」的早期算法。",
         "「期望值」这一术语和现代记号是后来才定型的，不宜直接写成惠更斯使用了今天的公式。"
@@ -2455,7 +2455,7 @@
       "kind": "学术研究",
       "title": "Meusnier：费马与机会数学化的起步（2009）",
       "citation": "Norbert Meusnier, « Fermat et les prémices d'une mathématisation du hasard », Ann. Fac. Sci. Toulouse Math. (6) 18, Spec. Iss., 87–118 (2009); Zbl 1178.01012.",
-      "url": "https://zbmath.org/?q=an%3A1178.01012",
+      "url": "https://www.numdam.org/item/AFST_2009_6_18_S2_87_0/",
       "notes": [
         "该文细致考证 1654 年通信的系年，主张有五封信已佚失。",
         "文中还质疑通行全集里仅标「1654」的那封费马致帕斯卡信实际出自他人之手，因此不宜把现存信件说成完整无缺的往来链条。"
