@@ -78,7 +78,9 @@ class AtlasFeatures(test_p0.BrowserCase):
         self.assertEqual(self.page.locator('#global-search').input_value(), '过某点的切线')
 
     def test_grade_return(self):
-        self.open('index')
+        self.page.route('https://atlas.test/k12-math-atlas/',
+                        lambda route: route.fulfill(path=test_p0.DIST / 'index.html'))
+        self.page.goto('https://atlas.test/k12-math-atlas/')
         self.page.locator('[data-g="4"]').click()
         self.page.locator('[data-t="上"]').click()
         self.page.locator('.gf-item').first.click()
