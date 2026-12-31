@@ -5127,7 +5127,9 @@ document.addEventListener('DOMContentLoaded', () => {
     var previous = nav && nav.currentEntry && nav.entries()[nav.currentEntry.index - 1];
     var source = previous ? previous.url : document.referrer;
     var ref = source && new URL(source);
-    if (ref && ref.origin === expected.origin && ref.pathname === expected.pathname && history.length > 1) {
+    var samePage = ref && (ref.pathname === expected.pathname ||
+      (file === 'index.html' && ref.pathname === expected.pathname.slice(0, -file.length)));
+    if (samePage && ref.origin === expected.origin && history.length > 1) {
       history.back();
     } else {
       location.href = fallback;
