@@ -476,6 +476,7 @@ footer a { color: var(--teal); font-weight: 700; }
 }
 .gf-grades, .gf-terms { display: flex; flex-wrap: wrap; gap: 6px; }
 .gf-terms { margin-top: 8px; }
+.gf-terms[hidden] { display: none; }
 .gf-b {
   padding: 6px 13px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--line); background: var(--card); color: var(--sub);
@@ -689,3 +690,11 @@ footer a { color: var(--teal); font-weight: 700; }
   /* 抽屉关闭键 44×44 */
   .k12-dr-x { width: 44px; height: 44px; }
 }
+
+.resume-learning { margin-top: 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; }
+.resume-learning a { color: var(--accent); }
+.resume-learning details { margin-top: 8px; }
+
+.sr-deeper summary { cursor: pointer; padding: 10px 13px; color: var(--accent); }
+
+.sr-body .sr-head { position: static; }

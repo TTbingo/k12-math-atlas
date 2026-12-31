@@ -30,5 +30,49 @@
     if (word === '标准差') return /标准差(?!倍)/.test(text);
     return text.indexOf(word) >= 0;
   }
-  window.K12QR = { MAP: MAP, pick: pick, matches: matches };
+  function readProgress(key) {
+    var raw = localStorage.getItem(key);
+    var value = raw === null ? {} : JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('invalid progress');
+    }
+    return value;
+  }
+  function keepDrawerFocus(drawer, event) {
+    if (event.key !== 'Tab' || !drawer.classList.contains('is-open')) return;
+    var controls = Array.from(drawer.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), summary, [tabindex="0"]'
+    )).filter(function (el) { return el.getClientRects().length && !el.hidden; });
+    if (!controls.length) return;
+    var edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
+    if (!drawer.contains(document.activeElement) || document.activeElement === edge) {
+      event.preventDefault();
+      (event.shiftKey ? controls[controls.length - 1] : controls[0]).focus();
+    }
+  }
+  function pointPassages(points) {
+    const template = document.createElement('template');
+    return points.map(point => {
+      const parts = [
+        point.pt, point.s, point.we,
+        ...['ep', 'it', 'ws', 'mt', 'inf', 'sc', 'ca'].flatMap(k => point[k] || []),
+        ...point.ex.flatMap(e => [e.sc, e.cx, e.q, e.so, e.an]),
+        ...point.pf.flatMap(e => [e.w, e.y, e.r]),
+        ...point.md.map(e => e.c)
+      ];
+      const passages = parts.filter(Boolean).map(part => {
+        template.innerHTML = typeof part === 'string' ? part : part.sub || '';
+        return template.content.textContent.trim();
+      }).filter(Boolean);
+      return { point, passages };
+    });
+  }
+  function seniorPassages(root) {
+    return Array.from(root.querySelectorAll('h1,h2,h3,h4,p,li,td,th,figcaption,blockquote,div'))
+      .filter(function (el) {
+        return !el.querySelector('h1,h2,h3,h4,p,li,td,th,figcaption,blockquote,div');
+      });
+  }
+  window.K12QR = { MAP: MAP, pick: pick, matches: matches, readProgress: readProgress, keepDrawerFocus: keepDrawerFocus,
+    pointPassages: pointPassages, seniorPassages: seniorPassages };
 })();

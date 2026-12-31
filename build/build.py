@@ -251,14 +251,14 @@ def inject_site(html, stage, payload_js, css, js, shared, has_hub,
         'catch(e){}})();</script>\n')
     extra_css = ('<style id="k12-3d-css">\n' + three_css + '\n</style>\n') if three_css else ''
     html = html.replace(
-        '</head>', theme_js + '<style id="k12-ui">\n' + css + '\n</style>\n'
+        '</head>', theme_js + '<script id="k12-qr-shared">\n' + shared + '\n</script>\n'
+        + '<style id="k12-ui">\n' + css + '\n</style>\n'
         + extra_css + '</head>', 1)
 
     # ② 数据 + 运行时：</body> 之前（放在最后，宿主脚本已全部就绪）
     if html.count('</body>') != 1:
         raise SystemExit('</body> 不唯一')
     block = ('<script id="k12-data">window.K12=' + payload_js + ';</script>\n'
-             '<script id="k12-qr-shared">\n' + shared + '\n</script>\n'
              '<script id="k12-runtime">\n' + j + '\n</script>\n')
     if three_b64:
         # 纯文本内嵌，首屏不解析；点开 3D 卡片时才解压执行

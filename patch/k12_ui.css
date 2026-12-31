@@ -286,6 +286,7 @@ body.k12-proj .k12-band { position: static; }
   opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
 }
+.k12-toast.is-on button { pointer-events: auto; }
 .k12-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 .k12-empty {
   margin: 0; padding: 10px 12px; border-radius: 9px;
@@ -781,3 +782,5 @@ body.k12-proj .k12-band { position: static; }
     color: var(--k12-teal); background: var(--k12-bg); font-size: 22px; padding: 0 4px; pointer-events: none; }
 }
 .mobile-toc-bar[hidden] { display: none; }
+
+.k12-search-hit { background: var(--k12-soft); outline: 2px solid var(--k12-accent); }

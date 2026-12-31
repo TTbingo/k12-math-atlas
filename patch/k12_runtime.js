@@ -140,9 +140,7 @@
 
     var same = it.st === STAGE;
     var fileOk = same || !!LINKS[it.st];
-    var goTxt = same ? '在本站打开这篇 →'
-      : (fileOk ? '打开「' + stName + '站」完整精讲 →'
-        : '「' + stName + '站」未包含在本包中');
+    var goTxt = fileOk ? '查看原文 →' : '「' + stName + '站」未包含在本包中';
     var note = same ? '站内切换，不离开当前文件。'
       : (fileOk ? '三份文件放在同一目录即可直达；到站后底部会留一个返回按钮。'
         : '快照内容完整可读；需要正文时请把' + stName + '站文件放进同一目录。');
@@ -174,7 +172,11 @@
   mask.addEventListener('click', closeDrawer);
   drawer.querySelector('.k12-dr-x').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+    K12QR.keepDrawerFocus(drawer, e);
+    if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && drawer.classList.contains('is-open')) {
+      e.preventDefault();
+      closeDrawer();
+    }
   });
 
   /* 资源附录：复用同一个抽屉，内容换成外部免费资源清单 */
@@ -415,6 +417,7 @@
       'placeholder="搜术语 / 公式 / 条件" autocomplete="off" aria-label="搜索公式与术语">' +
       '<div class="qr-content"></div>';
     var qs = drBody.querySelector('#qr-search');
+    qs.value = qrState.q;
     var qComposing = false;
     function applyQ() {
       qrState.q = qs.value;
@@ -434,16 +437,14 @@
       var tab = e.target.closest('.qr-tab');
       if (tab) {
         qrState.tab = tab.getAttribute('data-tab');
-        qrState.q = ''; qrState.view = 'list';
-        drBody.querySelector('#qr-search').value = '';
+        qrState.view = 'list';
         drBody.querySelector('.qr-content').innerHTML = qrList();
         return;
       }
       var scope = e.target.closest('.qr-scope-b');
       if (scope) {
         qrState.scope = scope.getAttribute('data-scope');
-        qrState.q = ''; qrState.view = 'list';
-        drBody.querySelector('#qr-search').value = '';
+        qrState.view = 'list';
         drBody.querySelector('.qr-content').innerHTML = qrList();
         return;
       }
@@ -481,7 +482,7 @@
   }
   function openQuickRef() {
     drawer.querySelector('#k12-dr-title').textContent = '公式与术语速查';
-    qrState.tab = 't'; qrState.q = ''; qrState.view = 'list'; qrState.scope = 'all';
+    qrState.view = 'list';
     qrShell();
     drBody.querySelector('.qr-content').innerHTML = qrList();
     drFoot.innerHTML = '<p class="k12-dr-note">共 ' + QR.terms.length + ' 条术语 · ' +
@@ -572,12 +573,20 @@
   toastEl.setAttribute('aria-live', 'polite');
   document.body.appendChild(toastEl);
   var toastTimer = null;
-  function k12Toast(msg) {
+  function k12Toast(msg, undo) {
     toastEl.textContent = msg;
+    if (undo) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '撤销';
+      button.addEventListener('click', undo, { once: true });
+      toastEl.append(' ', button);
+    }
     toastEl.classList.add('is-on');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, undo ? 6000 : 2400);
   }
+  if (STAGE === 's') window.k12ProgressToast = k12Toast;
   function copyText(s) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(s);
@@ -613,7 +622,7 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (!projOn() && !document.fullscreenElement) return;
     document.body.classList.remove('k12-proj');
     if (document.fullscreenElement) {
@@ -763,6 +772,17 @@
     }, 50);
   }
 
+  function rememberReading() {
+    var id = openedId();
+    if (!id || !IM[STAGE + ':' + id]) return;
+    try {
+      localStorage.setItem('k12_last_read', JSON.stringify({
+        key: STAGE + ':' + id, y: Math.round(window.scrollY)
+      }));
+    } catch (e) {}
+  }
+  window.addEventListener('pagehide', rememberReading);
+
   function render(id) {
     if (!id) return;
     var it = IM[STAGE + ':' + id];
@@ -827,53 +847,94 @@
 
   var backTarget = null;
   var backHub = false;
+  function returnTo(file, fallback) {
+    var expected = new URL(file, location.href);
+    var nav = window.navigation;
+    var previous = nav && nav.currentEntry && nav.entries()[nav.currentEntry.index - 1];
+    var source = previous ? previous.url : document.referrer;
+    var ref = source && new URL(source);
+    if (ref && ref.origin === expected.origin && ref.pathname === expected.pathname && history.length > 1) {
+      history.back();
+    } else {
+      location.href = fallback;
+    }
+  }
   function renderBack() {
     if (backHub) {
       back.textContent = '← 返回总览';
       back.classList.add('is-on');
-      back.onclick = function () { location.href = 'index.html'; };
+      back.onclick = function () { returnTo('index.html', 'index.html'); };
       return;
     }
-    if (!backTarget) return;
+    if (!backTarget) { back.classList.remove('is-on'); return; }
     var fi = IM[backTarget];
     if (!fi) return;
     back.textContent = '← 返回 ' + stageName(fi.st) + ' · ' + fi.t;
     back.classList.add('is-on');
     back.onclick = function () {
       if (fi.st === STAGE) { openPoint(fi.id); return; }
-      location.href = stageFile(fi.st) + '#open=' + encodeURIComponent(fi.id);
+      var file = stageFile(fi.st);
+      returnTo(file, file + '#open=' + encodeURIComponent(fi.id));
     };
   }
 
   function readHash() {
     var raw = (location.hash || '').replace(/^#/, '');
-    if (raw.indexOf('open=') < 0) return;
+    if (raw.indexOf('open=') < 0) {
+      var saved = history.state && history.state.atlasReturn;
+      backHub = saved === 'hub';
+      backTarget = saved && IM[saved] ? saved : null;
+      renderBack();
+      return;
+    }
     var p = new URLSearchParams(raw);
     var id = p.get('open');
     var from = p.get('from');
+    var resume = p.has('resume');
+    var find = p.get('find');
     if (id && id.indexOf(':') >= 0) id = id.split(':').pop();
     if (from === 'hub') { backHub = true; backTarget = null; }
     else if (from && IM[from]) { backTarget = from; backHub = false; }
+    else { backTarget = null; backHub = false; }
+    try { history.replaceState(Object.assign({}, history.state, { atlasReturn: from }), ''); } catch (e) {}
     if (id) {
       // 高中站在 load 早期可能还没建好 CH_BY_ID，单次调用会静默失败；
       // 这里按 5 个时间点重试，直到 STATE.detailId 真的变成目标篇目
       var delays = [0, 150, 350, 700, 1200, 2000];
-      ensureOpen(id, 0, delays);
+      ensureOpen(id, 0, delays, resume, find);
     }
     renderBack();
   }
 
-  function ensureOpen(id, i, delays) {
-    if (openedId() === id) { scheduleRender(id); return; }
+  function ensureOpen(id, i, delays, resume, find) {
+    if (openedId() === id) {
+      scheduleRender(id);
+      if (resume) {
+        try {
+          var saved = JSON.parse(localStorage.getItem('k12_last_read') || 'null');
+          if (saved && saved.key === STAGE + ':' + id && Number.isFinite(saved.y))
+            window.scrollTo(0, saved.y);
+        } catch (e) {}
+      }
+      return;
+    }
     // 小学/初中站的 openDetail 会把 #open=... 改写成 #point/<id> 并新增一条历史记录，
     // 导致「返回总览」/浏览器后退要点两次（实测复验）。先用 replaceState 把当前条目
     // 换成目标路由，openDetail 看到 hash 已相同就不会再 push；高中站不改 hash，无需处理。
     if (STAGE !== 's' && location.hash.indexOf('open=') >= 0) {
-      try { history.replaceState(null, '', '#point/' + id); } catch (e) {}
+      try { history.replaceState(history.state, '', '#point/' + id); } catch (e) {}
+    }
+    if (find && typeof window.openDetail === 'function') {
+      if (STAGE === 's') window.openDetail(id, null, find);
+      else {
+        window.openDetail(id);
+        locateStageMatch(id, find);
+      }
+      return;
     }
     openPoint(id);
     if (i + 1 < delays.length) {
-      setTimeout(function () { ensureOpen(id, i + 1, delays); }, delays[i + 1]);
+      setTimeout(function () { ensureOpen(id, i + 1, delays, resume, find); }, delays[i + 1]);
     }
   }
 

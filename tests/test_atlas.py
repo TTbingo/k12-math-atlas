@@ -62,9 +62,45 @@ class AtlasFeatures(test_p0.BrowserCase):
             self.page.wait_for_function('word => srState.query === word', arg=word, timeout=3000)
             if self.page.locator('#sr-more').count():
                 self.page.locator('#sr-more').click()
-            results = self.page.locator('.sr-t').all_inner_texts()
+            results = self.page.locator('#search-results [data-snap] .sr-t').all_inner_texts()
             self.assertIn(first, results[0])
             self.assertNotIn(excluded, ''.join(results))
+
+    def test_senior_body_search_and_return(self):
+        self.open('index')
+        self.page.locator('#global-search').fill('过某点的切线')
+        self.page.locator('.sr-body a[href*="open=hs-30"]').click()
+        hit = self.page.locator('#detail-body .k12-search-hit')
+        hit.wait_for()
+        self.assertIn('过某点的切线', hit.inner_text())
+        self.assertEqual(self.page.evaluate('STATE.detailId'), 'hs-30')
+        self.page.get_by_role('button', name='← 返回总览').click()
+        self.assertEqual(self.page.locator('#global-search').input_value(), '过某点的切线')
+
+    def test_grade_return(self):
+        self.open('index')
+        self.page.locator('[data-g="4"]').click()
+        self.page.locator('[data-t="上"]').click()
+        self.page.locator('.gf-item').first.click()
+        self.page.get_by_role('button', name='查看原文').click()
+        self.page.get_by_role('button', name='← 返回总览').click()
+        self.assertEqual(self.page.locator('[data-g="4"].is-on').count(), 1)
+        self.assertEqual(self.page.locator('[data-t="上"].is-on').count(), 1)
+
+    def test_cross_stage_round_trip(self):
+        self.open('index')
+        query = '万以内加减法的笔算'
+        self.page.locator('#global-search').fill(query)
+        self.page.locator('[data-snap="p:m1-06-08-add-sub-10000-written"]').first.click()
+        self.page.get_by_role('button', name='查看原文').click()
+        for link in ('j:m1-05-05-integral-add-subtract', 's:hs-30'):
+            self.page.locator(f'[data-k="{link}"]').click()
+            self.page.get_by_role('button', name='查看原文').click()
+        for stage in ('junior', 'primary', 'index'):
+            self.page.locator('.k12-back.is-on').click()
+            self.page.wait_for_url(lambda url: url.split('#')[0].endswith(f'/{stage}.html'))
+        self.assertEqual(self.page.locator('#global-search').input_value(), query)
+        self.assertTrue(self.page.locator('#dr-panel.is-open').is_visible())
 
     def test_mobile(self):
         self.page.set_viewport_size({'width': 390, 'height': 844})
