@@ -164,6 +164,8 @@ def apply_host_fixes(html, stage):
         replace('<button class="mini-btn" id="import-prog-btn"',
                 '<details class="k12-backup"><summary>进度备份</summary><button class="mini-btn" id="import-prog-btn"')
         replace('💾 导出</button>', '💾 导出</button></details>')
+        replace("document.getElementById('print-card-btn').addEventListener('click', () => window.print());",
+                "document.getElementById('print-card-btn').addEventListener('click', () => window.k12PrintLesson());")
     if stage == 's':
         start = html.index('function initSearch()')
         end = html.index('// ==================== BOOTSTRAP', start)

@@ -84,7 +84,7 @@
   }).join('');
   // 资源附录只挂在小初：高中没有对应的分年级外部题库
   var resBtn = (STAGE !== 's' && RES)
-    ? '<button class="k12-nav-res" type="button" id="k12-res-btn">📚 资源附录</button>' : '';
+    ? '<button class="k12-nav-res" type="button" id="k12-res-btn">学习资源</button>' : '';
   // 公式与术语速查：149 词 + 391 行，三站与中枢共用同一个独立抽屉
   var qrBtn = '<button class="k12-nav-qr" type="button" id="k12-qr-btn" ' +
     'aria-haspopup="dialog" title="公式与术语速查">∑ 速查</button>';
@@ -101,7 +101,7 @@
   drawer.className = 'k12-drawer';
   drawer.setAttribute('role', 'dialog');
   drawer.setAttribute('aria-modal', 'true');
-  drawer.setAttribute('aria-label', '跨学段知识点快照');
+  drawer.setAttribute('aria-labelledby', 'k12-dr-title');
   drawer.innerHTML =
     '<div class="k12-dr-head"><strong id="k12-dr-title">跨学段快照</strong>' +
     '<button class="k12-dr-x" type="button" aria-label="关闭">×</button></div>' +
@@ -587,6 +587,27 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, undo ? 6000 : 2400);
   }
   if (STAGE === 's') window.k12ProgressToast = k12Toast;
+  function printLesson() {
+    var origin = document.activeElement;
+    var current = typeof window.print === 'function';
+    if (!current || window.matchMedia('(pointer: coarse), (max-width: 760px)').matches) {
+      drawer.querySelector('#k12-dr-title').textContent = '打印讲义';
+      drBody.innerHTML = '<p>如果没有弹出打印窗口，请在浏览器菜单里选择「打印」。</p>' +
+        '<ul><li>iPhone 或 iPad 的 Safari：点分享按钮，向下找「打印」。</li>' +
+        '<li>Android 的 Chrome：点右上角菜单 → 分享 → 打印。</li></ul>' +
+        '<p>在微信等应用内打开时，可用右上角菜单在系统浏览器中打开，再按上面的步骤操作。</p>';
+      drFoot.replaceChildren();
+      lastFocus = origin;
+      mask.classList.add('is-open');
+      drawer.classList.add('is-open');
+      drawer.querySelector('.k12-dr-x').focus();
+    }
+    if (current) {
+      try { window.print(); } catch (error) { k12Toast('请在浏览器菜单里选择「打印」'); }
+    }
+  }
+  window.k12PrintLesson = printLesson;
+
   function copyText(s) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(s);
@@ -689,11 +710,12 @@
         ' · ' + esc(peak.t) + '</span><span aria-hidden="true">›</span></button>';
     }
     var mif = (MIF[STAGE] || {})[it.id];
+    var external = '';
     if (mif) {
-      body += '<div class="k12-ext"><span class="k12-ext-h">🌐 拓展图解与测验</span>' +
+      external = '<div class="k12-ext"><span class="k12-ext-h">拓展图解与测验</span>' +
         '<a class="k12-ext-a" href="' + esc(mif.u) + '" target="_blank" rel="noopener noreferrer">' +
         'Math is Fun · ' + esc(mif.t) + ' ↗<span class="k12-ext-tag">英文图解</span></a>' +
-        '<small class="k12-ext-tip">英文站点，可在浏览器里右键「翻译成中文」再看</small></div>';
+        '<small class="k12-ext-tip">英文站点，可用浏览器菜单翻译</small></div>';
     }
 
     // 只有存在可点条目时才讲分工，避免空专题页出现"点条目"的空话
@@ -715,7 +737,7 @@
       '<button class="k12-tool" type="button" data-tool="print" title="打印这一篇当讲义">🖨 打印</button>' +
       '</div>' +
       '</div>' +
-      '<div class="k12-band-grid">' + cells + '</div>' +
+      external + '<div class="k12-band-grid">' + cells + '</div>' +
       scopeNote +
       '<div class="k12-cross">' + body + '</div>';
 
@@ -740,7 +762,7 @@
             k12Toast('复制没成功，请手动复制：' + url);
           });
         } else if (tool === 'print') {
-          window.print();
+          printLesson();
         }
       });
     });
