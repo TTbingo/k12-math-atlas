@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>数学文明史 · K-12 数学图谱</title>
+<meta name="description" content="K-12 数学图谱的数学文明史发现手稿：六份发现手稿覆盖割圆、重差测望、数字三角形、分奖金、切线与统计图；三学段分段阅读，互动实验与史料出处均可离线使用。">
+<script id="k12-theme">
+try { var t = localStorage.getItem('k12_math_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<style id="hist-ui">
+__STYLE__
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="返回 K-12 数学图谱总览">
+    <span class="brand-mark">史</span>
+    <span>数学文明史<small>K-12 数学图谱 · 第三维</small></span>
+  </a>
+  <div class="top-actions">
+    <button class="ghost" id="theme-btn" type="button">切换深色</button>
+    <a class="ghost" href="index.html">← 返回图谱</a>
+  </div>
+</header>
+
+<main class="hist-wrap">
+  <section class="hist-hero" id="story" aria-labelledby="hero-title">
+    <div class="hist-hero-copy">
+      <span class="hist-eyebrow" id="hero-no">发现手稿</span>
+      <h1 id="hero-title">人类怎样算出一个圆？</h1>
+      <p class="hist-hero-sub" id="hero-sub"></p>
+      <p class="hist-hook" id="hero-hook"></p>
+      <div class="hist-hero-tags" id="hero-tags"></div>
+      <div class="hist-hero-actions">
+        <a class="hist-btn hist-btn-primary" href="#reader">开始阅读 ↓</a>
+        <a class="hist-btn" href="#hist-lab">直接进入互动实验 ↓</a>
+      </div>
+    </div>
+    <div class="hist-hero-art" id="hero-art" aria-hidden="true"></div>
+  </section>
+
+  <nav class="hist-story-nav" aria-label="发现手稿书架">
+    <div class="hist-story-nav-head"><span>发现手稿书架</span><small>每一份手稿，都从一道还没有答案的真实问题开始。</small></div>
+    <div class="hist-story-cards" id="story-nav"></div>
+  </nav>
+
+  <section class="hist-sheet hist-reader" id="reader" aria-labelledby="reader-title">
+    <div class="hist-sec-head">
+      <div>
+        <span class="hist-kicker">分段阅读</span>
+        <h2 id="reader-title">同一道题，三个年龄的读法</h2>
+      </div>
+      <p>先选一个学段。故事相同，想的事情不一样：小学看画面，初中看方法，高中看思想怎样变成严格的表达。</p>
+    </div>
+    <div class="hist-grade-tabs" id="grade-tabs" role="tablist" aria-label="选择阅读学段"></div>
+    <div class="hist-reader-body">
+      <div class="hist-reading" id="grade-text" role="tabpanel" tabindex="0"></div>
+      <aside class="hist-reading-aside" id="grade-purpose"></aside>
+    </div>
+  </section>
+
+  <section class="hist-sheet hist-lab" id="hist-lab" aria-label="发现实验">
+    <div id="lab-root"></div>
+  </section>
+
+  <section class="hist-sheet hist-timeline-sec" aria-labelledby="timeline-title">
+    <div class="hist-sec-head">
+      <div>
+        <span class="hist-kicker" id="timeline-kicker">跨越时间的细线</span>
+        <h2 id="timeline-title">同一个问题，走了两千多年</h2>
+      </div>
+      <p id="timeline-sub">不同文明、不同时代的工具和语言不一样，关心的问题却可以相通。</p>
+    </div>
+    <div class="hist-timeline" id="timeline"></div>
+    <blockquote class="hist-question" id="hist-question">
+      <span id="question-label">留给你的问题</span>
+      <p id="question-text">两个相距遥远的文明，为什么会逐渐接近同一个数？</p>
+      <small id="question-small">也许是因为，他们研究的本来就是同一个圆。</small>
+    </blockquote>
+  </section>
+
+  <section class="hist-sheet hist-people-sec" id="people" aria-labelledby="people-title">
+    <div class="hist-sec-head">
+      <div>
+        <span class="hist-kicker">一个人 · 一道题 · 一个世界</span>
+        <h2 id="people-title">数学家的老朋友</h2>
+      </div>
+      <p>点开小传，看看他们各自被什么问题困住、又打开了什么。遇见记录只保存在这台设备的浏览器里。</p>
+    </div>
+    <div class="hist-metbar"><span>你已经遇见 <b id="met-count">0</b> / <span id="met-total">0</span> 位老朋友</span><span class="hist-met-hint">下一次再来，浏览器会记得你读过谁。</span></div>
+    <div class="hist-people" id="hist-people"></div>
+  </section>
+
+  <section class="hist-sheet hist-sources-sec" id="sources" aria-labelledby="sources-title">
+    <div class="hist-sec-head">
+      <div>
+        <span class="hist-kicker">故事出处</span>
+        <h2 id="sources-title">哪些是古人写的，哪些是今天的教学？</h2>
+      </div>
+      <p>点击条目展开出处与说明。页面正文与互动实验都可离线使用，外部链接只是可选延伸。</p>
+    </div>
+    <div class="hist-legend" id="source-legend"></div>
+    <div class="hist-sources" id="hist-sources"></div>
+  </section>
+
+  <footer class="hist-footer">
+    <p>K-12 数学图谱 · 数学文明史发现手稿。人物徽记与页面图形均为现代原创教学示意，不是历史画像或古代器物的照片；引文标点为现代所加。</p>
+    <p><a href="index.html">返回知识图谱总览</a> · 每个故事末尾都可跳回对应的数学知识点原课。</p>
+  </footer>
+</main>
+
+<div class="hist-toast" id="hist-toast" role="status" aria-live="polite"></div>
+
+<script>
+__APP__
+</script>
+</body>
+</html>

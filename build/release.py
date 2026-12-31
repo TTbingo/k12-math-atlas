@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """唯一发布入口（加固 1 / 审查 H1）：把「构建 → 门禁 → 推 gh-pages → 线上核验」
-串成一条命令，任一步失败立即停止，避免绕过门禁发出旧版或新旧混合的五页。
+串成一条命令，任一步失败立即停止，避免绕过门禁发出旧版或新旧混合的六页。
 
     python build/release.py              全流程发布（推 gh-pages 并核验）
     python build/release.py --dry-run    只跑本地构建与全部门禁，不碰远端
@@ -8,14 +8,14 @@
 
 顺序与硬约束：
 1. 工作区在 main 且干净（有未提交改动直接退出）；
-2. 全量构建 `build.py`（不允许 --only，五页一起重建）；
+2. 全量构建 `build.py`（不允许 --only，六页一起重建）；
 3. 跑全部门禁：build --check（含 66 项对账、注入块/整页上限、底稿回源、内存重建新鲜度）、
    gen_quickref --check、export_graph --check、gen_sizes --check、patch/*.js 语法；
 4. 构建后工作区仍须干净（dist / DEVELOPING / contract 必须已随源提交）；
 5. HEAD 必须已推送到 origin/main（未推送先 `git push origin main`）；
-6. 基于 origin/gh-pages 建临时 worktree，只放五份 html + .nojekyll，
+6. 基于 origin/gh-pages 建临时 worktree，只放六份 html + .nojekyll，
    提交并推送；内容无变化则跳过；
-7. 跑 `verify_live.py --only gh` 五页 md5 核验，不一致退出 1。
+7. 跑 `verify_live.py --only gh` 六页 md5 核验，不一致退出 1。
 
 workbuddy.host 备用线路仍按既有决定单独发布，不在本脚本内。
 """
@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DIST = os.path.join(ROOT, 'dist')
 WORKTREE = os.path.join(ROOT, '.tmp', 'release-ghpages')
-PAGES = ('index.html', 'primary.html', 'junior.html', 'senior.html', 'showcase.html')
+PAGES = ('index.html', 'primary.html', 'junior.html', 'senior.html', 'history.html', 'showcase.html')
 ALLOWED = set(PAGES) | {'.nojekyll'}
 
 
@@ -76,7 +76,7 @@ def check_repo():
 def run_build_and_checks():
     py = sys.executable
     steps = [
-        ('全量构建（五页一起，不允许 --only）', [py, 'build/build.py']),
+        ('全量构建（六页一起，不允许 --only）', [py, 'build/build.py']),
         ('产物校验（结构 + 66 项对账 + 体积上限 + 底稿回源 + 内存重建新鲜度）', [py, 'build/build.py', '--check']),
         ('速查数据同步', [py, 'build/gen_quickref.py', '--check']),
         ('契约与例题最新、ID 无删除', [py, 'build/export_graph.py', '--check']),
@@ -124,7 +124,7 @@ def check_head_pushed():
 
 
 def push_gh_pages(head):
-    """基于 origin/gh-pages 建临时 worktree，只更新五份 html + .nojekyll。"""
+    """基于 origin/gh-pages 建临时 worktree，只更新六份 html + .nojekyll。"""
     rc, _ = git(['fetch', 'origin', 'gh-pages'])
     if rc != 0:
         return fail('git fetch origin gh-pages 失败')
@@ -141,7 +141,7 @@ def push_gh_pages(head):
         extra = sorted(set(tracked.splitlines()) - ALLOWED)
         if extra:
             return fail('gh-pages 里有预期之外的文件：%s' % extra,
-                        'gh-pages 只应含五份 html 与 .nojekyll，先人工清理分支')
+                        'gh-pages 只应含六份 html 与 .nojekyll，先人工清理分支')
         for name in PAGES:
             src = os.path.join(DIST, name)
             if not os.path.exists(src):
@@ -155,7 +155,7 @@ def push_gh_pages(head):
             return fail('git add 失败')
         rc, staged = git(['status', '--porcelain'], cwd=WORKTREE)
         if not staged.strip():
-            print('   gh-pages 五页与 dist 已一致，跳过提交与推送')
+            print('   gh-pages 六页与 dist 已一致，跳过提交与推送')
             return 0
         print('   变更：' + ', '.join(sorted({ln[3:] for ln in staged.splitlines()})))
         rc, out = git(['commit', '-m', '发布 %s' % head[:8]], cwd=WORKTREE, capture=False)
@@ -204,7 +204,7 @@ def main(argv):
         return fail('线上核验未通过（exit %d）' % rc,
                     'Pages 可能仍在部署，稍后重跑：python build/verify_live.py --only gh')
 
-    print('\n== 6/6 发布完成：gh-pages 五页与 dist 逐字节一致（%s）' % head)
+    print('\n== 6/6 发布完成：gh-pages 六页与 dist 逐字节一致（%s）' % head)
     return 0
 
 

@@ -746,6 +746,33 @@ body.k12-proj .k12-band { position: static; }
   .topbar .pill-btn { height: 40px; padding: 0 10px; }
   .topbar .mode-btn { min-height: 36px; }
 }
+
+/* ---------- 数学文明史 · 正文里的历史相遇点 ---------- */
+.k12-history-hint {
+  margin-top: 12px; padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--k12-accent) 24%, var(--k12-line));
+  border-left: 3px solid var(--k12-accent); border-radius: 10px;
+  background: color-mix(in srgb, var(--k12-accent-weak) 58%, var(--k12-card));
+  font-family: var(--k12-font); color: var(--k12-ink);
+}
+.k12-history-kicker {
+  display: inline-block; margin-bottom: 3px; color: var(--k12-accent);
+  font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
+}
+.k12-history-hint strong { display: block; font-size: 14px; line-height: 1.45; }
+.k12-history-hint p { margin: 4px 0 8px; color: var(--k12-sub); font-size: 12.5px; line-height: 1.75; }
+.k12-history-hint a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 5px 12px;
+  border-radius: 999px; background: var(--k12-accent); color: #FFF9EF;
+  font-size: 12px; font-weight: 800; text-decoration: none;
+}
+.k12-history-hint a:hover { filter: brightness(1.07); }
+.k12-history-hint a:focus-visible { outline: 2px solid var(--k12-accent); outline-offset: 2px; }
+[data-theme="dark"] .k12-history-hint a { color: #1C1917; }
+@media (max-width: 640px) {
+  .k12-history-hint { padding: 11px 12px; }
+  .k12-history-hint a { min-height: 40px; }
+}
 @media (max-width: 380px) {
   .topbar { padding-left: 8px; padding-right: 8px; }
   .topbar .topbar-spacer { min-width: 0; }

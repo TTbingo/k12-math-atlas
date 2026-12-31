@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """K-12 数学图谱整合 · 唯一构建入口
 
-    python build/build.py            全量构建（三站 + hub）
+    python build/build.py            全量构建（三站 + hub + 数学文明史）
     python build/build.py --check    只做数据与产物校验，不写文件
     python build/build.py --only p   只重建某一站（调试用）
 
@@ -33,7 +33,8 @@ MODEL_IDS = ('cuboid', 'cylinder', 'skew', 'perp', 'dihed', 'blockviews', 'ortho
 
 
 def read(*parts):
-    return io.open(os.path.join(*parts), encoding='utf-8').read()
+    with io.open(os.path.join(*parts), encoding='utf-8') as f:
+        return f.read()
 
 
 def write(rel, text):
@@ -169,6 +170,221 @@ def load_models(k12):
         if not ms or any(m not in MODEL_IDS for m in ms):
             raise SystemExit('models.json 模型 id 非法：%s → %s' % (k, ms))
     return models
+
+
+def load_history(k12):
+    """读数学史数据并校验交叉引用。
+
+    数学史内容的风险是「故事讲得顺，却把传说、现代改写和原始史料混在一起」。
+    这里把引用关系做成硬约束：人物 / 故事 / 时间轴只能引用已登记的史料；
+    故事只能挂到 k12.json 里存在的知识点；三个学段的正文都要有，并按 PLAN.md
+    的建议篇幅分别控制在 80–150 / 150–300 / 300–600 字（去空白后计）。
+    """
+    h = json.loads(read(DATA, 'history.json'))
+    need = {'labels', 'people', 'stories', 'sources'}
+    if set(h) != need:
+        raise SystemExit('history.json 顶层键异常：%s' % sorted(h))
+    errs = []
+    for f in need:
+        if not isinstance(h[f], list) or not h[f]:
+            errs.append('%s 应为非空数组' % f)
+    if errs:
+        raise SystemExit('history.json 结构异常：' + '；'.join(errs))
+
+    def nonempty_str(v):
+        return isinstance(v, str) and bool(v.strip())
+
+    def str_list(v):
+        return isinstance(v, list) and bool(v) and all(nonempty_str(x) for x in v)
+
+    labels = [x.get('name') for x in h['labels'] if isinstance(x, dict)]
+    want_labels = {'史料记载', '学术研究', '传说轶事', '情境改编'}
+    if set(labels) != want_labels or len(labels) != len(h['labels']):
+        errs.append('history.json 的四类来源标记不完整：%s' % labels)
+    for x in h['labels']:
+        if not isinstance(x, dict) or not all(nonempty_str(x.get(k)) for k in ('id', 'name', 'desc')):
+            errs.append('来源标记条目缺 id/name/desc：%r' % (x,))
+
+    def unique_ids(rows, name):
+        ids = [x.get('id') for x in rows if isinstance(x, dict)]
+        if len(ids) != len(set(ids)) or any(not nonempty_str(x) for x in ids):
+            errs.append('%s 的 id 缺失或重复' % name)
+        return {x['id']: x for x in rows if isinstance(x, dict) and nonempty_str(x.get('id'))}
+
+    sources = unique_ids(h['sources'], 'sources')
+    people = unique_ids(h['people'], 'people')
+    unique_ids(h['stories'], 'stories')
+    for sid, x in sources.items():
+        for k in ('kind', 'title', 'citation'):
+            if not nonempty_str(x.get(k)):
+                errs.append('史料 %s 缺 %s' % (sid, k))
+        if x.get('kind') not in want_labels:
+            errs.append('史料 %s 的 kind 不在四类标记里：%r' % (sid, x.get('kind')))
+        if not str_list(x.get('notes')):
+            errs.append('史料 %s 缺 notes' % sid)
+        if not isinstance(x.get('aliases'), list) or not all(isinstance(a, str) for a in x['aliases']):
+            errs.append('史料 %s 的 aliases 应为字符串数组' % sid)
+        u = x.get('url', '')
+        if u and not (isinstance(u, str) and u.startswith('https://')):
+            errs.append('史料 %s 的链接不是 https：%r' % (sid, u))
+        if x.get('quote') is not None and not nonempty_str(x.get('quote')):
+            errs.append('史料 %s 的 quote 应为非空字符串或省略' % sid)
+
+    for pid, p in people.items():
+        for k in ('name', 'emblem', 'era', 'place', 'role', 'summary', 'question', 'world'):
+            if not nonempty_str(p.get(k)):
+                errs.append('人物 %s 缺 %s' % (pid, k))
+        for k in ('bio', 'aliases', 'sources'):
+            if not str_list(p.get(k)):
+                errs.append('人物 %s 缺非空 %s' % (pid, k))
+        for sid in p.get('sources') or []:
+            if sid not in sources:
+                errs.append('人物 %s 引用了不存在的史料 %s' % (pid, sid))
+
+    node_keys = {it['k'] for it in k12['items']}
+    ranges = {'p': (80, 150), 'j': (150, 300), 's': (300, 600)}
+    for story in h['stories']:
+        sid = story.get('id', '?')
+        for k in ('id', 'no', 'title', 'subtitle', 'hook', 'era'):
+            if not nonempty_str(story.get(k)):
+                errs.append('故事 %s 缺 %s' % (sid, k))
+        for k in ('tags', 'aliases', 'people', 'sources', 'nodes'):
+            if not str_list(story.get(k)):
+                errs.append('故事 %s 缺非空 %s' % (sid, k))
+        hooks = story.get('hooks')
+        if not isinstance(hooks, list) or not hooks:
+            errs.append('故事 %s 缺非空 hooks（教学相遇点）' % sid)
+        else:
+            for hk in hooks:
+                if not isinstance(hk, dict) or any(not nonempty_str(hk.get(k))
+                                                   for k in ('node', 'title', 'text', 'cta')):
+                    errs.append('故事 %s 的 hooks 条目缺 node/title/text/cta：%r' % (sid, hk))
+                    continue
+                if hk['node'] not in node_keys:
+                    errs.append('故事 %s 的 hooks 挂到了不存在的知识点 %s' % (sid, hk['node']))
+                elif hk['node'][0] not in ('p', 'j', 's'):
+                    errs.append('故事 %s 的 hooks 知识点编号非法：%s' % (sid, hk['node']))
+        for pid in story.get('people') or []:
+            if pid not in people:
+                errs.append('故事 %s 引用了不存在的人物 %s' % (sid, pid))
+        for src in story.get('sources') or []:
+            if src not in sources:
+                errs.append('故事 %s 引用了不存在的史料 %s' % (sid, src))
+        for nk in story.get('nodes') or []:
+            if nk not in node_keys:
+                errs.append('故事 %s 挂到了不存在的知识点 %s' % (sid, nk))
+        ui = story.get('ui')
+        ui_keys = ('glyph', 'timelineKicker', 'timelineTitle', 'timelineSub',
+                   'questionLabel', 'questionText', 'questionSmall')
+        if not isinstance(ui, dict) or any(not nonempty_str(ui.get(k)) for k in ui_keys):
+            errs.append('故事 %s 的 ui 缺 %s' % (sid, '/'.join(ui_keys)))
+        lab = ui.get('labExplain') if isinstance(ui, dict) else None
+        if not isinstance(lab, dict) or any(not nonempty_str(lab.get(g)) for g in ranges):
+            errs.append('故事 %s 的 ui.labExplain 缺 p/j/s 三档讲解' % sid)
+        data = story.get('data')
+        if data is not None:
+            if not isinstance(data, list) or not data or any(
+                    not isinstance(row, list) or len(row) != 5 or not isinstance(row[0], str)
+                    or any(not isinstance(v, (int, float)) or v < 0 for v in row[1:])
+                    for row in data):
+                errs.append('故事 %s 的 data 应为 [月份, 平均兵力, 疾病, 战伤, 其他] 数组' % sid)
+        grades = story.get('grades')
+        timeline = story.get('timeline')
+        if not isinstance(timeline, list) or not timeline:
+            errs.append('故事 %s 缺非空 timeline' % sid)
+        else:
+            for item in timeline:
+                if not isinstance(item, dict):
+                    errs.append('故事 %s 的时间轴条目应为对象' % sid)
+                    continue
+                for k in ('when', 'place', 'who', 'title', 'text', 'source'):
+                    if not nonempty_str(item.get(k)):
+                        errs.append('故事 %s 的时间轴条目缺 %s：%r' % (sid, k, item))
+                if item.get('source') not in sources:
+                    errs.append('故事 %s 的时间轴引用了不存在的史料：%r' % (sid, item.get('source')))
+        if not isinstance(grades, dict) or set(grades) != set(ranges):
+            errs.append('故事 %s 的 grades 必须且只能含 p/j/s 三档' % sid)
+            continue
+        for g, (lo, hi) in ranges.items():
+            if not str_list(grades[g]):
+                errs.append('故事 %s 的 %s 档正文为空' % (sid, g))
+                continue
+            n = len(re.sub(r'\s+', '', ''.join(grades[g])))
+            if not (lo <= n <= hi):
+                errs.append('故事 %s 的 %s 档去空白后 %d 字，应在 %d–%d 字' % (sid, g, n, lo, hi))
+
+    if errs:
+        lines = ['history.json 数据校验失败（%d 项）：' % len(errs)]
+        lines += ['  - ' + e for e in errs[:20]]
+        if len(errs) > 20:
+            lines.append('  … 另 %d 项' % (len(errs) - 20))
+        raise SystemExit('\n'.join(lines))
+    return h
+
+
+def history_search_index(history):
+    """把数学史压成中枢检索用的索引条目（完整正文仍只在 history.html）。"""
+    out = []
+
+    def add(kind, ident, title, sub, href, parts):
+        text = ' '.join(x for x in parts if isinstance(x, str))
+        out.append({'k': kind + ':' + ident, 'kind': kind, 'title': title, 'sub': sub,
+                    'href': href, 'text': text})
+
+    for s in history['stories']:
+        grades = s.get('grades') or {}
+        tl = s.get('timeline') or []
+        add('故事', s['id'], s['title'], s['era'] + ' · ' + ' / '.join(s['tags']),
+            'history.html#story=' + s['id'],
+            [s['title'], s['subtitle'], s['hook'], ' '.join(s['aliases'])] +
+            [p for g in ('p', 'j', 's') for p in grades.get(g, [])] +
+            [t.get('when', '') + ' ' + t.get('who', '') + ' ' + t.get('title', '') +
+             ' ' + t.get('text', '') for t in tl if isinstance(t, dict)])
+    for p in history['people']:
+        add('人物', p['id'], p['name'], p['era'] + ' · ' + p['role'],
+            'history.html#person=' + p['id'],
+            [p['name'], p['era'], p['role'], p['summary'], p['question'], p['world'],
+             ' '.join(p['aliases']), ' '.join(p['bio'])])
+    for src in history['sources']:
+        add('史料', src['id'], src['title'], src['kind'] + ' · ' + src['citation'],
+            'history.html#source=' + src['id'],
+            [src['title'], src['kind'], src['citation'], src.get('quote', ''),
+             ' '.join(src.get('notes', [])), ' '.join(src.get('aliases', []))])
+    return out
+
+
+def history_hooks(history):
+    """把 story.hooks 压成三站运行时的教学相遇点映射（节点键 → 故事入口）。
+
+    与原来写在 k12_runtime.js 的硬编码表口径一致：只有已经完成史实核对并上线
+    发现现场的知识点才挂入口；故事正文与实验都在 history.html。
+    """
+    out = {}
+    for s in history['stories']:
+        for hk in s.get('hooks') or []:
+            node = hk['node']
+            if node in out:
+                raise SystemExit('两个故事的教学相遇点撞到同一知识点：%s' % node)
+            out[node] = {'story': s['id'], 'grade': node[0],
+                         'title': hk['title'], 'text': hk['text'], 'cta': hk['cta']}
+    return out
+
+
+def build_history(history, k12):
+    shell = read(PATCH, 'history_shell.html')
+    app = read(PATCH, 'history_app.js')
+    style = read(PATCH, 'history_style.css')
+    for token in ('__STYLE__', '__APP__'):
+        if token not in shell:
+            raise SystemExit('history 模板缺占位符 %s' % token)
+    used = {n for s in history['stories'] for n in s['nodes']}
+    nodes = {it['k']: {'id': it['id'], 't': it['t'], 'st': it['st'], 'v': it['v']}
+             for it in k12['items'] if it['k'] in used}
+    app = app.replace('__HISTORY__', dump(history)).replace('__NODES__', dump(nodes))
+    for token in ('__HISTORY__', '__NODES__'):
+        if token in app:
+            raise SystemExit('history 占位符未替换干净：%s' % token)
+    return shell.replace('__STYLE__', style).replace('__APP__', app)
 
 
 def build_corpus(k12):
@@ -329,7 +545,7 @@ def apply_counts(text, tok, where):
 
 # ---------------------------------------------------------------- 中枢
 
-def build_hub(k12, corpus, aux, res, quickref):
+def build_hub(k12, corpus, aux, res, quickref, history_index):
     shell = read(PATCH, 'hub_shell.html')
     app = read(PATCH, 'hub_app.js')
     style = read(PATCH, 'hub_style.css')
@@ -341,7 +557,8 @@ def build_hub(k12, corpus, aux, res, quickref):
     app = app.replace('__AUX__', dump(aux))
     app = app.replace('__RES__', dump(res))
     app = app.replace('__QR__', dump(quickref))
-    for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__'):
+    app = app.replace('__HISTORY__', dump(history_index))
+    for token in ('__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__', '__HISTORY__'):
         if token in app:
             raise SystemExit('hub 占位符未替换干净：%s' % token)
     html = (shell.replace('__STYLE__', style)
@@ -353,7 +570,7 @@ def build_hub(k12, corpus, aux, res, quickref):
 
 # ---------------------------------------------------------------- 校验
 
-def load_inputs(k12, corpus):
+def load_inputs(k12, corpus, history=None):
     """构建与 --check 共用的一套输入（只读）。
 
     返回 (aux, quickref, mif, res, models, assets)。构建与校验走同一套装载，
@@ -363,19 +580,23 @@ def load_inputs(k12, corpus):
     quickref = json.loads(read(DATA, 'quickref.json'))
     mif, res = load_extras(k12)
     models = load_models(k12)
+    runtime_js = apply_counts(read(PATCH, 'k12_runtime.js'), count_tokens(k12),
+                              'k12_runtime.js').replace(
+        '__HISTORY_HOOKS__', dump(history_hooks(history or load_history(k12))))
+    if '__HISTORY_HOOKS__' in runtime_js:
+        raise SystemExit('k12_runtime.js 的教学相遇点占位符未替换干净')
     assets = {
         'three_css': read(PATCH, 'k12_3d.css'),
         'three_b64': read(PATCH, 'three_iife.b64').strip(),
         'three_js': read(PATCH, 'k12_3d.min.js'),
         'css': read(PATCH, 'k12_ui.css'),
-        'js': apply_counts(read(PATCH, 'k12_runtime.js'), count_tokens(k12),
-                           'k12_runtime.js'),
+        'js': runtime_js,
         'shared': read(PATCH, 'shared_qr.js'),
     }
     return aux, quickref, mif, res, models, assets
 
 
-def render_outputs(k12, corpus, aux, quickref, mif, res, models, assets):
+def render_outputs(k12, corpus, aux, quickref, mif, res, models, assets, history):
     """在内存里把三站 + 中枢整套重建出来（不写盘），供 --check 逐字节比对。"""
     out = {}
     for st in STAGES:
@@ -383,7 +604,8 @@ def render_outputs(k12, corpus, aux, quickref, mif, res, models, assets):
                              True, mif, res, quickref, models,
                              assets['three_b64'], assets['three_js'], assets['three_css'])
         out[OUT_FILE[st]] = html
-    out['index.html'] = build_hub(k12, corpus, aux, res, quickref)
+    out['history.html'] = build_history(history, k12)
+    out['index.html'] = build_hub(k12, corpus, aux, res, quickref, history_search_index(history))
     return out
 
 
@@ -395,7 +617,7 @@ def check_fresh(rendered):
     比对 CORPUS，K12 / QR / AUX / RES / models 改了没重建都发现不了。
     """
     fails = []
-    for name in [OUT_FILE[s] for s in STAGES] + ['index.html']:
+    for name in [OUT_FILE[s] for s in STAGES] + ['index.html', 'history.html']:
         path = os.path.join(DIST, name)
         if not os.path.exists(path):
             fails.append('缺产物 %s' % name)
@@ -666,7 +888,8 @@ def check_outputs(k12, corpus):
             ('数据块内联安全', bool(data_m) and '<' not in data_m.group(1)),
             ('运行时注入', 'id="k12-runtime"' in html),
             ('学段占位已替换', "var STAGE = '%s';" % st in html),
-            ('无占位残留', '__STAGE__' not in html),
+            ('无占位残留', '__STAGE__' not in html and '__HISTORY_HOOKS__' not in html),
+            ('教学相遇点注入', 'var HISTORY_HOOKS = {' in html),
             ('外部图解挂载', '"mif":{' in html),
             ('宿主数据结构完整', html.count('const POINTS =') + html.count('const META =') >= 1),
             ('桥数据完整', '"bridges":[' in html),
@@ -689,7 +912,8 @@ def check_outputs(k12, corpus):
         fails.append('缺产物 index.html')
     else:
         h = io.open(hub, encoding='utf-8').read()
-        for token in ('__STYLE__', '__APP__', '__K12__', '__CORPUS__', '__AUX__', '__RES__', '__QR__'):
+        for token in ('__STYLE__', '__APP__', '__K12__', '__CORPUS__', '__AUX__', '__RES__',
+                      '__QR__', '__HISTORY__'):
             if token in h:
                 fails.append('index.html 残留占位符 %s' % token)
         if h.count('<html') != 1:
@@ -725,6 +949,30 @@ def check_outputs(k12, corpus):
                                  '如 %s；改了 inventory kw / terms.json 或 corpus.json 后'
                                  '要重建 dist）' % (len(diff), sorted(diff)[:3]))
         notes.append('index.html  %6.1f KB' % (len(h.encode('utf-8')) / 1024))
+
+    hp = os.path.join(DIST, 'history.html')
+    if not os.path.exists(hp):
+        fails.append('缺产物 history.html')
+    else:
+        hist = io.open(hp, encoding='utf-8').read()
+        for token in ('__STYLE__', '__APP__', '__HISTORY__', '__NODES__', '__N_'):
+            if token in hist:
+                fails.append('history.html 残留占位符 %s' % token)
+        hchecks = [
+            ('单页结构', hist.count('<html') == 1),
+            ('样式注入', 'id="hist-ui"' in hist),
+            ('数据注入', 'var HISTORY = {' in hist),
+            ('关联知识节点注入', 'var NODES = {' in hist),
+            ('互动实验容器', 'id="hist-lab"' in hist and 'id="hist-svg-arch"' in hist and 'id="hist-svg-liu"' in hist),
+            ('人物区容器', 'id="hist-people"' in hist),
+            ('出处区容器', 'id="hist-sources"' in hist),
+            ('无外链样式或脚本', 'rel="stylesheet"' not in hist and '<script src=' not in hist),
+        ]
+        for n, ok in hchecks:
+            if not ok:
+                fails.append('history.html ✗ %s' % n)
+        notes.append('history.html  %6.1f KB  %s' % (
+            len(hist.encode('utf-8')) / 1024, '通过' if all(ok for _, ok in hchecks) else '失败'))
 
     # 数据自检：语料与知识点必须一一对应（<st>:<id>），不锁死条数
     want = {'%s:%s' % (it['st'], it['id']) for it in k12['items']}
@@ -858,13 +1106,14 @@ def main(argv):
 
     if check_only:
         k12 = load_k12()
+        history = load_history(k12)
         # 检索语料不能直接读静态 corpus.json 当产物语料：corpus.json 是原始底稿，
         # 产物内嵌的是 build_corpus() 在底稿上并入各篇 kw 与 terms.json 词条的派生
         # 结果（幂等、确定性）。--check 与构建走同一个函数重建，只读不写；再与
         # dist/index.html 内嵌的 CORPUS 逐字比对（见 check_outputs），
         # 改了 inventory kw / terms.json 忘了重建 dist 会在这里判红（R13）。
         corpus, _ = build_corpus(k12)
-        aux, quickref, mif, res, models, assets = load_inputs(k12, corpus)
+        aux, quickref, mif, res, models, assets = load_inputs(k12, corpus, history)
         fails, notes = check_outputs(k12, corpus)
         fails += math_quality.check()
         lab_fails, lab_note = check_lab_maps(k12)
@@ -874,10 +1123,10 @@ def main(argv):
         fails += draft_fails
         kw_fails, kw_note, _kw_miss = check_kw_coverage(k12)
         fails += kw_fails
-        # 新鲜度门禁（加固 3 / 审查 H1）：在内存里整套重建四页，与 dist 逐字节比对。
+        # 新鲜度门禁（加固 3 / 审查 H1）：在内存里整套重建全部页面，与 dist 逐字节比对。
         # 改了数据/桥/速查/CSS/运行时/3D/注入脚本而没重建 dist，这里直接判红
         fails += check_fresh(render_outputs(k12, corpus, aux, quickref, mif, res,
-                                            models, assets))
+                                            models, assets, history))
         for n in notes + [lab_note, draft_note, kw_note]:
             print('  ' + n)
         copy_fails = check_copy()
@@ -892,6 +1141,7 @@ def main(argv):
         return 0
 
     k12 = load_k12()
+    history = load_history(k12)
     corpus, added = build_corpus(k12)
     aux, quickref, mif, res, models, assets = load_inputs(k12, corpus)
     qr_fails = check_quickref(quickref, {it['k'] for it in k12['items']})
@@ -918,9 +1168,12 @@ def main(argv):
                  (len(out.encode('utf-8')) - len(src.encode('utf-8'))) / 1024))
 
     if not only:
-        hub = build_hub(k12, corpus, aux, res, quickref)
+        hub = build_hub(k12, corpus, aux, res, quickref, history_search_index(history))
         p = write('index.html', hub)
         print('  %-14s %6.1f KB' % ('index.html', len(hub.encode('utf-8')) / 1024))
+        hist_html = build_history(history, k12)
+        write('history.html', hist_html)
+        print('  %-14s %6.1f KB' % ('history.html', len(hist_html.encode('utf-8')) / 1024))
 
     print('数据：%d 篇 / %d 条桥 / 语料 %d 条（本次补入 %d 个关键词）/ 外部图解 %d 条'
           % (len(k12['items']), len(k12['bridges']), len(corpus), added,

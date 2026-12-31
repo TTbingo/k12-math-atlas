@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K-12 数学图谱 · 小初高 12 年总览</title>
 <meta name="description" content="小学、初中、高中 __N_ALL__ 篇数学知识点，按 7 条纵贯主线与 6 级坐标串联，支持全学段关键词检索与掌握度汇总。">
+<script id="k12-theme">
+try { var t = localStorage.getItem('k12_math_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
 <style>
 __STYLE__
 </style>
@@ -17,6 +20,7 @@ __STYLE__
     <span>数学图谱<small>12 年总览</small></span>
   </div>
   <div class="top-actions">
+    <a class="ghost hist-top" href="history.html" title="数学文明史 · 发现手稿">📜 数学史</a>
     <button class="ghost qr-entry" id="qr-btn" type="button" aria-haspopup="dialog" title="公式与术语速查">∑ 公式与术语</button>
     <button class="ghost" id="theme-btn" type="button">切换深色</button>
   </div>
@@ -48,6 +52,22 @@ __STYLE__
     <a id="resume-link" hidden></a>
     <details id="review-list" hidden><summary>需要复习</summary><ul></ul></details>
   </section>
+
+  <a class="hist-banner" id="hist-banner" href="history.html" aria-label="进入数学文明史：人类怎样算出一个圆？">
+    <span class="hist-banner-seal" aria-hidden="true">
+      <svg viewBox="0 0 64 64" focusable="false">
+        <circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="2"/>
+        <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="hist-banner-copy">
+      <span class="hist-banner-kicker">新增 · 数学文明史 · 第一号发现手稿</span>
+      <strong>人类怎样算出一个圆？</strong>
+      <span>和刘徽、阿基米德、祖冲之一起把正多边形的边数加倍。用一根手指拖动滑块，看两个相距遥远的文明，怎样一步步夹近同一个数 π。</span>
+    </span>
+    <span class="hist-banner-go">进入发现现场 →</span>
+  </a>
 
   <div class="sec-h">
     <h2>按课本找</h2>

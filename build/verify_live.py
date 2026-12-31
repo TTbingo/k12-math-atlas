@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """发布后双端核验：本地 dist 与两个线上入口逐页 md5 比对。
 
-    python build/verify_live.py               两端五页全查（Pages 不一致会等部署）
+    python build/verify_live.py               两端六页全查（Pages 不一致会等部署）
     python build/verify_live.py --no-wait     不等待 Pages 部署，只查一次
     python build/verify_live.py --only gh     --only wb  只查一端
 
@@ -34,7 +34,7 @@ DIST = os.path.join(ROOT, 'dist')
 GH = 'https://ttbingo.github.io/k12-math-atlas/'
 WB = 'https://k12-math-atlas.app.workbuddy.host/'
 WB_SHARE = 'K5PTXXUQ3N'
-PAGES = ('index.html', 'primary.html', 'junior.html', 'senior.html',
+PAGES = ('index.html', 'primary.html', 'junior.html', 'senior.html', 'history.html',
          'showcase.html')
 
 UA = 'Mozilla/5.0 (compatible; k12-verify/1.0)'
@@ -162,7 +162,7 @@ def main(argv):
     if net:
         print('内容能取到的页全部一致；没取到的页请稍后重跑。')
         return 2
-    print('两端五页与本地逐字节一致。')
+    print('两端六页与本地逐字节一致。')
     return 0
 
 

@@ -39,6 +39,9 @@ class AtlasFeatures(test_p0.BrowserCase):
           return count;
         }""".replace('SET_RANGE', test_p0.SET))
         self.assertEqual(count, 85)
+        # 同一站连续深链按真实用户路径换一次文档加载，避免同文档 hash 导航与宿主路由竞争。
+        self.page.close()
+        self.setUp()
         self.open('junior', 'm1-03-05-quadratic-function')
         self.page.evaluate('() => {const set=' + test_p0.SET + ";set('qa',0)}")
         self.assertIn('常函数', self.page.locator('#lab-out').inner_text())
@@ -49,7 +52,7 @@ class AtlasFeatures(test_p0.BrowserCase):
         self.page.wait_for_selector('#detail-body table tr td', timeout=6000)
         cells = self.page.locator('#detail-body table tr td:nth-child(2)').all_text_contents()
         self.assertEqual(len(cells), 391)
-        corrections = json.loads((test_p0.DIST.parent/'build/data/formula_conditions.json').read_text())
+        corrections = json.loads((test_p0.DIST.parent/'build/data/formula_conditions.json').read_text(encoding='utf-8'))
         for condition in corrections.values():
             self.assertIn(condition, cells)
         self.assertFalse(any(x.startswith('同上') for x in cells))

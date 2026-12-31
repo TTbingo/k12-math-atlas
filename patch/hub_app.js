@@ -6,6 +6,7 @@ var CORPUS = __CORPUS__;
 var AUX = __AUX__;
 var RES = __RES__;
 var QR = __QR__;
+var HIST = __HISTORY__;
 
 var SM = {
   p: { name: '小学', file: 'primary.html', cls: 'b-p' },
@@ -724,7 +725,19 @@ function runSearch(q) {
     return terms.some(function (t) { return K12QR.matches(x.low, t); });
   }).slice(0, 4).map(function (x) { return x.a; });
 
-  srState = { hits: hits, aux: auxHits, query: q, all: false };
+  // 数学文明史：人物、故事、史料与古籍名同样进中枢搜索
+  var histHits = HIST.filter(function (x) {
+    var low = (x.title + ' ' + x.sub + ' ' + x.text).toLowerCase();
+    return terms.some(function (t) { return K12QR.matches(low, t); });
+  }).slice(0, 8);
+
+  if (!hits.length && !auxHits.length && !histHits.length) {
+    sRes.innerHTML = '<div class="sr-head"><span>「' + esc(q) +
+      '」在知识点、数学文明史里都没命中。试试搜更短的核心词，如『平移』『函数』『刘徽』；冷门例题原文请进对应学段站用站内搜索。</span></div>';
+    activeSrIdx = -1; setSrOpen(true);
+    return;
+  }
+  srState = { hits: hits, aux: auxHits, hist: histHits, query: q, all: false };
   renderSearchResults();
   activeSrIdx = -1; setSrOpen(true);
 }
@@ -732,7 +745,7 @@ function runSearch(q) {
 // 搜索结果渲染（审查 M2）：宽词命中常超过 30 条，先显示前 30 条并给出
 // 「显示全部」，否则同学分里学段靠后的篇目（多为高中）永远被截掉
 var SR_LIMIT = 30;
-var srState = { hits: [], aux: [], query: '', all: false };
+var srState = { hits: [], aux: [], hist: [], query: '', all: false };
 function stageSearchLinks(q) {
   return '<details class="sr-deeper"><summary>搜索学段正文和例题</summary>' +
     ['p', 'j', 's'].map(function (st) {
@@ -834,7 +847,7 @@ async function showBodyResults(region, q) {
   render(8);
 }
 function renderSearchResults() {
-  var hits = srState.hits, auxHits = srState.aux, q = srState.query;
+  var hits = srState.hits, auxHits = srState.aux, histHits = srState.hist || [], q = srState.query;
   var strong = hits.filter(function (h) { return h.score > 10; }).length;
   var limit = Math.min(SR_LIMIT, strong || SR_LIMIT);
   var top = srState.all ? hits : hits.slice(0, limit);
@@ -848,11 +861,17 @@ function renderSearchResults() {
       '<span class="sr-s">高中附录与导读 · 点开直接看速查内容</span></span>' +
       '<span class="sr-badge b-s">速查</span></a>';
   }).join('');
+  var histHtml = histHits.map(function (x) {
+    return '<a class="sr-item" href="' + esc(x.href) + '" data-history-link>' +
+      '<span><span class="sr-t">' + esc(x.title) + '</span>' +
+      '<span class="sr-s">' + esc(x.sub) + '</span></span>' +
+      '<span class="sr-badge b-h">数学史 · ' + esc(x.kind) + '</span></a>';
+  }).join('');
 
   var bodyRegion = '<section class="sr-body" aria-label="正文搜索结果"></section>';
   var existingBody = sRes.querySelector('.sr-body');
-  sRes.innerHTML = (!strong ? bodyRegion : '') + '<div class="sr-head"><span>知识点命中 ' + (hits.length + auxHits.length) +
-    ' 条</span><span>标题 › 核心篇目 › 概念 › 关键词，按此优先级排序</span></div>' + top.map(function (h) {
+  sRes.innerHTML = (!strong ? bodyRegion : '') + '<div class="sr-head"><span>命中 ' + (hits.length + auxHits.length + histHits.length) +
+    ' 条</span><span>知识点按标题 › 核心 › 概念 › 关键词排序；故事、人物与史料来自数学文明史</span></div>' + top.map(function (h) {
       var sm = SM[h.it.st];
       // 结果行直接给关联数（审查反馈）：前置只计 prereq，延伸计全部出边
       var nUp = (UP[h.it.k] || []).filter(function (x) { return x.rel === 'prereq'; }).length;
@@ -864,12 +883,20 @@ function renderSearchResults() {
         '<span class="sr-s">' + h.snip + '</span>' + relLine + '</span>' +
         '<span class="sr-badge ' + sm.cls + '">' + sm.name + ' · ' + esc(h.it.v) + '</span>' +
         '</button>';
-    }).join('') + auxHtml + moreHtml + (strong ? bodyRegion : '');
+    }).join('') + histHtml + auxHtml + moreHtml + (strong ? bodyRegion : '');
   var region = sRes.querySelector('.sr-body');
   if (existingBody && existingBody.dataset.ready === q) region.replaceWith(existingBody);
   else showBodyResults(region, q).then(function () { region.dataset.ready = q; });
   sRes.querySelectorAll('[data-snap]').forEach(function (b) {
     b.addEventListener('click', function () { openSnap(b.getAttribute('data-snap')); });
+  });
+  sRes.querySelectorAll('[data-history-link]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (/^(blob:|data:|about:)$/.test(location.protocol)) {
+        e.preventDefault();
+        alert('单文件预览模式无法跳转到数学文明史页：把 history.html 和 index.html 放在同一目录即可。');
+      }
+    });
   });
   var more = el('sr-more');
   if (more) more.addEventListener('click', function () {
@@ -921,7 +948,7 @@ sIn.addEventListener('keydown', function (e) {
 sIn.addEventListener('focus', function () {
   var v = sIn.value.trim();
   if (v && !sRes.classList.contains('is-on')) {
-    if (srState.query === v && (srState.hits.length || srState.aux.length)) {
+    if (srState.query === v && (srState.hits.length || srState.aux.length || srState.hist.length)) {
       renderSearchResults();
       setSrOpen(true);
     } else {

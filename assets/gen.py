@@ -380,6 +380,9 @@ ICON_LAB = """<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke
  <path d="M7.6 15 H16.4"/></svg>"""
 ICON_SIGMA = """<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#1C1917"
  stroke-width="1.9" stroke-linecap="round"><path d="M17 5 H7 L13 12 L7 19 H17"/></svg>"""
+ICON_HISTORY = """<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+ stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>
+ <path d="M12 7 V12 L16 14"/><path d="M4 12 H6 M18 12 H20"/></svg>"""
 
 CAPS = [
     ("全域搜索", ICON_SEARCH, "i1",
@@ -400,6 +403,9 @@ CAPS = [
     ("公式与术语速查", ICON_SIGMA, "i3",
      "顶栏「∑ 速查」独立抽屉：435 行公式、205 条术语连到 194 篇知识点，默认按本学段显示。",
      "点「判别式」看英文名、首次定义章节与关联篇目；正文一个字不动。", "435 + 205"),
+    ("数学文明史", ICON_HISTORY, "i3",
+     "第三维发现手稿：10 份旗舰故事按小学 / 初中 / 高中分档讲，每则配一个可动手的发现现场与逐条登记的史料出处。",
+     "拖滑块看刘徽与阿基米德怎样夹住 π；从课堂知识点的「历史相遇点」直接跳进故事。", "10 个故事"),
 ]
 
 
@@ -418,7 +424,7 @@ CAP_BODY = """
 <div class="pad">
   <div class="head">
     <div class="eyebrow">能做什么</div>
-    <h2>六件事，打开就能用</h2>
+    <h2>七件事，打开就能用</h2>
     <p>不需要注册，不需要装环境，一个 HTML 文件双击即可。</p>
   </div>
   <div class="grid">%s</div>
@@ -451,6 +457,7 @@ CELLS = [
     ("205", "条", "术语速查", "1116 关联 / 194 篇", "t"),
     ("435", "行", "公式速查", "391 高中 + 23 小学 + 21 初中", "a"),
     ("4", "个", "权威资源入口", "智慧教育 / 可汗 / GeoGebra / Math is Fun", ""),
+    ("10", "个", "数学史故事", "22 位人物 / 49 条出处 / 10 个互动发现现场", "a"),
 ]
 
 NUM_BODY = """
@@ -471,8 +478,8 @@ PAGES = [
     ("hero", 1600, 600, HERO_CSS, HERO_BODY),
     ("structure", 1600, 850, ST_CSS, ST_BODY),
     ("structure-mobile", 720, 540, ST_M_CSS, ST_M_BODY),
-    ("capabilities", 1600, 790, CAP_CSS, CAP_BODY),
-    ("numbers", 1600, 520, NUM_CSS, NUM_BODY),
+    ("capabilities", 1600, 1060, CAP_CSS, CAP_BODY),
+    ("numbers", 1600, 700, NUM_CSS, NUM_BODY),
 ]
 
 

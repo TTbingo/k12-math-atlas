@@ -51,7 +51,7 @@ LIMITS = {
     'three_min': 60.0,    # 3D 内核 min 运行时代码，三站各一份（实测约 50 KB）
     'quickref': 270.0,    # 速查数据 qr，四份产物各一份（实测约 247 KB）
     'k12_data': 460.0,    # 三站 K12 数据块（含本学段快照、图解与 qr；实测约 425 KB）
-    'index_js': 690.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR；实测约 644 KB）
+    'index_js': 780.0,    # 中枢内联脚本（app + K12/CORPUS/AUX/RES/QR + 第三维检索索引；实测约 693 KB）
 }
 
 # 整页体积上限（KB，审查 M4）：只限内嵌块挡不住 src 正文 / CSS / 运行时增长，
@@ -60,7 +60,8 @@ PAGE_LIMITS = {
     'primary.html': 3500.0,
     'junior.html': 2950.0,
     'senior.html': 4200.0,
-    'index.html': 730.0,
+    'index.html': 860.0,
+    'history.html': 360.0,
     'showcase.html': 32.0,
 }
 
@@ -193,13 +194,15 @@ def render():
                     % (name, base, out, out - base))
     idx = kb(os.path.join(DIST, 'index.html'))
     rows.append('| index.html | — | %.1f KB | — |' % idx)
+    hist = kb(os.path.join(DIST, 'history.html'))
+    rows.append('| history.html | — | %.1f KB | — |' % hist)
     body = '\n'.join(rows)
     note = (
         '\n\n增量全部是内嵌数据（%d 篇快照 + %d 桥 + %d 轴 + 本学段外部图解'
         ' + 速查抽屉的 %d 行公式 / %d 条术语）与运行时，无外部请求：'
         '单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` %.1f KB，'
         '四份产物各内嵌一份。\n\n'
-        '中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。'
+        '中枢 `index.html` 与 `history.html` 由模板与数据现拼，没有独立的壳基线，故基线列留空。'
         % (f['n'], f['bridge'], f['axis'], f['formula'], f['term'], f['qr_kb'])
     )
 

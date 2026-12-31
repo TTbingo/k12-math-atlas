@@ -8,7 +8,7 @@ README 只讲产品；这份文档讲怎么改、怎么发、怎么校验。
 src/     三份学段 HTML 的知识内容源（已剥掉成品包自带的融合层）
 patch/   注入模块（样式 / 运行时 / 中枢骨架与逻辑）
 build/   Python 构建管线 + 数据真相源
-dist/    产物：五份自包含 HTML，可直接发布
+dist/    产物：六份自包含 HTML，可直接发布（五份应用页面 + 手写展示页）
 ```
 
 改例题、答案、图注或 SVG 走 `src/`（重建 `dist/`，不手改产物）；改宿主融合层行为走 `patch/`；改结构数据走 `build/data/`；要换整包基线，重跑 `extract.py` + `strip_v4.py`。`.gitattributes` 固定 `assets/gen.py`、`src/*.html`、`dist/*.html`、`contract/*.json` 为 LF；Windows 上 `core.autocrlf=true` 会检出 CRLF，导致 `gen.py` 哈希与纯净基线体积对账失败，须归一化 LF 并 `git add --renormalize` 刷新索引（无内容变更）。
@@ -33,6 +33,9 @@ patch/
   hub_shell.html    中枢骨架模板（__STYLE__ / __SHARED__ / __APP__ 占位）
   hub_style.css     中枢样式
   hub_app.js        中枢逻辑（搜索 / 7 轴 / 掌握度 / 资源附录，__K12__ / __CORPUS__ / __AUX__ / __RES__ 占位）
+  history_shell.html 数学文明史骨架模板（__STYLE__ / __APP__ 占位）
+  history_style.css  数学文明史「发现手稿」视觉（独立暖纸 token，不继承宿主站样式）
+  history_app.js    数学文明史运行时（分段阅读 / 十套互动发现现场 / 人物小传 / 出处 / 本地遇见记录）
 build/
   extract.py        从成品包抽取纯数据 → build/data/*.json（含骨架校验）
   strip_v4.py       把成品包还原成纯净基线：剥掉自带融合层，保留知识内容
@@ -50,6 +53,7 @@ build/
     quickref.json      速查抽屉数据：435 行公式 + 205 条术语（gen_quickref.py 生成）
     mif.json           Math is Fun 逐篇链接（小学 68 / 初中 77）
     resources.json     资源附录 4 张卡
+    history.json       数学文明史数据：四类来源标记、22 位人物、10 个旗舰故事（每则含三学段正文、时间轴、教学相遇点 hooks 与互动实验讲解）、49 条出处；第 06 则含 24 个月逐月 mortality 底表
     inventory_*.json   三站篇目清单（kw / scene / kind 等原始字段）
 dist/
   index.html       中枢
@@ -57,6 +61,7 @@ dist/
   junior.html      初中站
   senior.html      高中站
   showcase.html    项目展示页（手写，不走构建）
+  history.html     数学文明史（构建生成，自包含离线页）
 .github/workflows/
   check.yml        CI：全量构建 + 结构校验 + 文案对账 + LaTeX 残留拦截 + 产物新鲜度（git diff --exit-code）
 ```
@@ -66,7 +71,7 @@ dist/
 ## 构建
 
 ```bash
-python build/build.py            # 全量：三站 + 中枢，并跑校验
+python build/build.py            # 全量：三站 + 中枢 + 数学文明史，并跑校验
 python build/build.py --check    # 只校验现有产物，不写文件（含文案对账）
 python build/build.py --only p   # 只重建某一站（p / j / s，调试用）
 python build/check_copy.py       # 只跑对外文案数字对账（见下）
@@ -86,13 +91,14 @@ python build/gen_quickref.py                    # 重抽速查数据（205 词 /
 - 外部图解：payload 内必须带 `mif`；`mif.json` 的每个键都落在本学段 216 篇之内，链接必须 https
 - 宿主完好：`const POINTS =` / `const META =` 仍在、`"bridges":[` 仍在
 - 数据入口不变量（`load_k12()`，构建与 `--check` 共用）：节点 `k` 唯一且 `k=st:id`、`lv` 落在本学段域（p 0/1、j 2/3、s 4/5）、`th` 指向真实主题轴、`t/v/s/e` 非空字符串；桥两端存在、`rel` 在四类枚举内、方向学段严格递增（p<j<s，故无环）、无自环、无重复对、`why` 非空。错误一次列全（最多 20 条摘要）再退出 1
-- 产物新鲜度（`check_fresh()`，加固 3 / 审查 H1）：`--check` 复用 `build_site()` / `build_hub()` 在内存里重建三站与中枢（不写盘），与 `dist/` 四页逐字节比对；数据 / 桥 / 速查 / CSS / 运行时 / 3D / 注入脚本任何一处陈旧即判红（`showcase.html` 是手写页，不参与）
+- 数学史数据（`load_history()`，构建与 `--check` 共用）：四类来源标记必须齐全；人物、故事、每则故事的时间轴只能引用已登记出处，故事挂接的知识节点必须存在；人物小传与三学段正文非空，正文去空白后分别控制在 80–150 / 150–300 / 300–600 字。互动实验标为「情境改编」，与史料记载、学术研究分开显示
+- 产物新鲜度（`check_fresh()`，加固 3 / 审查 H1）：`--check` 复用 `build_site()` / `build_hub()` / `build_history()` 在内存里重建三站、中枢与数学文明史（不写盘），与 `dist/` 六页逐字节比对；数据 / 桥 / 速查 / CSS / 运行时 / 3D / 注入脚本 / 历史数据任何一处陈旧即判红（`showcase.html` 是手写页，不参与）
 - 数据自检：items 216 条、corpus 216 条；**检索语料由 `build_corpus()` 重建并与产物比对（R13）**：`corpus.json` 是底稿，产物内嵌的语料是底稿并入 216 篇 `kw`（+1692 词）与 `terms.json` 补丁后的派生结果，`--check` 与构建走同一个函数重建，再与 `dist/index.html` 内嵌 `CORPUS` 逐字比对（改 inventory kw / terms.json 忘了重建 dist 即判红）
 - 实验台映射（`check_lab_maps()`，R13）：`k12.json` 的 `lab` 是 0/1 引用标记（不是套数）——小初逐篇等于源页 `POINTS[].lab` 非空（非空值须 ∈ `LAB_META` 键、每个键至少被一篇引用无孤儿），高中逐章等于 30 套实验台 `chapters` 的覆盖（38/38）；当前 lab=1 共 195 篇/章（小学 74 + 初中 83 + 高中 38），对应 90 套实验台
-- 内嵌块与整页体积上限（`gen_sizes.py`，R13/M4）：从四份 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 690 KB）；另给五个产物设整页上限（3500 / 2950 / 4200 / 730 / 32 KB，审查 M4）。应存在的块缺失或解析失败直接判红（不再静默记 0 放行），超限退出 1，内嵌块超限触发即评估 R18「在线版外置 / 离线版内联」
+- 内嵌块与整页体积上限（`gen_sizes.py`，R13/M4）：从四份站点 dist 实测 3D 内核 b64 / 3D min / quickref / 三站 k12-data / 中枢内联脚本，逐项写入 DEVELOPING 体积块并设上限（200 / 60 / 270 / 460 / 780 KB；含第三维检索索引）；另给六个产物设整页上限（3500 / 2950 / 4200 / 860 / 260 / 32 KB，审查 M4）。应存在的块缺失或解析失败直接判红（不再静默记 0 放行），超限退出 1，内嵌块超限触发即评估 R18「在线版外置 / 离线版内联」
 - 关键词覆盖与底稿回源（审查 M1）：覆盖率量「补词前」底稿 `corpus.json`（当前 1794 个手工 kw 命中 703 = 39.2%，下限 35%）——`build_corpus()` 已并入全部 kw 的派生语料恒为 100%，不再当门禁；另查底稿键与 216 篇一一对应、每篇非空、底稿段落在对应 `src` 正文里能找到的比例 ≥ 85%（当前 88.1%，差的是分数/根式被抽成扁平数字的片段）。两项都在 `--check` 与全量构建执行
 - 中枢：占位符全部替换、`#res-grid` 容器存在
-- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 66 项：另含桥 `rel` 分布 138/29/20/9 与本轴最高落点 182/34、README 离线体积与 DEVELOPING 体积表；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
+- 文案数字对账（`check_copy.py`，已挂进上面两条校验命令）：README、`assets/gen.py`、`patch/hub_shell.html` 的 30 项对外数字 + 源页封皮（title/徽章/副标题的篇数·原图·实验台）+ 展示墙 8 张卡 + 契约文档体积，逐一回 `build/data` / `src` 真相源现算核对（共 69 项：另含桥 `rel` 分布 138/29/20/9 与本轴最高落点 182/34、README 离线体积与 DEVELOPING 体积表；另含契约文档对齐：契约 JSON 实际出现的每个字段都须在 `contract/README.md` 写明、`schema` 主版本与三份文件一致；文案红线：展示页禁「算早/算晚」、中枢 `details#thread-fold` 不得带 `open`；术语分学段：小学可见定义不得出现初高中专有词、含 `p` 的分义词必须有 `p` 档）。每条规则**零匹配判红**、同一写法后一处数字写错也判红（`finditer` 全匹配），不再「某文件没写就跳过」；配图/例题分项回源现算（小初 `MEDIA_SVGS` 键与 `POINTS[].ex`、高中 `<figure>` 与 `<strong>例 N>`）；信息图 PNG 与 `gen.py` 由 `assets/gen.manifest.json` 哈希绑定；禁「原创配图 690」失实措辞；体积表对照 dist 实际 KB（容差 0.3）。改文案数字忘了同步数据、或体积表过时，这里直接报错退出 1。
 
 ## 发布
 
@@ -104,9 +110,9 @@ python build/release.py --dry-run   # 只跑本地构建与全部门禁，不碰
 python build/release.py --no-wait   # 线上核验只查一次，不等待 Pages 部署
 ```
 
-脚本会拒绝：工作区不干净、不在 `main`、构建后 `dist/` 或 `DEVELOPING.md` 出现未提交变化、任一 `--check` 失败、HEAD 未推送到 `origin/main`、`gh-pages` 出现五页 `.nojekyll` 之外的文件、线上 md5 不一致。
+脚本会拒绝：工作区不干净、不在 `main`、构建后 `dist/` 或 `DEVELOPING.md` 出现未提交变化、任一 `--check` 失败、HEAD 未推送到 `origin/main`、`gh-pages` 出现六页 `.nojekyll` 之外的文件、线上 md5 不一致。
 
-**三端同步**：`main` + `gh-pages` + `workbuddy.host` 必须对齐。备用线路用 `workbuddy_sites_deploy` 重发 `dist/`（`entryHtml=index.html`、`language=static`，沿用 appId `wbapp_Js08pT7Mi1Rqz29VGF5gq8` 与分享码 `K5PTXXUQ3N`），随后 `python build/verify_live.py --no-wait` 核验双端五页 md5 与本地逐字节一致。发布同意不跨轮次，只有用户当轮明确要求同步/发布时才覆盖线上链接。
+**三端同步**：`main` + `gh-pages` + `workbuddy.host` 必须对齐。备用线路用 `workbuddy_sites_deploy` 重发 `dist/`（`entryHtml=index.html`、`language=static`，沿用 appId `wbapp_Js08pT7Mi1Rqz29VGF5gq8` 与分享码 `K5PTXXUQ3N`），随后 `python build/verify_live.py --no-wait` 核验双端六页 md5 与本地逐字节一致。发布同意不跨轮次，只有用户当轮明确要求同步/发布时才覆盖线上链接。
 
 手动推送只作兜底（脚本不可用时；若远端 `gh-pages` 已有他人提交，改为基于 `origin/gh-pages` 增量提交，勿 force 覆盖）：
 
@@ -116,10 +122,10 @@ python build/release.py --no-wait   # 线上核验只查一次，不等待 Pages
 # 1) 源码与产物
 git push origin main
 
-# 2) 静态产物（先 cp 到独立目录再推，确保只含五份 html）
+# 2) 静态产物（先 cp 到独立目录再推，确保只含六份 html）
 rm -rf .tmp/pages && mkdir -p .tmp/pages && cd .tmp/pages
 git init -b gh-pages && git remote add origin git@github.com:TTbingo/k12-math-atlas.git
-cp ../../dist/{index,primary,junior,senior,showcase}.html . && : > .nojekyll
+cp ../../dist/{index,primary,junior,senior,history,showcase}.html . && : > .nojekyll
 git add -A && git commit -m "发布" && git push -f origin gh-pages
 ```
 
@@ -219,14 +225,15 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 <!-- AUTO:sizes:begin · 由 build/gen_sizes.py 生成，块内手改无效 -->
 | 文件 | 纯净基线 | 产物 | 增量 |
 |---|---|---|---|
-| primary.html | 2533.4 KB | 3296.4 KB | +763.0 KB |
-| junior.html | 2041.2 KB | 2806.2 KB | +765.0 KB |
-| senior.html | 3210.1 KB | 3961.9 KB | +751.8 KB |
-| index.html | — | 705.0 KB | — |
+| primary.html | 2533.4 KB | 3306.0 KB | +772.7 KB |
+| junior.html | 2041.2 KB | 2815.9 KB | +774.6 KB |
+| senior.html | 3210.1 KB | 3971.5 KB | +761.4 KB |
+| index.html | — | 821.2 KB | — |
+| history.html | — | 310.4 KB | — |
 
 增量全部是内嵌数据（216 篇快照 + 196 桥 + 7 轴 + 本学段外部图解 + 速查抽屉的 435 行公式 / 205 条术语）与运行时，无外部请求：单文件拷到手机，抽屉内容仍然完整可读。速查数据 `quickref.json` 226.6 KB，四份产物各内嵌一份。
 
-中枢 `index.html` 由模板与全站数据现拼，没有独立的壳基线，故基线列留空。
+中枢 `index.html` 与 `history.html` 由模板与数据现拼，没有独立的壳基线，故基线列留空。
 
 内嵌块体积（R13 上限；超限即停，重新评估 R18「在线版外置 / 离线版内联」）：
 
@@ -236,7 +243,7 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 | 3D 内核运行时代码（`k12-3d`） | 三站各 1 份 | 50.1 KB | 60 KB |
 | 速查数据（`qr` / `QR`） | 四份各 1 份 | 252.8 KB | 270 KB |
 | 三站 K12 数据块（`k12-data`） | 三站，最大 junior.html | 432.6 KB | 460 KB |
-| 中枢内联脚本（`index.html`） | 中枢 1 份 | 662.8 KB | 690 KB |
+| 中枢内联脚本（`index.html`） | 中枢 1 份 | 775.3 KB | 780 KB |
 
 中枢内联脚本含 K12 165.9 / CORPUS 169.1 / AUX 21.8 / RES 2.0 / QR 252.8 KB 与 app 逻辑；三站 `k12-data` 含本学段 K12 快照、图解与 252.8 KB 的 `qr`（同一份速查数据四端各嵌一次）。
 
@@ -244,11 +251,12 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 | 页面 | 实测 | 上限 |
 |---|---|---|
-| primary.html | 3296.4 KB | 3500 KB |
-| junior.html | 2806.2 KB | 2950 KB |
-| senior.html | 3961.9 KB | 4200 KB |
-| index.html | 705.0 KB | 730 KB |
-| showcase.html | 25.5 KB | 32 KB |
+| primary.html | 3306.0 KB | 3500 KB |
+| junior.html | 2815.9 KB | 2950 KB |
+| senior.html | 3971.5 KB | 4200 KB |
+| index.html | 821.2 KB | 860 KB |
+| history.html | 310.4 KB | 360 KB |
+| showcase.html | 31.8 KB | 32 KB |
 <!-- AUTO:sizes:end -->
 
 ## 对外事实登记（复述点清单）
@@ -284,11 +292,11 @@ README 信息图重新生成：`python assets/gen.py`（Chrome headless 截图 2
 
 ```bash
 python build/build.py              # 构建；顺手重写 DEVELOPING 的体积块
-python build/build.py --check      # 结构 + 66 项对账 + 体积块/内嵌块/整页上限 + 底稿回源 + 内存重建新鲜度
+python build/build.py --check      # 结构 + 69 项对账 + 体积块/内嵌块/整页上限 + 底稿回源 + 内存重建新鲜度
 python build/gen_quickref.py --check  # 速查数据与公式 id 映射是否与词表同步（幂等）
 python build/export_graph.py --check  # 跨仓契约与例题是否最新、ID 有无删除、字段类型快照是否一致
 python build/release.py --dry-run  # 发布前本地全门禁（等同上面几条 + patch/*.js 语法）
-python build/verify_live.py        # 发布后：双端五页 md5 比对
+python build/verify_live.py        # 发布后：双端六页 md5 比对
 ```
 
 `contract/` 是给外部消费方（如 `k12-math-tutor`）的只读契约，由

@@ -21,6 +21,9 @@
   var LINKS = D.links || {};
   var MIF = D.mif || {};        // { p:{id:{u,t}}, j:{...} } 外部图解（Math is Fun）
   var RES = D.res || null;      // 精选免费学习资源附录（不含核心知识点）
+  // 数学文明史：只对已经完成史实核对并上线发现现场的知识点挂入口。
+  // 故事正文与互动实验都在 history.html；这里只做教学情境中的自然相遇。
+  var HISTORY_HOOKS = __HISTORY_HOOKS__;
 
   var IM = Object.create(null), TM = Object.create(null);
   var UP = Object.create(null), DN = Object.create(null);
@@ -727,6 +730,13 @@
     card.className = 'k12-band';
     card.id = 'k12-band';
     card.setAttribute('data-for', it.k);
+    var hh = HISTORY_HOOKS[it.k];
+    var historyHint = hh
+      ? '<div class="k12-history-hint"><span class="k12-history-kicker">数学文明史 · 发现手稿</span>' +
+        '<strong>' + esc(hh.title) + '</strong><p>' + esc(hh.text) + '</p>' +
+        '<a href="history.html#story=' + encodeURIComponent(hh.story) + '&grade=' + encodeURIComponent(hh.grade) + '">' +
+        esc(hh.cta) + '</a></div>'
+      : '';
     card.innerHTML =
       '<div class="k12-band-head">' +
       '<h3 class="k12-band-title">12 年纵贯坐标 · 第 <b>' + (it.lv + 1) + '</b> / 6 级</h3>' +
@@ -739,7 +749,7 @@
       '</div>' +
       external + '<div class="k12-band-grid">' + cells + '</div>' +
       scopeNote +
-      '<div class="k12-cross">' + body + '</div>';
+      '<div class="k12-cross">' + body + '</div>' + historyHint;
 
     card.querySelectorAll('[data-k]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -972,6 +982,11 @@
         if (!dv || !dv.classList.contains('active')) return '';
         return STATE.detailId || '';
       }
+      // 小初宿主的 STATE.detailId 初始值是「二次函数」篇（不是空串）；
+      // 只看 detailId 会把首页误判成已打开该篇，让 #open=m1-03-05-quadratic-function
+      // 永远不执行 openDetail。必须同时确认详情视图真的处于 active。
+      var dvp = document.getElementById('view-detail');
+      if (!dvp || !dvp.classList.contains('active')) return '';
       return STATE.detailId || '';
     } catch (e) { return ''; }
   }

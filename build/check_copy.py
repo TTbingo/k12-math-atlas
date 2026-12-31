@@ -235,6 +235,12 @@ def facts():
     f['ex'] = f['ex_p'] + f['ex_j'] + f['ex_s']           # 1583
     # 高中站内 50 个页面 = 38 章正文 + 12 篇导读/附录（导读、附录不计入分母）
     f['n_s_pages'] = f['n_s'] + len(load('senior_aux.json'))   # 50
+    # 第三维（数学文明史）真相源：build/data/history.json
+    hist = load('history.json')
+    f['h_stories'] = len(hist['stories'])
+    f['h_people'] = len(hist['people'])
+    f['h_sources'] = len(hist['sources'])
+    f['h_labs'] = sum(1 for s in hist['stories'] if (s.get('ui') or {}).get('labExplain'))
     return f
 
 
@@ -551,6 +557,39 @@ def check():
     if re.search(r'<div class="wall-n">(?:149|391)</div>', sc):
         fails.append('dist/showcase.html 展示墙仍有未带学段限定的旧口径 149 / 391')
 
+    # 第三维（数学文明史）：故事 / 人物 / 出处 / 互动发现现场四个数字
+    # 在 README、展示页、信息图三处必须同时等于 history.json 真相源。
+    h_want = (f['h_stories'], f['h_people'], f['h_sources'], f['h_labs'])
+    h_pats = (
+        ('README.md',
+         r'\*\*第三维规模\*\*：(\d+)\s*个旗舰故事\s*/\s*(\d+)\s*位人物\s*/\s*(\d+)\s*条出处\s*/\s*(\d+)\s*个互动发现现场'),
+        ('dist/showcase.html',
+         r'id="hist-scale">(\d+)\s*个旗舰故事\s*·\s*(\d+)\s*位人物\s*·\s*(\d+)\s*条出处\s*·\s*(\d+)\s*个互动发现现场<'),
+        ('assets/gen.py',
+         r'\("(\d+)",\s*"个",\s*"数学史故事",\s*"(\d+)\s*位人物\s*/\s*(\d+)\s*条出处\s*/\s*(\d+)\s*个互动发现现场"'),
+    )
+    for rel, pat in h_pats:
+        ms = list(re.finditer(pat, texts.get(rel) or copy_text(rel)))
+        if not ms:
+            fails.append('%s 缺少第三维规模表述（零匹配）：%s' % (rel, pat))
+            continue
+        for m in ms:
+            got = tuple(int(x) for x in m.groups())
+            if got != h_want:
+                fails.append('%s 第三维规模写 %s，真相源是 %s' % (rel, got, h_want))
+        rows.append('  %-14s 真相=%-16s 文案=%s' % ('第三维规模', h_want,
+                                                     tuple(int(x) for x in ms[0].groups())))
+    if 'id="history"' not in sc or 'href="history.html#story=' not in sc:
+        fails.append('dist/showcase.html 缺少第三维入口（id="history" 或 history.html#story=）')
+    dev = texts.get('DEVELOPING.md') or copy_text('DEVELOPING.md')
+    dm = re.search(r'history\.json\s+数学文明史数据：四类来源标记、(\d+) 位人物、(\d+) 个旗舰故事.*?、(\d+) 条出处', dev)
+    if not dm:
+        fails.append('DEVELOPING.md 缺少 history.json 数据口径表述（零匹配）')
+    elif tuple(int(x) for x in dm.groups()) != (f['h_people'], f['h_stories'], f['h_sources']):
+        fails.append('DEVELOPING.md 数学史规模写 %s，真相源是 %s'
+                     % (tuple(int(x) for x in dm.groups()),
+                        (f['h_people'], f['h_stories'], f['h_sources'])))
+
     # P0：失实措辞不得出现（排除「勿称/不是/不可称」这类否定式正确表述）
     for fn in ('README.md', 'DEVELOPING.md', 'assets/gen.py'):
         t = texts.get(fn) or copy_text(fn)
@@ -572,7 +611,7 @@ def check():
                          % (rel, line, m.group(0)))
 
     for fn in ('index.html', 'primary.html', 'junior.html', 'senior.html',
-               'showcase.html'):
+               'history.html', 'showcase.html'):
         t = copy_text('dist/' + fn)
         if t and '__N_' in t:
             fails.append('dist/%s 残留未替换的口径占位符 __N_*__' % fn)
@@ -594,7 +633,7 @@ def check():
 
     # P1：体积表对照 dist 实际 KB（容差 0.3 KB）；表格行缺失也判红，不静默跳过
     doc = copy_text('DEVELOPING.md')
-    for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html'):
+    for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html', 'history.html'):
         p = os.path.join(DIST, rel)
         if not os.path.exists(p):
             fails.append('dist/%s 缺失，先跑 python build/build.py' % rel)
@@ -610,7 +649,7 @@ def check():
     # README 离线体积同样回 dist 实际（容差 0.3 KB）：此前只对账 DEVELOPING 表，
     # README 的「当前体积」在 R10–R14 后一直停在旧值没人发现（审查 M5 延伸）
     rm = copy_text('README.md')
-    for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html'):
+    for rel in ('primary.html', 'junior.html', 'senior.html', 'index.html', 'history.html'):
         p = os.path.join(DIST, rel)
         if not os.path.exists(p):
             continue
